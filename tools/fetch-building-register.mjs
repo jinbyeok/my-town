@@ -56,6 +56,14 @@ export function codeParts(code) {
   return { sigunguCd: c.slice(0, 5), bjdongCd: c.length === 8 ? `${c.slice(5)}00` : c.slice(5) };
 }
 
+/**
+ * 16자리 이상 정수 값을 문자열로 바꾼다. 관리번호(mgmBldrgstPk)가 22자리 숫자로 오는 행이 있는데,
+ * 그대로 JSON.parse 하면 정밀도를 잃어 서로 다른 건물이 같은 번호가 되고 중복 제거에서 사라진다.
+ */
+export function keepBigIntegers(text) {
+  return String(text).replace(/("[A-Za-z0-9_]+"\s*:\s*)(-?\d{16,})(?=\s*[,}])/g, '$1"$2"');
+}
+
 /** 응답 본문 → { items, totalCount }. 오류 응답(XML·오류 코드)은 예외로 알린다. */
 export function parseBody(text) {
   const t = String(text).trim();
