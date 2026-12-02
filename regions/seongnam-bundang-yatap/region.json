@@ -1,0 +1,62 @@
+{
+  "id": "seongnam-bundang-yatap",
+  "name": "야탑동",
+  "code": "41135107",
+  "parents": [
+    "경기도",
+    "성남시",
+    "분당구"
+  ],
+  "parentMatch": "분당구",
+  "searchBox4326": [
+    127.1075,
+    37.3854,
+    127.184,
+    37.4273
+  ],
+  "bufferMeters": 150,
+  "vworldLayers": [
+    {
+      "id": "LT_C_SPBD",
+      "wfs": "lt_c_spbd",
+      "name": "도로명주소 건물",
+      "role": "buildings"
+    },
+    {
+      "id": "LT_L_SPRD",
+      "wfs": "lt_l_sprd",
+      "name": "도로명주소 도로",
+      "role": "roads"
+    },
+    {
+      "id": "LT_L_N3A0020000",
+      "wfs": "lt_l_n3a0020000",
+      "name": "도로중심선(수치지형도)",
+      "role": "roadCenterlines"
+    },
+    {
+      "id": "LT_C_A3DRIVEWAYSECTION",
+      "wfs": "lt_c_a3drivewaysection",
+      "name": "차도구간(정밀도로지도)",
+      "role": "carriageway"
+    },
+    {
+      "id": "LT_C_A4SUBSIDIARYSECTION",
+      "wfs": "lt_c_a4subsidiarysection",
+      "name": "보도구간(정밀도로지도)",
+      "role": "sidewalk"
+    },
+    {
+      "id": "LT_C_WKMSTRM",
+      "wfs": "lt_c_wkmstrm",
+      "name": "하천망",
+      "role": "water"
+    },
+    {
+      "id": "LT_C_ADEMD_INFO",
+      "wfs": "lt_c_ademd_info",
+      "name": "읍면동 경계(주변)",
+      "role": "neighbors"
+    }
+  ]
+}
