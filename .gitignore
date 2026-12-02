@@ -1,0 +1,37 @@
+# 비밀값 (SE-05)
+.env
+.env.local
+.env.*.local
+
+# 의존성·빌드 결과
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# 원자료와 산출물은 용량이 커서 Git이 아닌 객체 저장소에 둡니다.
+# 저장소에는 해시가 담긴 manifest만 남깁니다.
+data/raw/**/*
+!data/raw/**/
+!data/raw/**/manifest.json
+data/build/
+data/cache/
+apps/web/public/tiles/
+
+# 저장이 허용되지 않은 영상은 어디에도 두지 않습니다 (PR-08)
+*.panorama.*
+
+.DS_Store
+Thumbs.db
+
+# TypeScript 선언 산출물
+dist-types/
+dist-types-node/
+*.egg-info/
+pipeline/build/

@@ -1,0 +1,89 @@
+{
+  "region": "seongnam-bundang-gumi",
+  "code": "41135114",
+  "release": "rc401e19fc6",
+  "pipelineVersion": "0.1.0",
+  "guideVersion": "0.1",
+  "inputsHash": "c401e19fc63a684f7725f2dd2ed51154a7adc34339c2fae4366642631732b893",
+  "rawFiles": {
+    "vworld/LT_C_ADEMD_INFO.geojson": "1d01a5eff7c58030ed57f38377470afaac0d28c65021ccf79f9286ddb949d423",
+    "vworld/LT_C_SPBD.geojson": "32d81f924147878a0d13924886884c127444caa3ee10d2b54ec6921b218b6bfd",
+    "vworld/LT_C_WKMSTRM.geojson": "9acd45161a8d8e018debe4567d8d1ea6a019c03ae76aeeffa0cd1c592dbf50c8",
+    "vworld/LT_L_SPRD.geojson": "5d99285b4466d4deb7dff3a238a2a94c7cc9169153f8f2fb67766798fcd1f389",
+    "vworld/boundary.geojson": "25de69a8e5bb504860d586112f3291fcf4ec35d7e9935179ce66734d291f1900",
+    "vworld/wfs-capabilities.xml": "21a4f79e88d3327cee54d76ac736f08e5390b97cc854edc2ca19e9b8ad00bbda",
+    "ngii-dem/37709.img": "1e2134c72f0a8e5bd99719efbcfc76a118fdaac1f1f93a80678f27e9a963795c"
+  },
+  "referenceDate": "2026-12-02",
+  "origin5179": [
+    966290.0,
+    1927260.0
+  ],
+  "dem": {
+    "files": [
+      "37709.img"
+    ],
+    "crs": [
+      "EPSG:5179"
+    ],
+    "resolution_m": [
+      90.0
+    ],
+    "missingSamples": 0,
+    "available": true
+  },
+  "buildings": {
+    "inRegion": 963,
+    "read": 1894,
+    "fieldsUsed": {
+      "id": "bd_mgt_sn",
+      "name": "buld_nm",
+      "detail": "buld_nm_dc",
+      "floors": "gro_flo_co",
+      "height": null,
+      "use": null,
+      "road": "rd_nm",
+      "sigungu": "sigungu",
+      "main_no": "buld_no",
+      "sub_no": null
+    },
+    "heightSource": 0,
+    "heightEstimatedFromFloors": 337,
+    "heightAssumedOneFloor": 626,
+    "withoutIdInSource": 0
+  },
+  "roads": {
+    "widthField": null,
+    "defaultWidthM": 6.0,
+    "lines": 172,
+    "polygons": 0,
+    "width_source": 0,
+    "width_default": 172,
+    "centerlineLayer": "LT_L_SPRD",
+    "carriagewayPolygons": 0,
+    "sidewalkPolygons": 0
+  },
+  "water": {
+    "widthField": null,
+    "defaultWidthM": 12.0,
+    "lines": 0,
+    "polygons": 2,
+    "width_source": 0,
+    "width_default": 0
+  },
+  "tiles": {
+    "detail": 48,
+    "tileSizeM": 512.0
+  },
+  "comparison": {
+    "aerial": "미실시 (PR-05, 다음 단계)",
+    "street": "미실시 (PR-06) — 보행 공개 대상 없음"
+  },
+  "estimates": [
+    "도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정",
+    "하천 면: 하천망 선 + 기본 폭으로 추정",
+    "건물 높이: 층수 기반 추정 337동, 1층 가정 626동"
+  ],
+  "verdict": "기본 제작 완료 — 항공뷰·거리뷰 대조 전, 운영자 공개 승인 대기",
+  "outputCount": 52
+}

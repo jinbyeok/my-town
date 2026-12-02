@@ -1,0 +1,12 @@
+{
+  "release": "rd0d2cbba39",
+  "regions": {
+    "seongnam-bundang-gumi": {
+      "code": "41135114",
+      "status": "기본 제작",
+      "referenceDate": "2026-12-02",
+      "build": "bd792539ce6",
+      "guideVersion": "0.1"
+    }
+  }
+}

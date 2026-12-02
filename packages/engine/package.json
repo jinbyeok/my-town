@@ -1,0 +1,18 @@
+{
+  "name": "@my-town/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "3D 지도 엔진: 3D Tiles 스트리밍, 카메라 조작, 건물 선택. React에 의존하지 않는다.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@my-town/schema": "0.1.0",
+    "3d-tiles-renderer": "^0.5.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0"
+  }
+}

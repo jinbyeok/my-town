@@ -1,0 +1,720 @@
+{
+  "allowedForRuntime": [
+    "MIT",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Apache-2.0",
+    "0BSD",
+    "CC0-1.0",
+    "Zlib",
+    "Unlicense",
+    "BlueOak-1.0.0"
+  ],
+  "packages": [
+    {
+      "name": "@babel/code-frame",
+      "version": "7.29.7",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/compat-data",
+      "version": "7.29.7",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/core",
+      "version": "7.29.16",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/generator",
+      "version": "7.29.16",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/helper-compilation-targets",
+      "version": "7.29.13",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/helper-module-imports",
+      "version": "7.29.7",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/helper-module-transforms",
+      "version": "7.29.16",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "7.29.7",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/helper-validator-option",
+      "version": "7.29.7",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/helpers",
+      "version": "7.29.16",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/parser",
+      "version": "7.29.15",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/template",
+      "version": "7.29.7",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/traverse",
+      "version": "7.29.16",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@babel/types",
+      "version": "7.29.15",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@dimforge/rapier3d-compat",
+      "version": "0.12.0",
+      "license": "Apache-2.0",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@eslint-community/regexpp",
+      "version": "4.12.4",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@eslint/js",
+      "version": "10.0.1",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "@jridgewell/gen-mapping",
+      "version": "0.3.13",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@jridgewell/remapping",
+      "version": "2.3.5",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@rolldown/pluginutils",
+      "version": "1.1.1",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@tweenjs/tween.js",
+      "version": "23.1.3",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/chai",
+      "version": "5.2.3",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/deep-eql",
+      "version": "4.0.2",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/estree",
+      "version": "1.0.11",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/node",
+      "version": "22.20.7",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/react",
+      "version": "19.3.3",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "19.3.0",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/stats.js",
+      "version": "0.17.4",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/three",
+      "version": "0.187.0",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "@types/webxr",
+      "version": "0.5.24",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@typescript-eslint/eslint-plugin",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@typescript-eslint/scope-manager",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@typescript-eslint/type-utils",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@typescript-eslint/types",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@typescript-eslint/typescript-estree",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@typescript-eslint/utils",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@typescript-eslint/visitor-keys",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "version": "6.3.0",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "@vitest/mocker",
+      "version": "5.1.2",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@vitest/spy",
+      "version": "5.1.2",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "assertion-error",
+      "version": "2.0.1",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "baseline-browser-mapping",
+      "version": "2.11.41",
+      "license": "Apache-2.0",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "browserslist",
+      "version": "4.29.6",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001829",
+      "license": "CC-BY-4.0",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "chai",
+      "version": "6.3.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "convert-source-map",
+      "version": "2.0.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "debug",
+      "version": "4.4.3",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "electron-to-chromium",
+      "version": "1.5.496",
+      "license": "ISC",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "es-module-lexer",
+      "version": "2.3.2",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "escalade",
+      "version": "3.2.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "eslint",
+      "version": "10.16.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "eslint-plugin-react-hooks",
+      "version": "7.1.1",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "estree-walker",
+      "version": "3.0.3",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "expect-type",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "fdir",
+      "version": "6.5.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "gensync",
+      "version": "1.0.0-beta.2",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "globals",
+      "version": "16.5.0",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "hermes-estree",
+      "version": "0.25.1",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "hermes-parser",
+      "version": "0.25.1",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "ignore",
+      "version": "7.0.17",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "jsesc",
+      "version": "3.1.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "json5",
+      "version": "2.2.3",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "lru-cache",
+      "version": "5.1.1",
+      "license": "ISC",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "magic-string",
+      "version": "1.4.5",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "meshoptimizer",
+      "version": "1.1.1",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "natural-compare",
+      "version": "1.4.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "node-releases",
+      "version": "2.0.67",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "obug",
+      "version": "3.0.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "license": "ISC",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.7",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "semver",
+      "version": "6.3.2",
+      "license": "ISC",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "std-env",
+      "version": "4.3.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "tinybench",
+      "version": "6.2.5",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "tinyexec",
+      "version": "1.4.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "ts-api-utils",
+      "version": "2.5.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "typescript",
+      "version": "5.9.3",
+      "license": "Apache-2.0",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "typescript-eslint",
+      "version": "8.74.0",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "undici-types",
+      "version": "6.21.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "update-browserslist-db",
+      "version": "1.4.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "vite",
+      "version": "8.4.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "vitest",
+      "version": "5.1.2",
+      "license": "MIT",
+      "direct": true,
+      "usage": "dev"
+    },
+    {
+      "name": "why-is-node-running",
+      "version": "3.2.1",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "yallist",
+      "version": "3.1.1",
+      "license": "ISC",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.7",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "zod-validation-error",
+      "version": "4.0.2",
+      "license": "MIT",
+      "direct": false,
+      "usage": "dev"
+    },
+    {
+      "name": "@mapbox/point-geometry",
+      "version": "1.1.0",
+      "license": "ISC",
+      "direct": false,
+      "usage": "runtime"
+    },
+    {
+      "name": "@mapbox/vector-tile",
+      "version": "2.0.5",
+      "license": "BSD-3-Clause",
+      "direct": false,
+      "usage": "runtime"
+    },
+    {
+      "name": "@types/geojson",
+      "version": "7946.0.16",
+      "license": "MIT",
+      "direct": false,
+      "usage": "runtime"
+    },
+    {
+      "name": "3d-tiles-renderer",
+      "version": "0.5.4",
+      "license": "Apache-2.0",
+      "direct": true,
+      "usage": "runtime",
+      "reason": "3D Tiles 스트리밍·LRU 캐시·우선순위 큐"
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.3",
+      "license": "MIT",
+      "direct": false,
+      "usage": "runtime"
+    },
+    {
+      "name": "pbf",
+      "version": "4.0.2",
+      "license": "BSD-3-Clause",
+      "direct": false,
+      "usage": "runtime"
+    },
+    {
+      "name": "pmtiles",
+      "version": "4.5.0",
+      "license": "BSD-3-Clause",
+      "direct": false,
+      "usage": "runtime"
+    },
+    {
+      "name": "react",
+      "version": "19.3.1",
+      "license": "MIT",
+      "direct": false,
+      "usage": "runtime",
+      "reason": "패널·검색·설정 UI (인터뷰 결정)"
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.1",
+      "license": "MIT",
+      "direct": false,
+      "usage": "runtime",
+      "reason": "React DOM 렌더러"
+    },
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "license": "MIT",
+      "direct": false,
+      "usage": "runtime",
+      "reason": "WebGL 렌더링·glTF 로딩. 직접 구현은 비현실적"
+    }
+  ]
+}

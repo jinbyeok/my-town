@@ -1,0 +1,10 @@
+{
+  "name": "@my-town/schema",
+  "version": "0.1.0",
+  "private": true,
+  "description": "릴리스·타일·기록 형식 정의 (웹앱과 파이프라인이 공유)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

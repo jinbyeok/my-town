@@ -1,0 +1,79 @@
+# 자료 대장 (DR-04, DR-07, LC-04)
+# 배포에 쓰는 모든 원자료를 적는다. 이용 조건을 확인하기 전에는 licenseStatus 를 '확인 필요'로 둔다.
+# 지역별 조사 결과(판본, 범위, 결측률)는 registers/surveys/<지역>.json 에 파이프라인이 기록한다.
+#
+# uses (DR-04-2): 사진 참조 / 외부 뷰어 열람 / 서비스 재배포 가능 여부
+
+sources:
+  - id: vworld-2d
+    name: 브이월드 2D 데이터 API
+    provider: 국토교통부 국가공간정보센터 (브이월드)
+    layers:
+      LT_C_ADEMD_INFO: 읍면동 경계
+      LT_C_SPBD: 도로명주소 건물
+      LT_L_SPRD: 도로명주소 도로
+      LT_C_WKMSTRM: 하천망
+    license: 공공누리 제1유형 (출처표시)
+    licenseStatus: 확인 필요   # 공공데이터포털 API 등록 정보 기준. 레이어별 원 제공기관 조건 확인 후 '확인 완료'
+    licenseEvidence: https://www.data.go.kr/data/15140372/openapi.do
+    attribution: 브이월드(국토교통부) 2D 데이터
+    crs: 요청 시 EPSG:4326 → 제작 시 EPSG:5179
+    units: m
+    updateCycle: 확인 필요
+    uses:
+      photoReference: 해당 없음
+      viewer: 해당 없음
+      redistribution: 확인 필요
+
+  - id: ngii-contour
+    name: 국토지리정보원 연속수치지형도 등고선 (1/5,000)
+    provider: 국토교통부 국토지리정보원
+    layers:
+      N3L_F0010000: 등고선 (CONT 등고수치 m, DIVI 계곡선·주곡선·간곡선)
+    license: 공공누리 제1유형 (출처표시)
+    licenseStatus: 확인 필요   # 브이월드 공간정보 다운로드 화면의 이용 조건을 확인해 '확인 완료'로
+    licenseEvidence: https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?svcCde=MK&dsId=30185
+    attribution: 국토지리정보원 연속수치지형도(등고선)
+    crs: EPSG:5179 (UTM-K, GRS80)
+    units: m
+    verticalDatum: 정표고 (인천만 평균해수면, 국가 기본도 기준으로 가정)
+    updateCycle: 연 1회
+    localPath: data/raw/seongnam-bundang-gumi/_national/ngii-contour (전국 19개 파일, 시도 구분 없음 — 시도별_등고선_파일_목록.xlsx 참조)
+    uses:
+      photoReference: 해당 없음
+      viewer: 해당 없음
+      redistribution: 가능 (출처표시) — 이용 조건 확인 후 확정
+
+  - id: ngii-dem
+    name: 국토지리정보원 공개 DEM (수치표고모델)
+    provider: 국토교통부 국토지리정보원
+    license: 확인 필요
+    licenseStatus: 확인 필요   # 내려받기 화면의 공공누리 유형을 기록
+    licenseEvidence: https://www.data.go.kr/data/15059920/fileData.do
+    attribution: 국토지리정보원 수치표고모델
+    crs: 원자료 좌표계 (조사 기록 참조) → EPSG:5179
+    units: m
+    verticalDatum: 확인 필요 (정표고로 가정)
+    updateCycle: 확인 필요
+    uses:
+      photoReference: 해당 없음
+      viewer: 해당 없음
+      redistribution: 확인 필요
+
+  - id: me-landcover
+    name: 환경부 세분류 토지피복지도 (1/5,000)
+    provider: 기후에너지환경부 (환경공간정보서비스)
+    layers:
+      세분류 토지피복지도: 도엽별 SHP, 41개 항목 (세분류 코드 3자리, 앞 두 자리 = 중분류)
+    license: 공공누리 제1유형 (출처표시) — 맵 서비스 등록 정보 기준
+    licenseStatus: 확인 필요   # SHP 자료신청·내려받기 화면의 이용 조건을 확인해 '확인 완료'로
+    licenseEvidence: https://www.data.go.kr/data/3045398/openapi.do
+    attribution: 기후에너지환경부 환경공간정보서비스 토지피복지도
+    crs: 원자료 .prj 기준 (제작 시 EPSG:5179로 변환)
+    units: m
+    updateCycle: 확인 필요 (세분류는 2024년 영상 기준 현행화)
+    localPath: data/raw/_shared/me-landcover (여러 동이 함께 씀)
+    uses:
+      photoReference: 해당 없음
+      viewer: 해당 없음
+      redistribution: 확인 필요 — 지면 그림(래스터)으로 가공해 배포

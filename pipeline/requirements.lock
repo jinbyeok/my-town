@@ -1,0 +1,17 @@
+# 제작 환경 고정 (AG-05). 같은 입력이라도 라이브러리 버전이 다르면 산출물 바이트가 달라진다.
+# 릴리스 ID에는 아래 버전이 함께 들어간다(build.environment). 바꿀 때는 한 번에 올리고 재제작한다.
+# Python 3.10 ~ 3.13 에서 설치 가능한 조합.
+numpy==2.2.6
+shapely==2.1.2
+pyproj==3.7.1
+rasterio==1.4.4
+mapbox_earcut==2.1.0
+pillow==12.3.0
+PyYAML==6.0.4
+affine==3.0.1
+attrs==26.1.0
+certifi==2026.11.20
+click==8.5.1
+click-plugins==1.1.1.2
+cligj==0.7.2
+pyparsing==3.3.3

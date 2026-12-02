@@ -1,0 +1,13 @@
+{
+  "id": "seongnam",
+  "name": "성남시",
+  "parents": ["경기도"],
+  "codePrefix": "4113",
+  "districts": {
+    "41131": "sujeong",
+    "41133": "jungwon",
+    "41135": "bundang"
+  },
+  "searchBox4326": [126.98, 37.30, 127.22, 37.50],
+  "template": "regions/seongnam-bundang-gumi/region.json"
+}
