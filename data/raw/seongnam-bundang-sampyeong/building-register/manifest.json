@@ -1,0 +1,27 @@
+{
+  "region": "seongnam-bundang-sampyeong",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T13:49:19.213Z",
+  "query": {
+    "sigunguCd": "41135",
+    "bjdongCd": "10900"
+  },
+  "totalCount": 423,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "699bb39e04b1743a62769f6a6b03bead1bb06021eddcde061658b684cc858f4e",
+      "bytes": 681849,
+      "count": 423
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10900&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10900&numOfRows=100&pageNo=2&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10900&numOfRows=100&pageNo=3&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10900&numOfRows=100&pageNo=4&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10900&numOfRows=100&pageNo=5&_type=json"
+  ],
+  "errors": []
+}

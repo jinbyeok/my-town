@@ -1,0 +1,23 @@
+{
+  "region": "seongnam-bundang-hasanun",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T13:47:41.187Z",
+  "query": {
+    "sigunguCd": "41135",
+    "bjdongCd": "11800"
+  },
+  "totalCount": 50,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "254a3198642ee50da385cbed1068cdb0a50e58e5085e613167d521f49bcf0916",
+      "bytes": 76408,
+      "count": 50
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=11800&numOfRows=100&pageNo=1&_type=json"
+  ],
+  "errors": []
+}

@@ -4,7 +4,7 @@
 //
 //   node tools/fetch-vworld.mjs regions/<지역 ID>                 한 동
 //   node tools/fetch-vworld.mjs --city regions/_cities/seongnam.json  시 전체(법정동 자동 발견)
-//       --force   이미 받은 동도 다시 받기 (기본: 오류 없이 받은 동은 건너뜀)
+//       --force   이미 받은 동도 다시 받기 (기본: 설정의 레이어를 모두 오류 없이 받은 동은 건너뜀)
 //
 // 인증키는 저장소 루트의 .env.local 에 둡니다(저장소에 올라가지 않음, SE-05).
 //   VWORLD_KEY=발급받은 인증키
@@ -390,7 +390,9 @@ async function runCity(cityPath, { force }) {
     const head = `[${String(n + 1).padStart(2)}/${plan.length}] ${planned.parents.slice(-1)[0]} ${planned.name} (${region.id})`;
     if (!force && existsSync(manifestPath)) {
       const prev = JSON.parse(readFileSync(manifestPath, 'utf8'));
-      if ((prev.errors ?? []).length === 0) {
+      const have = new Set((prev.files ?? []).map((f) => f.layer));
+      const complete = region.vworldLayers.every((l) => have.has(l.id)); // 설정에 레이어를 더하면 다시 받는다
+      if ((prev.errors ?? []).length === 0 && complete) {
         console.log(`${head} — 이미 받음, 건너뜀`);
         batch.regions.push({ id: region.id, code: planned.code, status: 'skipped' });
         writeLog();

@@ -1,0 +1,357 @@
+{
+  "region": "seongnam-sujeong-dunjeon",
+  "items": [
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_ADEMD_INFO",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "3a40cda55f70f30e990e5a8bb67af1bd622791db8c45361b8a6ad7164b0de929"
+      },
+      "extent4326": [
+        127.10529872069996,
+        37.42270653706914,
+        127.11999622606811,
+        37.44180384158526
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 1,
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "attributeMissingRate": {
+        "emd_cd": 0.0,
+        "emd_eng_nm": 0.0,
+        "emd_kor_nm": 0.0,
+        "full_nm": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_SPBD",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "d09816d004132b42f4d2107a6871572b1c6aa21fe32caaed5bb469be8e0e4ddf"
+      },
+      "extent4326": [
+        127.10334248381113,
+        37.42099836925372,
+        127.12197724260825,
+        37.44085221624496
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 247,
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "attributeMissingRate": {
+        "bd_mgt_sn": 0.0,
+        "bul_eng_nm": 1.0,
+        "buld_nm": 0.9474,
+        "buld_nm_dc": 0.9757,
+        "buld_no": 0.0,
+        "gro_flo_co": 0.0,
+        "gu": 0.0,
+        "rd_nm": 0.0,
+        "sido": 0.0,
+        "sigungu": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_L_SPRD",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "12bd49d8e6fd6388bcce0bf994da4c4d4aba4390bdc4cb4ceb87b95d989a99a1"
+      },
+      "extent4326": [
+        127.03805092365096,
+        37.33531163048416,
+        127.17988527952181,
+        37.46722828878946
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 34,
+      "geometryTypes": [
+        "MultiLineString"
+      ],
+      "attributeMissingRate": {
+        "rn": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_L_N3A0020000",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "92c1f23b91356d893316ce3fe4383ef880ab05634e0f52eefef129f19df25a75"
+      },
+      "extent4326": [
+        127.10250759915708,
+        37.41085306825341,
+        127.12381987814618,
+        37.443979755617285
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 569,
+      "geometryTypes": [
+        "MultiLineString"
+      ],
+      "attributeMissingRate": {
+        "dvyn": 0.0,
+        "name": 0.9613,
+        "onsd": 0.0,
+        "pvqt": 0.0,
+        "rddv": 0.0,
+        "rdln": 0.0,
+        "rdnm": 1.0,
+        "rdnu": 0.9877,
+        "rest": 1.0,
+        "rvwd": 0.0,
+        "scls": 0.0,
+        "ufid": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_A3DRIVEWAYSECTION",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "e8b62db1cb912eeba7e05127913d66d930d9d4be0ff98c5e07eaef4c3b8414a9"
+      },
+      "extent4326": [
+        14150528.65892543,
+        4498032.58691512,
+        14151130.17337755,
+        4499614.49779961
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 14,
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "attributeMissingRate": {
+        "admincode": 0.0,
+        "histremark": 1.0,
+        "histtype": 1.0,
+        "id": 0.0,
+        "kind": 0.0,
+        "maker": 1.0,
+        "prmname": 0.0,
+        "remark": 1.0,
+        "roadtype": 0.0,
+        "secname": 0.0,
+        "secseq": 0.0,
+        "updatedate": 0.0,
+        "version": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_A4SUBSIDIARYSECTION",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "d5563fd700dd00014821e735ec2e4974d7dcd96f0df99551052906c261a8ac1a"
+      },
+      "extent4326": [
+        14149078.04073383,
+        4498035.1276436,
+        14151120.6683856,
+        4501725.6322647
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 19,
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "attributeMissingRate": {
+        "admincode": 0.0,
+        "direction": 0.0,
+        "evcharger": 0.0,
+        "gasstation": 0.0,
+        "histremark": 1.0,
+        "histtype": 1.0,
+        "id": 0.0,
+        "lpgstation": 0.0,
+        "maker": 1.0,
+        "name": 0.7895,
+        "prmname": 0.0,
+        "remark": 1.0,
+        "secname": 0.0,
+        "secseq": 0.0,
+        "subtype": 0.0,
+        "toilet": 0.0,
+        "updatedate": 0.0,
+        "version": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_WKMSTRM",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "f06b47422e5fd058f2587d3fbb4ddf7856b5f053d7d7cb01b19f42792265cb0b"
+      },
+      "extent4326": [
+        127.06672674599945,
+        37.291248606084885,
+        127.12485976331172,
+        37.518738075257616
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 2,
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "attributeMissingRate": {
+        "cat_nam": 0.0,
+        "riv_nm": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_FSDIFRSTS",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "faa9e1bf3271ea55ae114f264f7224e7d9b38bbd1c472b81810210012e267882"
+      },
+      "extent4326": [
+        127.10779936804857,
+        37.418473474128966,
+        127.12311775727291,
+        37.44374389686166
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 17,
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "attributeMissingRate": {
+        "name": 0.0,
+        "toyanghyun": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_UPISUQ153",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "3f6a774c85b4b5ef15d3b2ae6358196cce7310e85fd4f98e2a69ace25132b7d0"
+      },
+      "extent4326": [
+        127.10176631126085,
+        37.40737445858264,
+        127.12694746729915,
+        37.44231106270382
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 8,
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "attributeMissingRate": {
+        "atr_nam": 0.0,
+        "atrb_se": 0.0,
+        "dgm_ar": 0.0,
+        "dgm_lt": 0.0,
+        "dgm_nm": 0.0,
+        "exc_nam": 0.0,
+        "excut_se": 0.0,
+        "lcl_nam": 0.0,
+        "lclas_cl": 0.0,
+        "mls_nam": 0.0,
+        "mlsfc_cl": 0.0,
+        "ntfc_sn": 0.0,
+        "pmi_nam": 1.0,
+        "present_sn": 0.0,
+        "scl_nam": 0.0,
+        "sclas_cl": 1.0,
+        "sig_nam": 0.0,
+        "signgu_se": 0.0,
+        "wtnnc_sn": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_A5PARKINGLOT",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c"
+      },
+      "extent4326": null,
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 0,
+      "geometryTypes": [],
+      "attributeMissingRate": {},
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    },
+    {
+      "source": "vworld-2d",
+      "layer": "LT_C_ADEMD_INFO",
+      "edition": {
+        "fetchedAt": "2026-12-02T08:18:53.504Z",
+        "sha256": "ba1bcea59d0d1a08303cd4276cc4efb25dd4b5553d58c7853b1bee741b238942"
+      },
+      "extent4326": [
+        127.08122140874093,
+        37.4070574932391,
+        127.14856339636997,
+        37.45500679086904
+      ],
+      "crs": "EPSG:4326 (요청 좌표계)",
+      "units": "도(degree) → 제작 시 EPSG:5179 미터",
+      "updateCycle": "확인 필요",
+      "features": 9,
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "attributeMissingRate": {
+        "emd_cd": 0.0,
+        "emd_eng_nm": 0.0,
+        "emd_kor_nm": 0.0,
+        "full_nm": 0.0
+      },
+      "license": "공공누리 제1유형 (출처표시)",
+      "licenseStatus": "확인 필요"
+    }
+  ]
+}

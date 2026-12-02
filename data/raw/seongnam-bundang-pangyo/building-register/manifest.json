@@ -1,0 +1,35 @@
+{
+  "region": "seongnam-bundang-pangyo",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T13:49:17.658Z",
+  "query": {
+    "sigunguCd": "41135",
+    "bjdongCd": "10800"
+  },
+  "totalCount": 1276,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "8f6b40c7faa44d21a0c340a88740cb3d0b298f3ccbd2f32c4489b32ae6f65cbe",
+      "bytes": 2043969,
+      "count": 1276
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=2&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=3&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=4&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=5&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=6&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=7&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=8&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=9&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=10&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=11&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=12&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=10800&numOfRows=100&pageNo=13&_type=json"
+  ],
+  "errors": []
+}

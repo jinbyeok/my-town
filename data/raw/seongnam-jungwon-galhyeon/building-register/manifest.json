@@ -1,0 +1,24 @@
+{
+  "region": "seongnam-jungwon-galhyeon",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T14:13:38.356Z",
+  "query": {
+    "sigunguCd": "41133",
+    "bjdongCd": "10800"
+  },
+  "totalCount": 120,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "e8af24520e25c0d650d5f0722ddaae9535941bfff072894543d92170f3f6853d",
+      "bytes": 190919,
+      "count": 120
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10800&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10800&numOfRows=100&pageNo=2&_type=json"
+  ],
+  "errors": []
+}

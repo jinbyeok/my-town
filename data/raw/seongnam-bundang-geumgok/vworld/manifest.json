@@ -1,0 +1,163 @@
+{
+  "region": "seongnam-bundang-geumgok",
+  "source": "브이월드 2D 데이터 API (국토교통부)",
+  "fetchedAt": "2026-12-02T08:22:28.113Z",
+  "files": [
+    {
+      "name": "boundary.geojson",
+      "sha256": "853d18cac2f9130f3e21347cec470a4b8a8b956ce6cf08ddf14bc52d21919465",
+      "bytes": 13127,
+      "layer": "LT_C_ADEMD_INFO",
+      "role": "boundary",
+      "count": 1,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_C_ADEMD_INFO&geomFilter=BOX%28127.0673000%2C37.3369000%2C127.1276000%2C37.3783000%29&page=1&attrFilter=emd_cd%3A%3D%3A41135111"
+      ]
+    },
+    {
+      "name": "LT_C_SPBD.geojson",
+      "sha256": "b50872fff0a923b4a5be1f960ddeb9559270341070a74aeb029000bc67b04afd",
+      "bytes": 2211897,
+      "layer": "LT_C_SPBD",
+      "role": "buildings",
+      "count": 1917,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_spbd&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14145988.936930275%2C4487389.171765786%2C14150850.930434408%2C4490752.89980504%2CEPSG%3A3857",
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_spbd&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14145988.936930275%2C4487389.171765786%2C14148419.933682341%2C4489070.90123196%2CEPSG%3A3857",
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_spbd&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14148419.933682341%2C4487389.171765786%2C14150850.930434408%2C4489070.90123196%2CEPSG%3A3857",
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_spbd&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14145988.936930275%2C4489070.90123196%2C14148419.933682341%2C4490752.89980504%2CEPSG%3A3857",
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_spbd&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14148419.933682341%2C4489070.90123196%2C14150850.930434408%2C4490752.89980504%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_L_SPRD.geojson",
+      "sha256": "1feead72f72937e10daf316f8e7791a025e7431862a4db8aca9caba6c7fe9b4f",
+      "bytes": 230736,
+      "layer": "LT_L_SPRD",
+      "role": "roads",
+      "count": 176,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_L_SPRD&geomFilter=BOX%28127.0755807%2C37.3456007%2C127.1192567%2C37.3696190%29&page=1"
+      ]
+    },
+    {
+      "name": "LT_L_N3A0020000.geojson",
+      "sha256": "8e1292429753e7c8805a2e8b85ee163a4377011832dabb2644d7c89319b23a4d",
+      "bytes": 1346432,
+      "layer": "LT_L_N3A0020000",
+      "role": "roadCenterlines",
+      "count": 2574,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_L_N3A0020000&geomFilter=BOX%28127.0755807%2C37.3456007%2C127.1192567%2C37.3696190%29&page=1",
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_L_N3A0020000&geomFilter=BOX%28127.0755807%2C37.3456007%2C127.1192567%2C37.3696190%29&page=2",
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_L_N3A0020000&geomFilter=BOX%28127.0755807%2C37.3456007%2C127.1192567%2C37.3696190%29&page=3"
+      ]
+    },
+    {
+      "name": "LT_C_A3DRIVEWAYSECTION.geojson",
+      "sha256": "a683996a2f86684605ceae160f22dc0761711e48d45244d2a2291de3274660f6",
+      "bytes": 174665,
+      "layer": "LT_C_A3DRIVEWAYSECTION",
+      "role": "carriageway",
+      "count": 14,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_a3drivewaysection&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14145988.936930275%2C4487389.171765786%2C14150850.930434408%2C4490752.89980504%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_C_A4SUBSIDIARYSECTION.geojson",
+      "sha256": "90435dcae7169cfb10b3f504801964725972b150745af21a74f5916f6b308da6",
+      "bytes": 116764,
+      "layer": "LT_C_A4SUBSIDIARYSECTION",
+      "role": "sidewalk",
+      "count": 15,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_a4subsidiarysection&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14145988.936930275%2C4487389.171765786%2C14150850.930434408%2C4490752.89980504%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_C_WKMSTRM.geojson",
+      "sha256": "9acd45161a8d8e018debe4567d8d1ea6a019c03ae76aeeffa0cd1c592dbf50c8",
+      "bytes": 71794,
+      "layer": "LT_C_WKMSTRM",
+      "role": "water",
+      "count": 2,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_C_WKMSTRM&geomFilter=BOX%28127.0755807%2C37.3456007%2C127.1192567%2C37.3696190%29&page=1"
+      ]
+    },
+    {
+      "name": "LT_C_FSDIFRSTS.geojson",
+      "sha256": "5f3c1fc0d3146dc264e2455099bac855e77a0a8bf8a89d6afb76dcb3fba0d26e",
+      "bytes": 2150182,
+      "layer": "LT_C_FSDIFRSTS",
+      "role": "forest",
+      "count": 170,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_C_FSDIFRSTS&geomFilter=BOX%28127.0755807%2C37.3456007%2C127.1192567%2C37.3696190%29&page=1"
+      ]
+    },
+    {
+      "name": "LT_C_UPISUQ153.geojson",
+      "sha256": "01550dde7e3f07fe300dbe9c603795a4607c8844c06239c432fa15c7fa267841",
+      "bytes": 327046,
+      "layer": "LT_C_UPISUQ153",
+      "role": "parks",
+      "count": 53,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_C_UPISUQ153&geomFilter=BOX%28127.0755807%2C37.3456007%2C127.1192567%2C37.3696190%29&page=1"
+      ]
+    },
+    {
+      "name": "LT_C_A5PARKINGLOT.geojson",
+      "sha256": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+      "bytes": 42,
+      "layer": "LT_C_A5PARKINGLOT",
+      "role": "parking",
+      "count": 0,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_a5parkinglot&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14145988.936930275%2C4487389.171765786%2C14150850.930434408%2C4490752.89980504%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_C_ADEMD_INFO.geojson",
+      "sha256": "192eec065835b936b0757227be2c70f814350e766039bf8ac86c79ecb195471d",
+      "bytes": 136138,
+      "layer": "LT_C_ADEMD_INFO",
+      "role": "neighbors",
+      "count": 8,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_C_ADEMD_INFO&geomFilter=BOX%28127.0755807%2C37.3456007%2C127.1192567%2C37.3696190%29&page=1"
+      ]
+    }
+  ],
+  "errors": [],
+  "bbox4326": [
+    127.07558071030127,
+    37.34560068199881,
+    127.1192567410618,
+    37.36961898719596
+  ]
+}

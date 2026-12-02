@@ -1,0 +1,232 @@
+{
+  "region": "seongnam-bundang-imae",
+  "code": "41135106",
+  "build": "baab561fa7c",
+  "pipelineVersion": "0.1.0",
+  "guideVersion": "0.1",
+  "inputsHash": "aab561fa7c74d4b2febee235cbd9c3fcef586a68652a71e85766e45f0757d5b0",
+  "environment": {
+    "python": "3.11",
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "pyproj": "3.7.1",
+    "proj": "9.5.1",
+    "rasterio": "1.4.4",
+    "gdal": "3.10.3",
+    "pillow": "12.3.0",
+    "mapbox_earcut": "2.1.0"
+  },
+  "rawFiles": {
+    "vworld/LT_C_A3DRIVEWAYSECTION.geojson": "ec2612ea2e19bfa6e99b8600348cb551eb715125832131898c739a2e16331ce7",
+    "vworld/LT_C_A4SUBSIDIARYSECTION.geojson": "d3974bce566fc7a32348265f911d868b34afd0924ffd4394e09da6d536b437bf",
+    "vworld/LT_C_A5PARKINGLOT.geojson": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "vworld/LT_C_ADEMD_INFO.geojson": "698e2b0c54e0c5c84ca0c1b21a4fd519745c8df81a5c36da52680923d806f1e6",
+    "vworld/LT_C_FSDIFRSTS.geojson": "06d8931cca4764c445b35dfa8ac443104f1b33ed56f4707fc5bfa93567b5e083",
+    "vworld/LT_C_SPBD.geojson": "25b36ee7c62814b756cf5663887ad40f28c76ba394bb3aef3e1f51bb948dbcdc",
+    "vworld/LT_C_UPISUQ153.geojson": "e8fa534f5902737169a13bac063b3bcf142f0bddee863c59ba6d754b249bee76",
+    "vworld/LT_C_WKMSTRM.geojson": "bae7e8060c9b6440995deabb395d012e255558ad89a1d1b8241b037b65f129d8",
+    "vworld/LT_L_N3A0020000.geojson": "33937ca60f6d0e2d802ebd39828480635a62855e3fdda7043c80889ef1805a55",
+    "vworld/LT_L_SPRD.geojson": "d129af9046f6f4091f7efa81b3d4535de31c5b567a39ee391dda8d46e4fbea37",
+    "vworld/boundary.geojson": "b32948836a7dbcba95d6135b5cf37011a1019db4ba79073b4ef451622f3f30f7",
+    "ngii-contour/blocks": "339b04b104c5f9a96e5f829a8cab45e821ab526ab36efcc036fdffa6771037e4",
+    "building-register/seongnam-bundang-yul/title.json": "8da1e8ea28195f4ce6c75027d3d661cdf4eb053d0a106db49e19d601ecf5d44f",
+    "building-register/seongnam-bundang-seohyeon/title.json": "361b46df93b903b130469f82f0f856c3a3d752de053f01febecc1870db61d912",
+    "building-register/seongnam-bundang-imae/title.json": "d28ea639205bb4f985b97826a1bad1ff11148b04731c67c6c3a82060513bf3bd",
+    "building-register/seongnam-bundang-yatap/title.json": "ec501182d799d4e2ad6f123deafca78fea34004dc3a39f297114081287a383de",
+    "building-register/seongnam-bundang-sampyeong/title.json": "19ecece74a4558aa7587b78c5818bc8e8e298be8eb642e20bd7e67b0bb87373f",
+    "building-register/seongnam-bundang-baekhyeon/title.json": "a2e254a545bc0d03a0dfd93ffe5a5de6cdda030bd9961e6e9ab580b0cfa3077c"
+  },
+  "referenceDate": "2026-12-02",
+  "origin5179": [
+    967168.0,
+    1932800.0
+  ],
+  "dem": {
+    "files": [
+      "ngii-contour/N3L_F0010000_001.shp",
+      "ngii-contour/N3L_F0010000_002.shp",
+      "ngii-contour/N3L_F0010000_003.shp",
+      "ngii-contour/N3L_F0010000_004.shp",
+      "ngii-contour/N3L_F0010000_005.shp",
+      "ngii-contour/N3L_F0010000_006.shp",
+      "ngii-contour/N3L_F0010000_007.shp",
+      "ngii-contour/N3L_F0010000_008.shp",
+      "ngii-contour/N3L_F0010000_009.shp",
+      "ngii-contour/N3L_F0010000_010.shp",
+      "ngii-contour/N3L_F0010000_011.shp",
+      "ngii-contour/N3L_F0010000_012.shp",
+      "ngii-contour/N3L_F0010000_013.shp",
+      "ngii-contour/N3L_F0010000_014.shp",
+      "ngii-contour/N3L_F0010000_015.shp",
+      "ngii-contour/N3L_F0010000_016.shp",
+      "ngii-contour/N3L_F0010000_017.shp",
+      "ngii-contour/N3L_F0010000_018.shp",
+      "ngii-contour/N3L_F0010000_019.shp"
+    ],
+    "crs": [
+      "EPSG:5179"
+    ],
+    "resolution_m": [
+      4
+    ],
+    "method": "contour-laplace-v1: 1/5,000 등고선 조화 보간, 블록 2048 m · 섞는 폭 1024 m",
+    "blocks": 36,
+    "fallbackBlocks": [],
+    "missingSamples": 0,
+    "available": true
+  },
+  "buildings": {
+    "inRegion": 747,
+    "read": 1445,
+    "fieldsUsed": {
+      "id": "bd_mgt_sn",
+      "name": "buld_nm",
+      "detail": "buld_nm_dc",
+      "floors": "gro_flo_co",
+      "height": null,
+      "use": null,
+      "road": "rd_nm",
+      "sigungu": "sigungu",
+      "main_no": "buld_no",
+      "sub_no": null
+    },
+    "heightRegister": 474,
+    "heightRegisterAreaMatched": 72,
+    "heightSource": 0,
+    "heightEstimatedFromFloors": 82,
+    "heightAssumedOneFloor": 119,
+    "register": {
+      "algorithm": "bldrgst-title-v1",
+      "source": "molit-building-register",
+      "files": [
+        {
+          "name": "building-register/seongnam-bundang-yul/title.json",
+          "code": "4113510400",
+          "rows": 127,
+          "linkable": 127,
+          "totalCount": 140,
+          "fetchedAt": "2026-12-02T07:49:06.380Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-bundang-seohyeon/title.json",
+          "code": "4113510500",
+          "rows": 971,
+          "linkable": 971,
+          "totalCount": 983,
+          "fetchedAt": "2026-12-02T07:48:34.352Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-bundang-imae/title.json",
+          "code": "4113510600",
+          "rows": 810,
+          "linkable": 810,
+          "totalCount": 851,
+          "fetchedAt": "2026-12-02T07:47:57.053Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-bundang-yatap/title.json",
+          "code": "4113510700",
+          "rows": 1775,
+          "linkable": 1775,
+          "totalCount": 1801,
+          "fetchedAt": "2026-12-02T07:49:05.017Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-bundang-sampyeong/title.json",
+          "code": "4113510900",
+          "rows": 423,
+          "linkable": 423,
+          "totalCount": 423,
+          "fetchedAt": "2026-12-02T07:48:25.779Z",
+          "fetchErrors": 0
+        },
+        {
+          "name": "building-register/seongnam-bundang-baekhyeon/title.json",
+          "code": "4113511000",
+          "rows": 739,
+          "linkable": 739,
+          "totalCount": 746,
+          "fetchedAt": "2026-12-02T08:16:42.018Z",
+          "fetchErrors": 1
+        }
+      ],
+      "match": {
+        "candidates": 1445,
+        "dong-name": 412,
+        "parcel-1to1": 613,
+        "area": 129,
+        "noParcel": 100,
+        "unmatched": 191
+      }
+    },
+    "withoutIdInSource": 0
+  },
+  "roads": {
+    "widthField": "rvwd",
+    "defaultWidthM": 6.0,
+    "lines": 1558,
+    "polygons": 0,
+    "width_source": 1558,
+    "width_default": 0,
+    "centerlineLayer": "LT_L_N3A0020000",
+    "carriagewayPolygons": 21,
+    "sidewalkPolygons": 43
+  },
+  "water": {
+    "widthField": null,
+    "defaultWidthM": 12.0,
+    "lines": 0,
+    "polygons": 3,
+    "width_source": 0,
+    "width_default": 0
+  },
+  "landcover": {
+    "algorithm": "vworld-landcover-v2",
+    "source": "vworld",
+    "nameFields": "lcl_nam,name",
+    "features": {
+      "forest:갈색건조산림토양": 10,
+      "forest:갈색약건산림토양": 52,
+      "forest:경작지": 13,
+      "forest:약침식토양": 1,
+      "forest:제지": 15,
+      "parking": 0,
+      "parks:grass_artificial": 17,
+      "parks:grass_natural": 9,
+      "parks:paved": 4,
+      "parks:미집행": 8,
+      "parks:칠하지 않음": 17
+    },
+    "available": true,
+    "areaInRegionM2": {
+      "field": 12636,
+      "forest_mixed": 1266478,
+      "paved": 0,
+      "grass_natural": 5384,
+      "grass_artificial": 30373
+    }
+  },
+  "tiles": {
+    "detail": 23,
+    "tileSizeM": 512.0,
+    "terrainCells": 55007
+  },
+  "comparison": {
+    "aerial": "미실시 (PR-05, 다음 단계)",
+    "street": "미실시 (PR-06) — 보행 공개 대상 없음"
+  },
+  "estimates": [
+    "도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정",
+    "하천 면: 하천망 선 + 기본 폭으로 추정",
+    "건물 높이: 층수 기반 추정 82동, 1층 가정 119동",
+    "건물 높이: 건축물대장 건물과 도형을 같은 필지의 건축면적 대조로 이음 72동",
+    "지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평",
+    "지면 색: 토지피복지도 없이 브이월드 산림입지도(산림토양·경작지·과수원·전석지)·조성된 도시계획 공원·녹지·광장·주차면으로 칠함 — 산림입지도 조사 이후의 개발은 반영되지 않고, 숲은 임상 없이 한 색, 공원은 실제 피복과 다를 수 있으며 하천 둔치·나지는 구분하지 못함"
+  ],
+  "verdict": "기본 제작 완료 — 항공뷰·거리뷰 대조 전, 운영자 공개 승인 대기",
+  "outputCount": 26
+}

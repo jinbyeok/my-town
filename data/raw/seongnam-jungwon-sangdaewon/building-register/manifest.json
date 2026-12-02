@@ -1,0 +1,62 @@
+{
+  "region": "seongnam-jungwon-sangdaewon",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T14:18:38.958Z",
+  "query": {
+    "sigunguCd": "41133",
+    "bjdongCd": "10500"
+  },
+  "totalCount": 3987,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "9190ec4985d3d333d24f80061ddbe8fef6adce7681d8dd879462033745a07b54",
+      "bytes": 6066923,
+      "count": 3987
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=2&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=3&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=4&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=5&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=6&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=7&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=8&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=9&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=10&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=11&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=12&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=13&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=14&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=15&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=16&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=17&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=18&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=19&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=20&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=21&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=22&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=23&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=24&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=25&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=26&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=27&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=28&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=29&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=30&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=31&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=32&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=33&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=34&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=35&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=36&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=37&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=38&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=39&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10500&numOfRows=100&pageNo=40&_type=json"
+  ],
+  "errors": []
+}

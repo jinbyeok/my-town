@@ -1,0 +1,157 @@
+{
+  "region": "seongnam-jungwon-sangdaewon",
+  "code": "41133105",
+  "build": "b715227822e",
+  "pipelineVersion": "0.1.0",
+  "guideVersion": "0.1",
+  "inputsHash": "715227822ec62fda94ce4afe503692f52bad910b69147370d4cd4f41c2838c98",
+  "environment": {
+    "python": "3.11",
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "pyproj": "3.7.1",
+    "proj": "9.5.1",
+    "rasterio": "1.4.4",
+    "gdal": "3.10.3",
+    "pillow": "12.3.0",
+    "mapbox_earcut": "2.1.0"
+  },
+  "rawFiles": {
+    "vworld/LT_C_A3DRIVEWAYSECTION.geojson": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "vworld/LT_C_A4SUBSIDIARYSECTION.geojson": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "vworld/LT_C_A5PARKINGLOT.geojson": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "vworld/LT_C_ADEMD_INFO.geojson": "94b01a67f2ea4578982a56795ec7be32b6cfa88d9d2cf844fbcef1913fc473e3",
+    "vworld/LT_C_FSDIFRSTS.geojson": "6b0bf78098ef4c61f672463c0d9bc37d1a6f0bbd11656c9f6b558feff483fe1c",
+    "vworld/LT_C_SPBD.geojson": "df77e951973115212ece47a1bb57b1ed21524b123c95980249073e2a5c0f30a5",
+    "vworld/LT_C_UPISUQ153.geojson": "9f9d9419aef6a1d23b104d01f00bf8db81ac5cb55b5fccf0b66ac3a36700f6d7",
+    "vworld/LT_C_WKMSTRM.geojson": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "vworld/LT_L_N3A0020000.geojson": "54b5d0d6f9e6233e5091a4092a102e93253afc0e19fd5dd0df8f29668b62f6e4",
+    "vworld/LT_L_SPRD.geojson": "009e1d99cdd42980d74d1263be0935f7bf44661ab43c75392db766c7a50086bf",
+    "vworld/boundary.geojson": "749a2f16590449c74733fdd8ff824c483e048753042955d2c18306d7da504bb3",
+    "ngii-contour/blocks": "d32faf3a56551e1c597b0be3f3a98d076fca5e22851c8fe7003cf648bf78679c"
+  },
+  "referenceDate": "2026-12-02",
+  "origin5179": [
+    971264.0,
+    1937920.0
+  ],
+  "dem": {
+    "files": [
+      "ngii-contour/N3L_F0010000_001.shp",
+      "ngii-contour/N3L_F0010000_002.shp",
+      "ngii-contour/N3L_F0010000_003.shp",
+      "ngii-contour/N3L_F0010000_004.shp",
+      "ngii-contour/N3L_F0010000_005.shp",
+      "ngii-contour/N3L_F0010000_006.shp",
+      "ngii-contour/N3L_F0010000_007.shp",
+      "ngii-contour/N3L_F0010000_008.shp",
+      "ngii-contour/N3L_F0010000_009.shp",
+      "ngii-contour/N3L_F0010000_010.shp",
+      "ngii-contour/N3L_F0010000_011.shp",
+      "ngii-contour/N3L_F0010000_012.shp",
+      "ngii-contour/N3L_F0010000_013.shp",
+      "ngii-contour/N3L_F0010000_014.shp",
+      "ngii-contour/N3L_F0010000_015.shp",
+      "ngii-contour/N3L_F0010000_016.shp",
+      "ngii-contour/N3L_F0010000_017.shp",
+      "ngii-contour/N3L_F0010000_018.shp",
+      "ngii-contour/N3L_F0010000_019.shp"
+    ],
+    "crs": [
+      "EPSG:5179"
+    ],
+    "resolution_m": [
+      4
+    ],
+    "method": "contour-laplace-v1: 1/5,000 등고선 조화 보간, 블록 2048 m · 섞는 폭 1024 m",
+    "blocks": 60,
+    "fallbackBlocks": [],
+    "missingSamples": 0,
+    "available": true
+  },
+  "buildings": {
+    "inRegion": 4412,
+    "read": 11314,
+    "fieldsUsed": {
+      "id": "bd_mgt_sn",
+      "name": "buld_nm",
+      "detail": "buld_nm_dc",
+      "floors": "gro_flo_co",
+      "height": null,
+      "use": "buld_se_cd",
+      "road": "rd_nm",
+      "sigungu": "sigungu",
+      "main_no": "buld_no",
+      "sub_no": null
+    },
+    "heightSource": 0,
+    "heightEstimatedFromFloors": 294,
+    "heightAssumedOneFloor": 4118,
+    "withoutIdInSource": 0
+  },
+  "roads": {
+    "widthField": "rvwd",
+    "defaultWidthM": 6.0,
+    "lines": 12002,
+    "polygons": 0,
+    "width_source": 12002,
+    "width_default": 0,
+    "centerlineLayer": "LT_L_N3A0020000",
+    "carriagewayPolygons": 0,
+    "sidewalkPolygons": 0
+  },
+  "water": {
+    "widthField": null,
+    "defaultWidthM": 12.0,
+    "lines": 0,
+    "polygons": 0,
+    "width_source": 0,
+    "width_default": 0
+  },
+  "landcover": {
+    "algorithm": "vworld-landcover-v2",
+    "source": "vworld",
+    "nameFields": "lcl_nam,name",
+    "features": {
+      "forest:갈색건조산림토양": 46,
+      "forest:갈색약건산림토양": 169,
+      "forest:갈색적윤산림토양": 13,
+      "forest:경작지": 21,
+      "forest:과수원": 1,
+      "forest:기타": 5,
+      "forest:미숙토양": 2,
+      "forest:약침식토양": 8,
+      "forest:제지": 21,
+      "forest:주거지": 1,
+      "parking": 0,
+      "parks:grass_artificial": 10,
+      "parks:paved": 2,
+      "parks:미집행": 60
+    },
+    "available": true,
+    "areaInRegionM2": {
+      "field": 40609,
+      "orchard": 5353,
+      "forest_mixed": 4503658,
+      "grass_artificial": 45342
+    }
+  },
+  "tiles": {
+    "detail": 45,
+    "tileSizeM": 512.0,
+    "terrainCells": 118898
+  },
+  "comparison": {
+    "aerial": "미실시 (PR-05, 다음 단계)",
+    "street": "미실시 (PR-06) — 보행 공개 대상 없음"
+  },
+  "estimates": [
+    "도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정",
+    "하천 면: 하천망 선 + 기본 폭으로 추정",
+    "건물 높이: 층수 기반 추정 294동, 1층 가정 4118동",
+    "지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평",
+    "지면 색: 토지피복지도 없이 브이월드 산림입지도(산림토양·경작지·과수원·전석지)·조성된 도시계획 공원·녹지·광장·주차면으로 칠함 — 산림입지도 조사 이후의 개발은 반영되지 않고, 숲은 임상 없이 한 색, 공원은 실제 피복과 다를 수 있으며 하천 둔치·나지는 구분하지 못함"
+  ],
+  "verdict": "기본 제작 완료 — 항공뷰·거리뷰 대조 전, 운영자 공개 승인 대기",
+  "outputCount": 48
+}

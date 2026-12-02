@@ -1,0 +1,30 @@
+{
+  "region": "seongnam-sujeong-dandae",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T14:20:41.124Z",
+  "query": {
+    "sigunguCd": "41131",
+    "bjdongCd": "10400"
+  },
+  "totalCount": 772,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "9a2ef7987a0bd86bbfacfe0ebd301966657585ed38af8d328e4f440db421cc8b",
+      "bytes": 1193432,
+      "count": 772
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10400&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10400&numOfRows=100&pageNo=2&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10400&numOfRows=100&pageNo=3&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10400&numOfRows=100&pageNo=4&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10400&numOfRows=100&pageNo=5&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10400&numOfRows=100&pageNo=6&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10400&numOfRows=100&pageNo=7&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10400&numOfRows=100&pageNo=8&_type=json"
+  ],
+  "errors": []
+}

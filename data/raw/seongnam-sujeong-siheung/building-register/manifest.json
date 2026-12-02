@@ -1,0 +1,27 @@
+{
+  "region": "seongnam-sujeong-siheung",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T14:20:48.745Z",
+  "query": {
+    "sigunguCd": "41131",
+    "bjdongCd": "11500"
+  },
+  "totalCount": 420,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "ebf203bfb3d53500b0d000e71d73d84a720acdf3f9b488807146510a89b950d5",
+      "bytes": 667517,
+      "count": 420
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=11500&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=11500&numOfRows=100&pageNo=2&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=11500&numOfRows=100&pageNo=3&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=11500&numOfRows=100&pageNo=4&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=11500&numOfRows=100&pageNo=5&_type=json"
+  ],
+  "errors": []
+}

@@ -1,0 +1,30 @@
+{
+  "region": "seongnam-sujeong-yangji",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T14:36:07.138Z",
+  "query": {
+    "sigunguCd": "41131",
+    "bjdongCd": "10600"
+  },
+  "totalCount": 720,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "e1973afeea5284650d0a2420a0548f21eced76fd32851eb1c295ac6a70091cc1",
+      "bytes": 1097653,
+      "count": 720
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10600&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10600&numOfRows=100&pageNo=2&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10600&numOfRows=100&pageNo=3&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10600&numOfRows=100&pageNo=4&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10600&numOfRows=100&pageNo=5&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10600&numOfRows=100&pageNo=6&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10600&numOfRows=100&pageNo=7&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41131&bjdongCd=10600&numOfRows=100&pageNo=8&_type=json"
+  ],
+  "errors": []
+}

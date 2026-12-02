@@ -1,0 +1,26 @@
+{
+  "region": "seongnam-jungwon-yeosu",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T14:19:26.171Z",
+  "query": {
+    "sigunguCd": "41133",
+    "bjdongCd": "10600"
+  },
+  "totalCount": 354,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "442a045ec1a3c1809ccba68aa3990f2447c3a6ba063c697e81faf17b29effa5a",
+      "bytes": 569384,
+      "count": 354
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10600&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10600&numOfRows=100&pageNo=2&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10600&numOfRows=100&pageNo=3&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10600&numOfRows=100&pageNo=4&_type=json"
+  ],
+  "errors": []
+}

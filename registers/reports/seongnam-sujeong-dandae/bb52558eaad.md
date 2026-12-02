@@ -1,0 +1,41 @@
+# 제작 결과 보고 — seongnam-sujeong-dandae (41131104)
+
+- 빌드: `bb52558eaad` · 파이프라인 0.1.0 · 제작 지침 v0.1
+- 원자료 기준일: 2026-12-02 · 입력 해시: `b52558eaad7420aa…`
+- 판정: **기본 제작 완료 — 항공뷰·거리뷰 대조 전, 운영자 공개 승인 대기**
+
+## 사용한 자료
+
+- `ngii-contour/blocks` sha256 `3f0b5e3401f4…`
+- `vworld/LT_C_A3DRIVEWAYSECTION.geojson` sha256 `ed778c73ea51…`
+- `vworld/LT_C_A4SUBSIDIARYSECTION.geojson` sha256 `4419292ab8a5…`
+- `vworld/LT_C_A5PARKINGLOT.geojson` sha256 `ed778c73ea51…`
+- `vworld/LT_C_ADEMD_INFO.geojson` sha256 `9eeefb4f5b97…`
+- `vworld/LT_C_FSDIFRSTS.geojson` sha256 `58c503e34595…`
+- `vworld/LT_C_SPBD.geojson` sha256 `78981865d8b9…`
+- `vworld/LT_C_UPISUQ153.geojson` sha256 `8bdbed0974ea…`
+- `vworld/LT_C_WKMSTRM.geojson` sha256 `ed778c73ea51…`
+- `vworld/LT_L_N3A0020000.geojson` sha256 `4cc96a53c376…`
+- `vworld/LT_L_SPRD.geojson` sha256 `d5bed18d3324…`
+- `vworld/boundary.geojson` sha256 `7f6e2f4b6145…`
+- 표고: contour-laplace-v1: 1/5,000 등고선 조화 보간, 블록 2048 m · 섞는 폭 1024 m · 해상도 [4] m · 결측 표본 0
+
+## 산출 요약
+
+- 건물 804동 (원자료에서 읽은 수 3163, 식별자 없음 0)
+- 높이 근거: 출처 0 · 층수 기반 추정 119 · 1층 가정 685
+- 사용 필드: {"id": "bd_mgt_sn", "name": "buld_nm", "detail": "buld_nm_dc", "floors": "gro_flo_co", "height": null, "use": null, "road": "rd_nm", "sigungu": "sigungu", "main_no": "buld_no", "sub_no": null}
+- 도로: {"widthField": "rvwd", "defaultWidthM": 6.0, "lines": 3755, "polygons": 0, "width_source": 3755, "width_default": 0, "centerlineLayer": "LT_L_N3A0020000", "carriagewayPolygons": 0, "sidewalkPolygons": 1}
+- 하천: {"widthField": null, "defaultWidthM": 12.0, "lines": 0, "polygons": 0, "width_source": 0, "width_default": 0}
+- 지표 피복: {"algorithm": "vworld-landcover-v2", "source": "vworld", "nameFields": "lcl_nam,name", "features": {"forest:갈색건조산림토양": 10, "forest:갈색약건산림토양": 20, "forest:경작지": 2, "forest:기타": 5, "forest:약침식토양": 3, "forest:제지": 1, "parking": 0, "parks:grass_artificial": 5, "parks:미집행": 17}, "available": true, "areaInRegionM2": {"forest_mixed": 236499, "grass_artificial": 42875}}
+- 근경 타일 10개 (512 m), 지형 칸 12525개
+
+## 대조와 남은 추정
+
+- 항공뷰 대조: 미실시 (PR-05, 다음 단계)
+- 거리뷰 대조: 미실시 (PR-06) — 보행 공개 대상 없음
+- 추정: 도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정
+- 추정: 하천 면: 하천망 선 + 기본 폭으로 추정
+- 추정: 건물 높이: 층수 기반 추정 119동, 1층 가정 685동
+- 추정: 지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평
+- 추정: 지면 색: 토지피복지도 없이 브이월드 산림입지도(산림토양·경작지·과수원·전석지)·조성된 도시계획 공원·녹지·광장·주차면으로 칠함 — 산림입지도 조사 이후의 개발은 반영되지 않고, 숲은 임상 없이 한 색, 공원은 실제 피복과 다를 수 있으며 하천 둔치·나지는 구분하지 못함

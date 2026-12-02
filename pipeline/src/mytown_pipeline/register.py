@@ -1,0 +1,248 @@
+"""건축물대장 표제부로 건물 높이·층수·용도의 근거를 잇는다 (ADR-0009).
+
+표제부에는 도형이 없다. 브이월드 건물(도로명주소 건물)의 건물관리번호 앞 19자리가 필지 고유번호(PNU)이므로
+같은 필지의 대장 건물과 건물 도형을 다음 순서로 짝짓는다.
+
+1. 동 명칭: 도형의 `buld_nm_dc`(예: 106동)와 대장의 `dongNm`이 같은 것이 하나뿐 → 출처 값
+2. 필지 1:1: 남은 도형과 남은 대장 건물이 하나씩이고 건축면적이 도형 면적과 3배 넘게 다르지 않음 → 출처 값
+3. 건축면적 대조: 남은 것끼리 면적비가 가장 가까운 쌍부터(2배 이내) → 연결이 추정이므로 추정값
+
+대장 폴더(`data/raw/<동>/building-register`)는 조회한 법정동 코드로 찾으므로 이웃 동 건물도 그 동의 대장으로
+잇는다. 건물관리번호의 법정동 코드로 받은 대장이 없으면(예: 중앙동 건물이 옛 코드 41133102를 씀) 제작하는 동의
+대장에서 같은 지번을 찾는다. 짝을 못 찾은 건물은 브이월드 층수 → 1층 가정 순으로 그대로 둔다.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .sources import sha256_file
+
+REGISTER_DIR = "building-register"
+SOURCE_ID = "molit-building-register"
+ALGORITHM = "bldrgst-title-v1"
+
+MAX_HEIGHT_M = 400.0
+STOREY_M = (1.5, 15.0)  # 높이/지상층수가 이 범위를 벗어나면 대장 높이를 쓰지 않는다
+ONE_TO_ONE_MAX_RATIO = 3.0
+AREA_MAX_RATIO = 2.0
+
+# 대장 필지 구분(platGbCd) → PNU 11번째 자리. 블록(2)은 지번이 아니어서 잇지 않는다.
+PLAT_TO_PNU = {"0": "1", "1": "2"}
+
+
+def _num(v) -> float:
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return 0.0
+    return x if x == x and x > 0 else 0.0
+
+
+def _text(v) -> str:
+    return str(v).strip() if v is not None else ""
+
+
+def norm_dong(name) -> str:
+    """'106동', '106', '제106동', '가동 (부속)' 을 같은 열쇠로."""
+    s = re.sub(r"\(.*?\)", "", _text(name)).replace(" ", "")
+    s = re.sub(r"^제", "", s)
+    s = re.sub(r"동$", "", s)
+    return s
+
+
+def pnu_of_record(it: dict) -> str | None:
+    sgg, bjd = _text(it.get("sigunguCd")), _text(it.get("bjdongCd"))
+    gb = PLAT_TO_PNU.get(_text(it.get("platGbCd")))
+    bun, ji = _text(it.get("bun")).zfill(4), _text(it.get("ji")).zfill(4)
+    if gb is None or len(sgg) != 5 or len(bjd) != 5 or not (bun + ji).isdigit() or len(bun + ji) != 8:
+        return None
+    return sgg + bjd + gb + bun + ji
+
+
+def pnu_of_building_id(bd_mgt_sn) -> str | None:
+    s = _text(bd_mgt_sn)
+    return s[:19] if len(s) >= 19 and s[:19].isdigit() else None
+
+
+@dataclass(frozen=True)
+class Record:
+    order: int  # 파일 안 순서 (동률 깨기용, 결정적)
+    pnu: str
+    dong: str
+    dong_name: str
+    height: float
+    floors: int
+    use: str
+    arch_area: float
+    main: bool
+
+    def height_ok(self) -> bool:
+        if not (0 < self.height <= MAX_HEIGHT_M):
+            return False
+        return self.floors <= 0 or STOREY_M[0] <= self.height / self.floors <= STOREY_M[1]
+
+
+@dataclass(frozen=True)
+class Match:
+    record: Record
+    method: str  # dong-name | parcel-1to1 | area
+    exact: bool
+    area_ratio: float | None
+
+    def describe(self) -> str:
+        what = {"dong-name": "같은 필지·같은 동 명칭",
+                "parcel-1to1": "같은 필지의 하나뿐인 건물",
+                "area": "같은 필지에서 건축면적이 가장 비슷한 건물"}[self.method]
+        if self.area_ratio is not None and self.method == "area":
+            what += f"(면적비 {self.area_ratio:.2f})"
+        return f"건축물대장 표제부 — {what}로 연결"
+
+
+@dataclass
+class RegisterIndex:
+    by_pnu: dict[str, list[Record]] = field(default_factory=dict)
+    file_hashes: dict[str, str] = field(default_factory=dict)
+    alias: dict[str, str] = field(default_factory=dict)  # 대장이 없는 법정동 코드 → 대신 찾을 코드
+    files: list[dict] = field(default_factory=list)
+    counts: dict[str, int] = field(default_factory=lambda: {
+        "candidates": 0, "codeAliased": 0, "dong-name": 0, "parcel-1to1": 0, "area": 0, "noParcel": 0, "unmatched": 0})
+
+    def __bool__(self) -> bool:
+        return bool(self.by_pnu)
+
+    def match(self, items: list[tuple[str, str | None, str, float]]) -> dict[str, Match]:
+        """items: (열쇠, PNU, 동 명칭, 도형 면적 m²). 같은 입력이면 같은 결과(열쇠·파일 순서로 정렬)."""
+        groups: dict[str, list[tuple[str, str, float]]] = {}
+        for key, pnu, dong_name, area in items:
+            self.counts["candidates"] += 1
+            if pnu and pnu[:10] in self.alias:
+                pnu = self.alias[pnu[:10]] + pnu[10:]
+                self.counts["codeAliased"] += 1
+            if not pnu or pnu not in self.by_pnu:
+                self.counts["noParcel"] += 1
+                continue
+            groups.setdefault(pnu, []).append((key, norm_dong(dong_name), area))
+        out: dict[str, Match] = {}
+        for pnu in sorted(groups):
+            feats = sorted(groups[pnu])
+            recs = list(self.by_pnu[pnu])
+            taken: set[int] = set()
+            # 1. 동 명칭
+            for key, dn, _area in feats:
+                if not dn:
+                    continue
+                same = [r for r in recs if r.dong == dn]
+                if len(same) == 1 and same[0].order not in taken:
+                    out[key] = Match(same[0], "dong-name", True, None)
+                    taken.add(same[0].order)
+            left_f = [f for f in feats if f[0] not in out]
+            left_r = [r for r in recs if r.order not in taken]
+            # 2. 필지 1:1
+            if len(left_f) == 1 and len(left_r) == 1:
+                key, _dn, area = left_f[0]
+                r = left_r[0]
+                ratio = _ratio(area, r.arch_area)
+                if ratio is None or ratio <= ONE_TO_ONE_MAX_RATIO:
+                    out[key] = Match(r, "parcel-1to1", True, ratio)
+                    left_f, left_r = [], []
+            # 3. 건축면적 대조
+            pairs = []
+            for key, _dn, area in left_f:
+                for r in left_r:
+                    ratio = _ratio(area, r.arch_area)
+                    if ratio is not None and ratio <= AREA_MAX_RATIO:
+                        pairs.append((ratio, key, r.order, r))
+            pairs.sort(key=lambda p: p[:3])
+            for ratio, key, order, r in pairs:
+                if key in out or order in taken:
+                    continue
+                out[key] = Match(r, "area", False, round(ratio, 3))
+                taken.add(order)
+        for m in out.values():
+            self.counts[m.method] += 1
+        self.counts["unmatched"] = self.counts["candidates"] - self.counts["noParcel"] - len(out)
+        return out
+
+    def report(self) -> dict:
+        return {"algorithm": ALGORITHM, "source": SOURCE_ID, "files": self.files, "codeAlias": dict(self.alias),
+                "match": dict(self.counts)}
+
+
+def _ratio(a: float, b: float) -> float | None:
+    if a <= 0 or b <= 0:
+        return None
+    return max(a / b, b / a)
+
+
+def _records(items: list[dict]) -> list[Record]:
+    out = []
+    for i, it in enumerate(items):
+        pnu = pnu_of_record(it)
+        if pnu is None:
+            continue
+        out.append(Record(
+            order=i,
+            pnu=pnu,
+            dong=norm_dong(it.get("dongNm")),
+            dong_name=_text(it.get("dongNm")),
+            height=round(_num(it.get("heit")), 2),
+            floors=int(_num(it.get("grndFlrCnt"))),
+            use=_text(it.get("mainPurpsCdNm")),
+            arch_area=_num(it.get("archArea")),
+            main=_text(it.get("mainAtchGbCd")) != "1",
+        ))
+    return out
+
+
+class BuildingRegister:
+    """data/raw/*/building-register 폴더를 조회한 법정동 코드(10자리)로 찾는다."""
+
+    def __init__(self, raw_root: Path):
+        self.dirs: dict[str, Path] = {}
+        if not raw_root.exists():
+            return
+        for d in sorted(p for p in raw_root.iterdir() if p.is_dir()):
+            mpath = d / REGISTER_DIR / "manifest.json"
+            if not (mpath.exists() and (d / REGISTER_DIR / "title.json").exists()):
+                continue
+            q = json.loads(mpath.read_text(encoding="utf-8")).get("query", {})
+            code = _text(q.get("sigunguCd")) + _text(q.get("bjdongCd"))
+            if len(code) == 10:
+                self.dirs.setdefault(code, d / REGISTER_DIR)
+
+    def load(self, codes, fallback: str | None = None) -> RegisterIndex:
+        """codes: 건물관리번호의 법정동 코드(10자리). fallback: 제작하는 동의 코드(10자리)."""
+        idx = RegisterIndex()
+        codes = set(codes)
+        if fallback in self.dirs:
+            idx.alias = {c: fallback for c in sorted(codes - set(self.dirs))}
+            codes.add(fallback)
+        for code in sorted(codes & set(self.dirs)):
+            d = self.dirs[code]
+            title = d / "title.json"
+            manifest = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
+            items = json.loads(title.read_text(encoding="utf-8")).get("items", [])
+            recs = _records(items)
+            for r in recs:
+                idx.by_pnu.setdefault(r.pnu, []).append(r)
+            name = f"{REGISTER_DIR}/{d.parent.name}/title.json"
+            idx.file_hashes[name] = sha256_file(title)
+            idx.files.append({"name": name, "code": code, "rows": len(items), "linkable": len(recs),
+                              "totalCount": manifest.get("totalCount"), "fetchedAt": manifest.get("fetchedAt"),
+                              "fetchErrors": len(manifest.get("errors") or [])})
+        return idx
+
+
+def codes_of_buildings(features, id_fields=("bd_mgt_sn",)) -> set[str]:
+    out = set()
+    for f in features:
+        for k in id_fields:
+            pnu = pnu_of_building_id(f.props.get(k))
+            if pnu:
+                out.add(pnu[:10])
+                break
+    return out

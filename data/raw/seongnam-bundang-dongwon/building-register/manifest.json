@@ -1,0 +1,24 @@
+{
+  "region": "seongnam-bundang-dongwon",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T13:44:09.647Z",
+  "query": {
+    "sigunguCd": "41135",
+    "bjdongCd": "11300"
+  },
+  "totalCount": 142,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "1d28c82cc5cb93bfcf03a3c8c802ab26d670b654aa08ec32668599741244d3c2",
+      "bytes": 220594,
+      "count": 142
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=11300&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41135&bjdongCd=11300&numOfRows=100&pageNo=2&_type=json"
+  ],
+  "errors": []
+}

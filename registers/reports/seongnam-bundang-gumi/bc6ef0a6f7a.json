@@ -1,0 +1,131 @@
+{
+  "region": "seongnam-bundang-gumi",
+  "code": "41135114",
+  "build": "bc6ef0a6f7a",
+  "pipelineVersion": "0.1.0",
+  "guideVersion": "0.1",
+  "inputsHash": "c6ef0a6f7a6a79ea939ef0abe967f43d28be8f40ca3185c464d12fcf551bed02",
+  "environment": {
+    "python": "3.11",
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "pyproj": "3.7.1",
+    "proj": "9.5.1",
+    "rasterio": "1.4.4",
+    "gdal": "3.10.3",
+    "pillow": "12.3.0",
+    "mapbox_earcut": "2.1.0"
+  },
+  "rawFiles": {
+    "vworld/LT_C_A3DRIVEWAYSECTION.geojson": "c59f43513aa6e3a60b78cd404f878af234ca3722888287ad1c6641662d2d3025",
+    "vworld/LT_C_A4SUBSIDIARYSECTION.geojson": "769b8c2ae0e139645dcb7b444bb3e6d0bf2888227807f7b6b9ebea4bc2f9733e",
+    "vworld/LT_C_ADEMD_INFO.geojson": "1d01a5eff7c58030ed57f38377470afaac0d28c65021ccf79f9286ddb949d423",
+    "vworld/LT_C_SPBD.geojson": "32d81f924147878a0d13924886884c127444caa3ee10d2b54ec6921b218b6bfd",
+    "vworld/LT_C_WKMSTRM.geojson": "9acd45161a8d8e018debe4567d8d1ea6a019c03ae76aeeffa0cd1c592dbf50c8",
+    "vworld/LT_L_N3A0020000.geojson": "9807533ac0ad0b5de2d2952370ee51f42f77d185675136dd11a7f3b3c0d36d51",
+    "vworld/LT_L_SPRD.geojson": "5d99285b4466d4deb7dff3a238a2a94c7cc9169153f8f2fb67766798fcd1f389",
+    "vworld/boundary.geojson": "25de69a8e5bb504860d586112f3291fcf4ec35d7e9935179ce66734d291f1900",
+    "vworld/wfs-capabilities.xml": "21a4f79e88d3327cee54d76ac736f08e5390b97cc854edc2ca19e9b8ad00bbda",
+    "ngii-contour/blocks": "800cf1a49501c4a178669d865eac347661572abaa85df797b7ef247be4bf7591",
+    "ngii-dem/37709.img": "1e2134c72f0a8e5bd99719efbcfc76a118fdaac1f1f93a80678f27e9a963795c"
+  },
+  "referenceDate": "2026-12-02",
+  "origin5179": [
+    966144.0,
+    1927168.0
+  ],
+  "dem": {
+    "files": [
+      "ngii-contour/N3L_F0010000_001.shp",
+      "ngii-contour/N3L_F0010000_002.shp",
+      "ngii-contour/N3L_F0010000_003.shp",
+      "ngii-contour/N3L_F0010000_004.shp",
+      "ngii-contour/N3L_F0010000_005.shp",
+      "ngii-contour/N3L_F0010000_006.shp",
+      "ngii-contour/N3L_F0010000_007.shp",
+      "ngii-contour/N3L_F0010000_008.shp",
+      "ngii-contour/N3L_F0010000_009.shp",
+      "ngii-contour/N3L_F0010000_010.shp",
+      "ngii-contour/N3L_F0010000_011.shp",
+      "ngii-contour/N3L_F0010000_012.shp",
+      "ngii-contour/N3L_F0010000_013.shp",
+      "ngii-contour/N3L_F0010000_014.shp",
+      "ngii-contour/N3L_F0010000_015.shp",
+      "ngii-contour/N3L_F0010000_016.shp",
+      "ngii-contour/N3L_F0010000_017.shp",
+      "ngii-contour/N3L_F0010000_018.shp",
+      "ngii-contour/N3L_F0010000_019.shp"
+    ],
+    "crs": [
+      "EPSG:5179"
+    ],
+    "resolution_m": [
+      4
+    ],
+    "method": "contour-laplace-v1: 1/5,000 등고선 조화 보간, 블록 2048 m · 섞는 폭 1024 m",
+    "blocks": 34,
+    "fallbackBlocks": [],
+    "missingSamples": 0,
+    "available": true
+  },
+  "buildings": {
+    "inRegion": 963,
+    "read": 1894,
+    "fieldsUsed": {
+      "id": "bd_mgt_sn",
+      "name": "buld_nm",
+      "detail": "buld_nm_dc",
+      "floors": "gro_flo_co",
+      "height": null,
+      "use": null,
+      "road": "rd_nm",
+      "sigungu": "sigungu",
+      "main_no": "buld_no",
+      "sub_no": null
+    },
+    "heightSource": 0,
+    "heightEstimatedFromFloors": 337,
+    "heightAssumedOneFloor": 626,
+    "withoutIdInSource": 0
+  },
+  "roads": {
+    "widthField": "rvwd",
+    "defaultWidthM": 6.0,
+    "lines": 2227,
+    "polygons": 0,
+    "width_source": 2227,
+    "width_default": 0,
+    "centerlineLayer": "LT_L_N3A0020000",
+    "carriagewayPolygons": 21,
+    "sidewalkPolygons": 7
+  },
+  "water": {
+    "widthField": null,
+    "defaultWidthM": 12.0,
+    "lines": 0,
+    "polygons": 2,
+    "width_source": 0,
+    "width_default": 0
+  },
+  "landcover": {
+    "available": false,
+    "note": "지표 피복 자료 없음 — 지면을 한 가지 색으로 그림"
+  },
+  "tiles": {
+    "detail": 30,
+    "tileSizeM": 512.0,
+    "terrainCells": 74180
+  },
+  "comparison": {
+    "aerial": "미실시 (PR-05, 다음 단계)",
+    "street": "미실시 (PR-06) — 보행 공개 대상 없음"
+  },
+  "estimates": [
+    "도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정",
+    "하천 면: 하천망 선 + 기본 폭으로 추정",
+    "건물 높이: 층수 기반 추정 337동, 1층 가정 626동",
+    "지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평"
+  ],
+  "verdict": "기본 제작 완료 — 항공뷰·거리뷰 대조 전, 운영자 공개 승인 대기",
+  "outputCount": 33
+}

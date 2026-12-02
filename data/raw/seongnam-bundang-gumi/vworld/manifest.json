@@ -1,7 +1,7 @@
 {
   "region": "seongnam-bundang-gumi",
   "source": "브이월드 2D 데이터 API (국토교통부)",
-  "fetchedAt": "2026-12-02T02:51:49.454Z",
+  "fetchedAt": "2026-12-02T08:22:47.087Z",
   "files": [
     {
       "name": "boundary.geojson",
@@ -98,6 +98,45 @@
       ]
     },
     {
+      "name": "LT_C_FSDIFRSTS.geojson",
+      "sha256": "c6ad54cf6a49bc37803f733614394a2b8fb02b4b382d623b76feffc176cdaee9",
+      "bytes": 1676750,
+      "layer": "LT_C_FSDIFRSTS",
+      "role": "forest",
+      "count": 141,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_C_FSDIFRSTS&geomFilter=BOX%28127.1001643%2C37.3320275%2C127.1396685%2C37.3550814%29&page=1"
+      ]
+    },
+    {
+      "name": "LT_C_UPISUQ153.geojson",
+      "sha256": "82689a5a21bf043233ea33a675f4261eb36c603c46bb63042aa314f44e1920b9",
+      "bytes": 219404,
+      "layer": "LT_C_UPISUQ153",
+      "role": "parks",
+      "count": 70,
+      "via": "data",
+      "crs": "EPSG:4326",
+      "requests": [
+        "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_C_UPISUQ153&geomFilter=BOX%28127.1001643%2C37.3320275%2C127.1396685%2C37.3550814%29&page=1"
+      ]
+    },
+    {
+      "name": "LT_C_A5PARKINGLOT.geojson",
+      "sha256": "bbeeec015564c717b917c82e0cf7030e2724d12ff4ea4da0a9b05657ad3fa2ac",
+      "bytes": 8596,
+      "layer": "LT_C_A5PARKINGLOT",
+      "role": "parking",
+      "count": 7,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_a5parkinglot&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14148725.564072885%2C4485488.739917766%2C14153123.15570937%2C4488716.8028349625%2CEPSG%3A3857"
+      ]
+    },
+    {
       "name": "LT_C_ADEMD_INFO.geojson",
       "sha256": "1d01a5eff7c58030ed57f38377470afaac0d28c65021ccf79f9286ddb949d423",
       "bytes": 170733,
@@ -108,15 +147,6 @@
       "crs": "EPSG:4326",
       "requests": [
         "https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&geometry=true&attribute=true&crs=EPSG%3A4326&size=1000&domain=http%3A%2F%2Flocalhost&data=LT_C_ADEMD_INFO&geomFilter=BOX%28127.1001643%2C37.3320275%2C127.1396685%2C37.3550814%29&page=1"
-      ]
-    },
-    {
-      "name": "wfs-capabilities.xml",
-      "sha256": "21a4f79e88d3327cee54d76ac736f08e5390b97cc854edc2ca19e9b8ad00bbda",
-      "bytes": 78697,
-      "role": "catalog",
-      "requests": [
-        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetCapabilities"
       ]
     }
   ],

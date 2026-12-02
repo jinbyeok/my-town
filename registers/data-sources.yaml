@@ -13,6 +13,9 @@ sources:
       LT_C_SPBD: 도로명주소 건물
       LT_L_SPRD: 도로명주소 도로
       LT_C_WKMSTRM: 하천망
+      LT_C_FSDIFRSTS: 산림입지도 (지면 색 대체, ADR-0008)
+      LT_C_UPISUQ153: 도시계획 공간시설 — 공원·녹지·광장 (지면 색 대체, 계획 구역)
+      LT_C_A5PARKINGLOT: 주차면 (정밀도로지도, 지면 색 대체)
     license: 공공누리 제1유형 (출처표시)
     licenseStatus: 확인 필요   # 공공데이터포털 API 등록 정보 기준. 레이어별 원 제공기관 조건 확인 후 '확인 완료'
     licenseEvidence: https://www.data.go.kr/data/15140372/openapi.do

@@ -140,3 +140,62 @@ def test_build_with_landcover_reports_and_credits(repo: Path, landcover_dir: Pat
     meta = json.loads((a.build_dir / "build.json").read_text(encoding="utf-8"))
     assert "me-landcover" in [s["id"] for s in meta["sources"]]
     assert plain.report["landcover"]["available"] is False
+
+
+def _add_vworld_layers(repo: Path) -> None:
+    import json
+
+    from .conftest import fc, poly_feature, square
+
+    vdir = repo / "data" / "raw" / "test-dong" / "vworld"
+    files = {  # 속성 이름·값은 실제 성남시 자료(2026-12-02 받음)의 형식을 따른다
+        "LT_C_FSDIFRSTS.geojson": ("forest", "LT_C_FSDIFRSTS", [
+            poly_feature(square(X0 + 200, Y0 + 150, 200, 150), {"toyanghyun": "B₂", "name": "갈색약건산림토양"}),
+            poly_feature(square(X0, Y0, 50, 50), {"toyanghyun": "R", "name": "제지"}),
+            poly_feature(square(X0 + 60, Y0, 60, 50), {"toyanghyun": "C", "name": "경작지"}),
+        ]),
+        "LT_C_UPISUQ153.geojson": ("parks", "LT_C_UPISUQ153", [
+            poly_feature(square(X0 + 150, Y0 + 150, 150, 150),
+                         {"lcl_nam": "공원", "dgm_nm": "근린공원", "exc_nam": "집행완료"}),  # 일부가 숲과 겹친다
+            poly_feature(square(X0 + 300, Y0, 100, 60), {"lcl_nam": "녹지", "dgm_nm": "완충녹지", "exc_nam": "부분집행"}),
+            poly_feature(square(X0 + 60, Y0 + 220, 40, 40), {"lcl_nam": "공공공지", "exc_nam": "집행완료"}),
+            poly_feature(square(X0 + 150, Y0 + 60, 40, 40), {"lcl_nam": "공원", "exc_nam": "미집행"}),
+        ]),
+        "LT_C_A5PARKINGLOT.geojson": ("parking", "LT_C_A5PARKINGLOT", [
+            poly_feature(square(X0 + 220, Y0 + 160, 30, 20), {}),  # 숲 안 주차장
+        ]),
+    }
+    manifest = json.loads((vdir / "manifest.json").read_text(encoding="utf-8"))
+    for name, (role, layer, feats) in files.items():
+        (vdir / name).write_text(json.dumps(fc(feats), ensure_ascii=False), encoding="utf-8")
+        manifest["files"].append({"name": name, "role": role, "layer": layer, "count": len(feats)})
+    (vdir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+
+def test_vworld_layers_stand_in_without_landcover_map(repo: Path):
+    from mytown_pipeline.landcover import landcover_from_vworld
+    from mytown_pipeline.sources import load_vworld
+
+    _add_vworld_layers(repo)
+    vw = load_vworld(repo / "data" / "raw" / "test-dong")
+    lc = landcover_from_vworld(vw.layers)
+    assert set(lc.classes) == {"forest_mixed", "field", "grass_artificial", "grass_natural", "paved"}
+    forest, park, parking = lc.classes["forest_mixed"], lc.classes["grass_artificial"], lc.classes["paved"]
+    assert forest.area == pytest.approx(200 * 150 - 30 * 20, rel=1e-2)  # 제지는 칠하지 않고, 주차면이 뚫는다
+    assert lc.classes["field"].area == pytest.approx(60 * 50, rel=1e-2)  # 경작지
+    assert park.area == pytest.approx(150 * 150 - 100 * 150, rel=1e-2)  # 숲과 겹친 부분은 숲, 미집행 공원은 빠짐
+    assert parking.area == pytest.approx(30 * 20, rel=1e-2)
+    assert not forest.intersects(park.buffer(-0.5))
+    rep = lc.report()
+    assert rep["source"] == "vworld" and rep["nameFields"] == "lcl_nam,name"
+    f = rep["features"]
+    assert f["forest:제지"] == 1 and f["parks:미집행"] == 1 and f["parks:칠하지 않음"] == 1
+
+    region = load_region(repo / "regions" / "test-dong")
+    a = build_region(region, repo_root=repo, raw_root=repo / "data" / "raw", out_root=repo / "out_a")
+    b = build_region(region, repo_root=repo, raw_root=repo / "data" / "raw", out_root=repo / "out_b")
+    assert a.files == b.files  # AG-05
+    r = a.report["landcover"]
+    assert r["available"] and r["source"] == "vworld"
+    assert r["areaInRegionM2"]["forest_mixed"] > 0
+    assert any("브이월드 산림입지도" in e for e in a.report["estimates"])

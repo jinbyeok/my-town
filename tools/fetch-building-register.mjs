@@ -4,6 +4,11 @@
 //
 //   node tools/fetch-building-register.mjs regions/<지역 ID>    한 동
 //   node tools/fetch-building-register.mjs --all                법정동 코드를 알 수 있는 모든 동
+//   node tools/fetch-building-register.mjs --all --force        이미 받은 동도 다시 받기
+//
+// PowerShell에서 npm run 으로 실행하면 '--'가 사라져 --all 이 전달되지 않으므로 node 로 직접 실행합니다.
+// 서버가 바쁘면(503, 일시 오류) 쉬었다가 다시 시도하고, 그래도 안 되면 그 동만 실패로 남깁니다.
+// 같은 명령을 다시 실행하면 이미 받은 동(manifest의 format 2, 오류 없음)은 건너뜁니다.
 //
 // 인증키는 저장소 루트의 .env.local 에 둡니다(저장소에 올라가지 않음, SE-05).
 //   DATA_GO_KR_KEY=공공데이터포털 일반 인증키 (Decoding 키. Encoding 키를 넣어도 됩니다)
@@ -21,9 +26,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.BLDRGST_API_BASE || 'https://apis.data.go.kr/1613000/BldRgstHubService';
 const PAGE_SIZE = 100;
 const MAX_PAGES = 1000;
-const PAUSE_MS = Number(process.env.BLDRGST_PAUSE_MS ?? 120); // 서버 부담을 줄이려고 요청 사이에 쉰다
+const PAUSE_MS = Number(process.env.BLDRGST_PAUSE_MS ?? 1000); // 서버 부담을 줄이려고 요청 사이에 쉰다
 const TIMEOUT_MS = Number(process.env.BLDRGST_TIMEOUT_MS ?? 60000);
-const BACKOFF_S = [5, 20, 60];
+const BACKOFF_S = [10, 30, 60, 120, 300];
+const FORMAT = 2; // 2: 관리번호(mgmBldrgstPk)를 문자열로 보존한 형식
 
 function loadEnv(path) {
   if (!existsSync(path)) return;
@@ -64,16 +70,38 @@ export function keepBigIntegers(text) {
   return String(text).replace(/("[A-Za-z0-9_]+"\s*:\s*)(-?\d{16,})(?=\s*[,}])/g, '$1"$2"');
 }
 
-/** 응답 본문 → { items, totalCount }. 오류 응답(XML·오류 코드)은 예외로 알린다. */
+// 다시 시도해도 소용없는 오류 (인증키·호출 한도). 그 밖의 오류는 일시 오류로 보고 다시 시도한다.
+const FATAL_REASONS = {
+  20: '서비스 접근이 거부되었습니다 (활용신청 승인 여부를 확인해 주세요)',
+  22: '오늘 호출 한도를 넘었습니다 (내일 다시 실행하거나 포털에서 트래픽 증가를 신청해 주세요)',
+  30: '등록되지 않은 인증키입니다',
+  31: '기한이 끝난 인증키입니다',
+  32: '등록되지 않은 IP입니다',
+};
+
+/** 응답 본문 → { items, totalCount }. 오류 응답(XML·오류 코드)은 예외로 알린다(fatal: 다시 시도해도 안 됨). */
 export function parseBody(text) {
   const t = String(text).trim();
   if (!t.startsWith('{')) {
-    const msg = t.match(/<returnAuthMsg>([^<]*)</)?.[1] ?? t.match(/<(?:errMsg|resultMsg)>([^<]*)</)?.[1];
-    throw new Error(`API 오류: ${msg ?? t.slice(0, 160)}`);
+    const tag = (name) => t.match(new RegExp(`<${name}>([^<]*)<`))?.[1]?.trim() || '';
+    const reason = tag('returnReasonCode') || tag('resultCode');
+    const msg = [tag('returnAuthMsg'), tag('errMsg'), tag('resultMsg')].filter(Boolean).join(' / ');
+    const fatal = FATAL_REASONS[Number(reason)];
+    const detail = fatal ?? (msg || t.replace(/\s+/g, ' ').slice(0, 160) || '빈 응답');
+    throw Object.assign(new Error(`API 오류${reason ? ` ${reason}` : ''}: ${detail}`), { fatal: Boolean(fatal) });
   }
-  const r = JSON.parse(t)?.response;
+  let r;
+  try {
+    r = JSON.parse(keepBigIntegers(t))?.response;
+  } catch {
+    throw new Error(`API 오류: 응답이 끝까지 오지 않았습니다 (${t.length}자)`);
+  }
   const code = r?.header?.resultCode;
-  if (code !== '00') throw new Error(`API 오류: ${code ?? '?'} ${r?.header?.resultMsg ?? t.slice(0, 160)}`);
+  if (code !== '00') {
+    const fatal = FATAL_REASONS[Number(code)];
+    throw Object.assign(new Error(`API 오류: ${code ?? '?'} ${fatal ?? r?.header?.resultMsg ?? t.slice(0, 160)}`),
+      { fatal: Boolean(fatal) });
+  }
   const item = r.body?.items?.item;
   const items = item == null ? [] : Array.isArray(item) ? item : [item];
   return { items, totalCount: Number(r.body?.totalCount ?? items.length) };
@@ -96,22 +124,23 @@ function redact(text, key) {
   return out;
 }
 
-async function fetchText(url, key) {
+/** 한 쪽 받기: 503·시간 초과·일시 오류 응답은 쉬었다가 다시 시도한다. */
+async function fetchPage(url, key, label) {
   for (let attempt = 0; ; attempt += 1) {
     await sleep(PAUSE_MS);
     let why;
     try {
       const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
       const text = await res.text();
-      if (res.ok) return text;
+      if (res.ok) return parseBody(text);
       if (res.status < 500 && res.status !== 429) throw Object.assign(new Error(`HTTP ${res.status}: ${text.slice(0, 160)}`), { fatal: true });
       why = `HTTP ${res.status}`;
     } catch (err) {
       if (err?.fatal) throw err;
       why = err?.name === 'TimeoutError' ? `${TIMEOUT_MS / 1000}초 동안 응답 없음` : String(err?.cause?.message ?? err?.message ?? err);
     }
-    if (attempt >= BACKOFF_S.length) throw new Error(`공공데이터포털이 응답하지 않습니다 (${redact(why, key)}). 나중에 다시 실행해 주세요.`);
-    console.log(`        응답 없음: ${redact(why, key).slice(0, 100)} — ${BACKOFF_S[attempt]}초 뒤 다시 시도`);
+    if (attempt >= BACKOFF_S.length) throw new Error(`공공데이터포털이 응답하지 않습니다 (${redact(why, key)}). 나중에 같은 명령을 다시 실행해 주세요.`);
+    console.log(`        ${label}: ${redact(why, key).slice(0, 100)} — ${BACKOFF_S[attempt]}초 뒤 다시 시도`);
     await sleep(BACKOFF_S[attempt] * 1000);
   }
 }
@@ -127,7 +156,7 @@ async function fetchTitle({ sigunguCd, bjdongCd }, key) {
     }
     requests.push(u.toString());
     u.searchParams.set('serviceKey', key);
-    const { items, totalCount: total } = parseBody(await fetchText(u.toString(), key));
+    const { items, totalCount: total } = await fetchPage(u.toString(), key, `${page}쪽`);
     totalCount = total;
     all.push(...items);
     if (items.length === 0 || all.length >= total) break;
@@ -149,6 +178,12 @@ function regionCode(region) {
   return status?.regions?.[region.id]?.code ?? null;
 }
 
+/** 이미 오류 없이 새 형식으로 받은 동인지. */
+function isComplete(region) {
+  const m = readJson(join(ROOT, 'data', 'raw', region.id, 'building-register', 'manifest.json'));
+  return Boolean(m && m.format === FORMAT && !(m.errors ?? []).length && existsSync(join(ROOT, 'data', 'raw', region.id, 'building-register', 'title.json')));
+}
+
 async function fetchRegion(region, key) {
   const code = regionCode(region);
   if (!code) throw new Error(`${region.id}: 법정동 코드를 찾지 못했습니다. region.json 에 "code"를 적거나 브이월드 원자료를 먼저 받아 주세요.`);
@@ -164,6 +199,7 @@ async function fetchRegion(region, key) {
   }
   const manifest = {
     region: region.id,
+    format: FORMAT,
     source: '건축HUB 건축물대장정보 서비스 표제부 (국토교통부)',
     fetchedAt: new Date().toISOString(),
     query,
@@ -198,9 +234,15 @@ async function main() {
   } else {
     dirs = [resolve(ROOT, args.find((a) => !a.startsWith('--')) ?? 'regions/seongnam-bundang-gumi')];
   }
+  const force = args.includes('--force');
   let failed = 0;
+  let skipped = 0;
   for (const dir of dirs) {
     const region = JSON.parse(readFileSync(join(dir, 'region.json'), 'utf8'));
+    if (!force && dirs.length > 1 && isComplete(region)) {
+      skipped += 1;
+      continue;
+    }
     try {
       const { manifest: m, items } = await fetchRegion(region, key);
       console.log(`${region.parents.join(' ')} ${region.name} (${m.query.sigunguCd}-${m.query.bjdongCd}): ${summary(items)}`);
@@ -209,9 +251,14 @@ async function main() {
     } catch (err) {
       failed += 1;
       console.log(`${region.id}: 실패 — ${redact(err.message ?? err, key)}`);
+      if (err?.fatal) break; // 인증키·호출 한도 문제는 다른 동도 같으므로 멈춘다
     }
   }
-  if (failed) process.exit(1);
+  console.log(`\n완료:${dirs.length}개 동 중 실패 ${failed}개${skipped ? `, 이미 받아 건너뜀 ${skipped}개` : ''}`);
+  if (failed) {
+    console.log('같은 명령을 다시 실행하면 실패한 동만 다시 받습니다.');
+    process.exit(1);
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

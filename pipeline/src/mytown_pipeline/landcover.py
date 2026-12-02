@@ -122,10 +122,16 @@ class LandcoverLayer:
     code_field: str | None = None
     polygons: int = 0
     unknown_codes: dict[int, int] = field(default_factory=dict)
+    source: str = "me-landcover"
+    counts: dict[str, int] = field(default_factory=dict)
 
     def report(self) -> dict:
+        if self.source == "vworld":
+            return {"algorithm": VWORLD_ALGORITHM, "source": "vworld", "nameFields": self.code_field,
+                    "features": dict(sorted(self.counts.items()))}
         return {
             "algorithm": ALGORITHM,
+            "source": "me-landcover",
             "files": len([k for k in self.file_hashes if k.endswith(".shp")]),
             "codeField": self.code_field,
             "polygons": self.polygons,
@@ -203,3 +209,92 @@ class LandcoverSource:
                 if not g.is_empty:
                     out.classes[cls] = g
         return out
+
+
+# ── 브이월드 레이어로 대신하기 (ADR-0008 보완) ─────────────────────
+# 토지피복지도가 없을 때 쓴다. 산림입지도(산림토양·경작지·과수원·전석지)와 주차면은 출처 면이다.
+# 공원·녹지·광장은 조성된(집행완료·부분집행) 도시계획 시설 구역이며 실제 피복과 다를 수 있어 추정으로 남긴다.
+
+VWORLD_ALGORITHM = "vworld-landcover-v2"
+# 산림입지도 토양 이름 → 지면 종류. 표에 없는 이름(제지·주거지·기타 등)은 칠하지 않는다.
+FOREST_SITE_CLASSES = (
+    ("산림토양", "forest_mixed"),  # 갈색건조·약건·적윤, 적색계 — 임상 정보가 없어 혼효림 색
+    ("약침식토양", "forest_mixed"), ("사방지토양", "forest_mixed"), ("미숙토양", "forest_mixed"),
+    ("경작지", "field"), ("과수원", "orchard"), ("전석지", "bare_natural"),
+)
+FOREST_NAME_FIELDS = ("name", "toyang_nm")
+# 도시계획 시설 대분류 → 지면 종류. 공공공지 등은 칠하지 않는다.
+PARK_CLASSES = (("공원", "grass_artificial"), ("녹지", "grass_natural"), ("광장", "paved"), ("유원지", "leisure"))
+PARK_CLASS_FIELDS = ("lcl_nam", "mls_nam", "dgm_nm")
+PARK_BUILT = ("집행완료", "부분집행")  # 미집행·기타는 아직 조성되지 않았을 수 있다
+PARK_STATE_FIELDS = ("exc_nam",)
+
+
+def _first(props: dict, names: tuple[str, ...]) -> tuple[str | None, str]:
+    for n in names:
+        v = props.get(n)
+        if isinstance(v, str) and v.strip():
+            return n, v.strip()
+    return None, ""
+
+
+def landcover_from_vworld(layers: dict[str, list]) -> LandcoverLayer:
+    """layers: 역할 → Feature 목록 (EPSG:5179). forest · parks · parking 역할을 지면 종류로 바꾼다.
+
+    겹치면 주차면 > 산림입지도 > 공원·녹지·광장 순으로 앞의 것을 남긴다(공원 안 산지는 숲으로 보인다).
+    """
+    out = LandcoverLayer()
+    counts: dict[str, int] = {}
+    fields: set[str] = set()
+
+    def bump(key: str) -> None:
+        counts[key] = counts.get(key, 0) + 1
+
+    def area_ok(f) -> bool:
+        return f.geom.geom_type in ("Polygon", "MultiPolygon")
+
+    parking_g = [f.geom for f in layers.get("parking", []) if area_ok(f)]
+    counts["parking"] = len(parking_g)
+    parking = shapely.union_all(parking_g) if parking_g else shapely.GeometryCollection()
+
+    site: dict[str, list] = {}
+    for f in layers.get("forest", []):
+        key, name = _first(f.props, FOREST_NAME_FIELDS)
+        cls = next((c for word, c in FOREST_SITE_CLASSES if word in name), None)
+        bump(f"forest:{name or '이름 없음'}")
+        if key:
+            fields.add(key)
+        if cls and area_ok(f):
+            site.setdefault(cls, []).append(f.geom)
+
+    parks: dict[str, list] = {}
+    for f in layers.get("parks", []):
+        key, name = _first(f.props, PARK_CLASS_FIELDS)
+        skey, state = _first(f.props, PARK_STATE_FIELDS)
+        cls = next((c for word, c in PARK_CLASSES if word in name), None)
+        if cls and skey and state not in PARK_BUILT:
+            bump(f"parks:{state}")
+            continue
+        bump(f"parks:{cls or '칠하지 않음'}")
+        if key:
+            fields.add(key)
+        if cls and area_ok(f):
+            parks.setdefault(cls, []).append(f.geom)
+
+    taken = parking
+    for group in (site, parks):
+        for cls in CLASS_ORDER:
+            if cls not in group:
+                continue
+            g = shapely.union_all(group[cls]).difference(taken)
+            if g.is_empty:
+                continue
+            out.classes[cls] = shapely.union_all([out.classes[cls], g]) if cls in out.classes else g
+            taken = shapely.union_all([taken, g])
+    if not parking.is_empty:
+        out.classes["paved"] = shapely.union_all([out.classes["paved"], parking]) if "paved" in out.classes             else parking
+    out.polygons = sum(len(v) for v in layers.values() if v)
+    out.source = "vworld"
+    out.counts = counts
+    out.code_field = ",".join(sorted(fields)) or None
+    return out

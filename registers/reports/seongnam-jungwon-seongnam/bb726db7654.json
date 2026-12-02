@@ -1,0 +1,246 @@
+{
+  "region": "seongnam-jungwon-seongnam",
+  "code": "41133101",
+  "build": "bb726db7654",
+  "pipelineVersion": "0.1.0",
+  "guideVersion": "0.1",
+  "inputsHash": "b726db7654844a6cfdcb1c3f0551a1e78cb8a2be0abe880ed4f8c02c8b53c7e2",
+  "environment": {
+    "python": "3.11",
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "pyproj": "3.7.1",
+    "proj": "9.5.1",
+    "rasterio": "1.4.4",
+    "gdal": "3.10.3",
+    "pillow": "12.3.0",
+    "mapbox_earcut": "2.1.0"
+  },
+  "rawFiles": {
+    "vworld/LT_C_A3DRIVEWAYSECTION.geojson": "3c358f02ce0bde71dd99ab67527c367708cdda0db2336d4a0367625cd653a3aa",
+    "vworld/LT_C_A4SUBSIDIARYSECTION.geojson": "9d4cec5b70bfd54960d4a72b49039416e173d802a4c8ba8850f225b2c37ddcb6",
+    "vworld/LT_C_A5PARKINGLOT.geojson": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "vworld/LT_C_ADEMD_INFO.geojson": "0ac9ffa09091175cb80a11d75d22f5f51e1fbb6cb16436f045cf5f597b61b280",
+    "vworld/LT_C_FSDIFRSTS.geojson": "5eaace6d64462af150fd7a3908aa5b507b536c4068a41442512e3f0f4f05050c",
+    "vworld/LT_C_SPBD.geojson": "9dc79cc445536e23a4393240460949a5c1431d8952c3a164ce92e51ea440137d",
+    "vworld/LT_C_UPISUQ153.geojson": "faa1bb9ed9ca10fe157c2e0ab839196032bd3f88a04da601baeecad3a98743d1",
+    "vworld/LT_C_WKMSTRM.geojson": "f06b47422e5fd058f2587d3fbb4ddf7856b5f053d7d7cb01b19f42792265cb0b",
+    "vworld/LT_L_N3A0020000.geojson": "c6b505354e4e668dcda35f38de4c0533882038dd50174eaee74c4dd4728ebdd1",
+    "vworld/LT_L_SPRD.geojson": "59fc43ce889963c199b3fd3ff3bda82aed1a831dc9e992a63d7e08e1ff4cda15",
+    "vworld/boundary.geojson": "07d7291a1154ae498f3f3c5466f91bb38f2dc09e8a9384f9ed2997aadb2926aa",
+    "ngii-contour/blocks": "32c4858de0d42d58472b14dcbb7cde2e785e146dc01969360935b042a079f165",
+    "building-register/seongnam-sujeong-sinheung/title.json": "ece0e21abefa0094945e5dd3066abbd0cc7345cc9b8f144cfa6186c2c43c41ab",
+    "building-register/seongnam-sujeong-taepyeong/title.json": "db7700556482d374daa3949bacef70643279058b9ae9fae114d84e52600694b6",
+    "building-register/seongnam-sujeong-sujin/title.json": "735783e9ef6ba19f8d527d9ea77383602eafd8c82221f53e09c8a094f3b49f51",
+    "building-register/seongnam-jungwon-seongnam/title.json": "b7ff636c0d294141a3fda227728512ff3492fac08615cec280782b238f3e0056",
+    "building-register/seongnam-jungwon-yeosu/title.json": "f5d6ddf5a2143b6d722498c88aefa3b10cdf18c16e16953075e05e225bebda4e",
+    "building-register/seongnam-jungwon-hadaewon/title.json": "b5a0ed4447fe5542761fbb0fd6c8c09c2f7814370098e09ba931020dc729275c",
+    "building-register/seongnam-jungwon-jungang/title.json": "9e58bad93452259c3dbaa7254ffa8cd903f51bc68643d44f3f858c04982e46ef"
+  },
+  "referenceDate": "2026-12-02",
+  "origin5179": [
+    967680.0,
+    1936896.0
+  ],
+  "dem": {
+    "files": [
+      "ngii-contour/N3L_F0010000_001.shp",
+      "ngii-contour/N3L_F0010000_002.shp",
+      "ngii-contour/N3L_F0010000_003.shp",
+      "ngii-contour/N3L_F0010000_004.shp",
+      "ngii-contour/N3L_F0010000_005.shp",
+      "ngii-contour/N3L_F0010000_006.shp",
+      "ngii-contour/N3L_F0010000_007.shp",
+      "ngii-contour/N3L_F0010000_008.shp",
+      "ngii-contour/N3L_F0010000_009.shp",
+      "ngii-contour/N3L_F0010000_010.shp",
+      "ngii-contour/N3L_F0010000_011.shp",
+      "ngii-contour/N3L_F0010000_012.shp",
+      "ngii-contour/N3L_F0010000_013.shp",
+      "ngii-contour/N3L_F0010000_014.shp",
+      "ngii-contour/N3L_F0010000_015.shp",
+      "ngii-contour/N3L_F0010000_016.shp",
+      "ngii-contour/N3L_F0010000_017.shp",
+      "ngii-contour/N3L_F0010000_018.shp",
+      "ngii-contour/N3L_F0010000_019.shp"
+    ],
+    "crs": [
+      "EPSG:5179"
+    ],
+    "resolution_m": [
+      4
+    ],
+    "method": "contour-laplace-v1: 1/5,000 등고선 조화 보간, 블록 2048 m · 섞는 폭 1024 m",
+    "blocks": 60,
+    "fallbackBlocks": [],
+    "missingSamples": 0,
+    "available": true
+  },
+  "buildings": {
+    "inRegion": 2448,
+    "read": 9812,
+    "fieldsUsed": {
+      "id": "bd_mgt_sn",
+      "name": "buld_nm",
+      "detail": "buld_nm_dc",
+      "floors": "gro_flo_co",
+      "height": null,
+      "use": null,
+      "road": "rd_nm",
+      "sigungu": "sigungu",
+      "main_no": "buld_no",
+      "sub_no": null
+    },
+    "heightRegister": 1048,
+    "heightRegisterAreaMatched": 26,
+    "heightSource": 0,
+    "heightEstimatedFromFloors": 1001,
+    "heightAssumedOneFloor": 373,
+    "register": {
+      "algorithm": "bldrgst-title-v1",
+      "source": "molit-building-register",
+      "files": [
+        {
+          "name": "building-register/seongnam-sujeong-sinheung/title.json",
+          "code": "4113110100",
+          "rows": 4234,
+          "linkable": 4234,
+          "totalCount": 4315,
+          "fetchedAt": "2026-12-02T07:51:21.564Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-sujeong-taepyeong/title.json",
+          "code": "4113110200",
+          "rows": 7436,
+          "linkable": 7436,
+          "totalCount": 7441,
+          "fetchedAt": "2026-12-02T07:52:02.570Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-sujeong-sujin/title.json",
+          "code": "4113110300",
+          "rows": 4207,
+          "linkable": 4207,
+          "totalCount": 4208,
+          "fetchedAt": "2026-12-02T07:51:35.013Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-jungwon-seongnam/title.json",
+          "code": "4113310100",
+          "rows": 2189,
+          "linkable": 2184,
+          "totalCount": 2196,
+          "fetchedAt": "2026-12-02T07:50:22.996Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-jungwon-yeosu/title.json",
+          "code": "4113310600",
+          "rows": 354,
+          "linkable": 354,
+          "totalCount": 354,
+          "fetchedAt": "2026-12-02T07:50:25.316Z",
+          "fetchErrors": 0
+        },
+        {
+          "name": "building-register/seongnam-jungwon-hadaewon/title.json",
+          "code": "4113310900",
+          "rows": 974,
+          "linkable": 973,
+          "totalCount": 1000,
+          "fetchedAt": "2026-12-02T07:49:52.249Z",
+          "fetchErrors": 1
+        },
+        {
+          "name": "building-register/seongnam-jungwon-jungang/title.json",
+          "code": "4113313200",
+          "rows": 979,
+          "linkable": 975,
+          "totalCount": 1057,
+          "fetchedAt": "2026-12-02T07:49:55.981Z",
+          "fetchErrors": 1
+        }
+      ],
+      "codeAlias": {
+        "4113310200": "4113310100"
+      },
+      "match": {
+        "candidates": 9813,
+        "codeAliased": 20,
+        "dong-name": 127,
+        "parcel-1to1": 8003,
+        "area": 195,
+        "noParcel": 1069,
+        "unmatched": 419
+      }
+    },
+    "withoutIdInSource": 0
+  },
+  "roads": {
+    "widthField": "rvwd",
+    "defaultWidthM": 6.0,
+    "lines": 7057,
+    "polygons": 0,
+    "width_source": 7057,
+    "width_default": 0,
+    "centerlineLayer": "LT_L_N3A0020000",
+    "carriagewayPolygons": 34,
+    "sidewalkPolygons": 99
+  },
+  "water": {
+    "widthField": null,
+    "defaultWidthM": 12.0,
+    "lines": 0,
+    "polygons": 2,
+    "width_source": 0,
+    "width_default": 0
+  },
+  "landcover": {
+    "algorithm": "vworld-landcover-v2",
+    "source": "vworld",
+    "nameFields": "lcl_nam,name",
+    "features": {
+      "forest:갈색건조산림토양": 11,
+      "forest:갈색약건산림토양": 30,
+      "forest:경작지": 2,
+      "forest:기타": 1,
+      "forest:미숙토양": 1,
+      "forest:사방지토양": 2,
+      "forest:약침식토양": 4,
+      "forest:제지": 10,
+      "parking": 0,
+      "parks:grass_artificial": 7,
+      "parks:paved": 2,
+      "parks:미집행": 23,
+      "parks:칠하지 않음": 5
+    },
+    "available": true,
+    "areaInRegionM2": {
+      "forest_mixed": 98311,
+      "paved": 98592,
+      "grass_artificial": 1674
+    }
+  },
+  "tiles": {
+    "detail": 17,
+    "tileSizeM": 512.0,
+    "terrainCells": 31176
+  },
+  "comparison": {
+    "aerial": "미실시 (PR-05, 다음 단계)",
+    "street": "미실시 (PR-06) — 보행 공개 대상 없음"
+  },
+  "estimates": [
+    "도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정",
+    "하천 면: 하천망 선 + 기본 폭으로 추정",
+    "건물 높이: 층수 기반 추정 1001동, 1층 가정 373동",
+    "건물 높이: 건축물대장 건물과 도형을 같은 필지의 건축면적 대조로 이음 26동",
+    "지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평",
+    "지면 색: 토지피복지도 없이 브이월드 산림입지도(산림토양·경작지·과수원·전석지)·조성된 도시계획 공원·녹지·광장·주차면으로 칠함 — 산림입지도 조사 이후의 개발은 반영되지 않고, 숲은 임상 없이 한 색, 공원은 실제 피복과 다를 수 있으며 하천 둔치·나지는 구분하지 못함"
+  ],
+  "verdict": "기본 제작 완료 — 항공뷰·거리뷰 대조 전, 운영자 공개 승인 대기",
+  "outputCount": 20
+}

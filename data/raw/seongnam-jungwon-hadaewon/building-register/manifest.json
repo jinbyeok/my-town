@@ -1,0 +1,32 @@
+{
+  "region": "seongnam-jungwon-hadaewon",
+  "format": 2,
+  "source": "건축HUB 건축물대장정보 서비스 표제부 (국토교통부)",
+  "fetchedAt": "2026-12-02T14:13:57.954Z",
+  "query": {
+    "sigunguCd": "41133",
+    "bjdongCd": "10900"
+  },
+  "totalCount": 1000,
+  "files": [
+    {
+      "name": "title.json",
+      "sha256": "39b857c6a8226f73fea9d825a41f01790c161092b23955158d7b951450c389a2",
+      "bytes": 1549762,
+      "count": 1000
+    }
+  ],
+  "requests": [
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=1&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=2&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=3&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=4&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=5&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=6&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=7&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=8&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=9&_type=json",
+    "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?sigunguCd=41133&bjdongCd=10900&numOfRows=100&pageNo=10&_type=json"
+  ],
+  "errors": []
+}

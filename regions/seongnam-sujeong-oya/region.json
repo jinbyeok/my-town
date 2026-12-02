@@ -53,6 +53,24 @@
       "role": "water"
     },
     {
+      "id": "LT_C_FSDIFRSTS",
+      "wfs": "lt_c_fsdifrsts",
+      "name": "산림입지도",
+      "role": "forest"
+    },
+    {
+      "id": "LT_C_UPISUQ153",
+      "wfs": "lt_c_upisuq153",
+      "name": "도시계획(공간시설: 공원·녹지·광장)",
+      "role": "parks"
+    },
+    {
+      "id": "LT_C_A5PARKINGLOT",
+      "wfs": "lt_c_a5parkinglot",
+      "name": "주차면(정밀도로지도)",
+      "role": "parking"
+    },
+    {
       "id": "LT_C_ADEMD_INFO",
       "wfs": "lt_c_ademd_info",
       "name": "읍면동 경계(주변)",

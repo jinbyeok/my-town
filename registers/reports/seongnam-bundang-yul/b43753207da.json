@@ -1,0 +1,129 @@
+{
+  "region": "seongnam-bundang-yul",
+  "code": "41135104",
+  "build": "b43753207da",
+  "pipelineVersion": "0.1.0",
+  "guideVersion": "0.1",
+  "inputsHash": "43753207da561e19d54905d48b9d6e61fac3a733ff86e819be6f356c1549f7a1",
+  "environment": {
+    "python": "3.11",
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "pyproj": "3.7.1",
+    "proj": "9.5.1",
+    "rasterio": "1.4.4",
+    "gdal": "3.10.3",
+    "pillow": "12.3.0",
+    "mapbox_earcut": "2.1.0"
+  },
+  "rawFiles": {
+    "vworld/LT_C_A3DRIVEWAYSECTION.geojson": "1f2102f7d798c686223991fb2171248ae610786a535ca8a54d2cbee6b8b34411",
+    "vworld/LT_C_A4SUBSIDIARYSECTION.geojson": "cc8d82451bd114472da21fb81c2a2c7ce66eb9af71a95336711124fa5ca1df93",
+    "vworld/LT_C_ADEMD_INFO.geojson": "c79f16e7885023f654879a4b303ad1821977f41c5b8cf9aa0d78ac6a9efc1f0d",
+    "vworld/LT_C_SPBD.geojson": "291d0ca5938e7214fba35d6749b52448a2aee9fccbb318eb64fef66cd51b76e8",
+    "vworld/LT_C_WKMSTRM.geojson": "eff03eb6e9d8b2da6259019e5b1f72b2ee02d762b31e354a7bc72a114857804e",
+    "vworld/LT_L_N3A0020000.geojson": "ccb8b6649941b388f4ded930ec33e581fe9a2fb3b71c4d0c226938204d49a417",
+    "vworld/LT_L_SPRD.geojson": "c49f02e4355c0ec29755224075ea57f17be794a01f16b605e64d3eee1862a58a",
+    "vworld/boundary.geojson": "7e18cc12d6fde10dcfd8735eb674b5c268a12006d9d6b570cb1f25d5b57b0788",
+    "ngii-contour/blocks": "1e607e70a8949de16fe59ee2a3c0b42bd5a06de98b90583635916dca770458a3"
+  },
+  "referenceDate": "2026-12-02",
+  "origin5179": [
+    969728.0,
+    1931776.0
+  ],
+  "dem": {
+    "files": [
+      "ngii-contour/N3L_F0010000_001.shp",
+      "ngii-contour/N3L_F0010000_002.shp",
+      "ngii-contour/N3L_F0010000_003.shp",
+      "ngii-contour/N3L_F0010000_004.shp",
+      "ngii-contour/N3L_F0010000_005.shp",
+      "ngii-contour/N3L_F0010000_006.shp",
+      "ngii-contour/N3L_F0010000_007.shp",
+      "ngii-contour/N3L_F0010000_008.shp",
+      "ngii-contour/N3L_F0010000_009.shp",
+      "ngii-contour/N3L_F0010000_010.shp",
+      "ngii-contour/N3L_F0010000_011.shp",
+      "ngii-contour/N3L_F0010000_012.shp",
+      "ngii-contour/N3L_F0010000_013.shp",
+      "ngii-contour/N3L_F0010000_014.shp",
+      "ngii-contour/N3L_F0010000_015.shp",
+      "ngii-contour/N3L_F0010000_016.shp",
+      "ngii-contour/N3L_F0010000_017.shp",
+      "ngii-contour/N3L_F0010000_018.shp",
+      "ngii-contour/N3L_F0010000_019.shp"
+    ],
+    "crs": [
+      "EPSG:5179"
+    ],
+    "resolution_m": [
+      4
+    ],
+    "method": "contour-laplace-v1: 1/5,000 등고선 조화 보간, 블록 2048 m · 섞는 폭 1024 m",
+    "blocks": 46,
+    "fallbackBlocks": [],
+    "missingSamples": 0,
+    "available": true
+  },
+  "buildings": {
+    "inRegion": 163,
+    "read": 1038,
+    "fieldsUsed": {
+      "id": "bd_mgt_sn",
+      "name": "buld_nm",
+      "detail": "buld_nm_dc",
+      "floors": "gro_flo_co",
+      "height": null,
+      "use": null,
+      "road": "rd_nm",
+      "sigungu": "sigungu",
+      "main_no": "buld_no",
+      "sub_no": null
+    },
+    "heightSource": 0,
+    "heightEstimatedFromFloors": 65,
+    "heightAssumedOneFloor": 98,
+    "withoutIdInSource": 0
+  },
+  "roads": {
+    "widthField": "rvwd",
+    "defaultWidthM": 6.0,
+    "lines": 1184,
+    "polygons": 0,
+    "width_source": 1184,
+    "width_default": 0,
+    "centerlineLayer": "LT_L_N3A0020000",
+    "carriagewayPolygons": 2,
+    "sidewalkPolygons": 5
+  },
+  "water": {
+    "widthField": null,
+    "defaultWidthM": 12.0,
+    "lines": 0,
+    "polygons": 2,
+    "width_source": 0,
+    "width_default": 0
+  },
+  "landcover": {
+    "available": false,
+    "note": "지표 피복 자료 없음 — 지면을 한 가지 색으로 그림"
+  },
+  "tiles": {
+    "detail": 31,
+    "tileSizeM": 512.0,
+    "terrainCells": 72944
+  },
+  "comparison": {
+    "aerial": "미실시 (PR-05, 다음 단계)",
+    "street": "미실시 (PR-06) — 보행 공개 대상 없음"
+  },
+  "estimates": [
+    "도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정",
+    "하천 면: 하천망 선 + 기본 폭으로 추정",
+    "건물 높이: 층수 기반 추정 65동, 1층 가정 98동",
+    "지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평"
+  ],
+  "verdict": "기본 제작 완료 — 항공뷰·거리뷰 대조 전, 운영자 공개 승인 대기",
+  "outputCount": 34
+}

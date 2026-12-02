@@ -1,9 +1,10 @@
 """건물: 외곽 돌출 메시와 건물 정보 (PR-04, FR-05, DT-02-1).
 
-높이 근거:
-- 원자료에 높이(m)가 있으면 출처 값(source).
-- 지상층수만 있으면 층수 × 층고로 계산한 추정값(estimated).
-- 둘 다 없으면 1층으로 가정한 추정값(estimated) + '층수 정보 없음' 메모.
+높이 근거 (앞의 것이 있으면 그것을 쓴다, ADR-0009):
+- 건축물대장 표제부 높이(m). 대장 건물과 도형의 연결이 확실하면 출처 값, 면적 대조로 이었으면 추정값.
+- 원자료(브이월드)에 높이(m)가 있으면 출처 값(source).
+- 대장 지상층수 → 브이월드 지상층수 × 층고로 계산한 추정값(estimated).
+- 모두 없으면 1층으로 가정한 추정값(estimated) + '층수 정보 없음' 메모.
 기준면: 외곽 꼭짓점 지면 높이의 중앙값. 바닥은 최저 지면보다 0.3 m 아래까지 내려 틈을 없앤다.
 """
 
@@ -17,6 +18,7 @@ import shapely
 from shapely.geometry.polygon import orient
 
 from .gltf import Primitive
+from .register import SOURCE_ID as REGISTER_SOURCE, Match, RegisterIndex, pnu_of_building_id
 from .sources import Feature, FieldPick
 
 # 원자료 속성 후보(소문자). 실제로 고른 필드는 보고서에 남는다.
@@ -71,15 +73,17 @@ class Building:
     base_z: float
     top_z: float
     color: tuple[int, int, int]
+    height_kind: str = "assumed"  # register | register-estimated | source | floors | assumed
 
 
 class BuildingReader:
-    def __init__(self, source_id: str, floor_height: float):
+    def __init__(self, source_id: str, floor_height: float, register: RegisterIndex | None = None):
         self.source_id = source_id
         self.floor_height = floor_height
+        self.register = register
         self.picks = {k: FieldPick(v) for k, v in FIELDS.items()}
-        self.counts = {"total": 0, "height_source": 0, "height_from_floors": 0, "height_assumed": 0,
-                       "no_id": 0, "skipped_empty": 0}
+        self.counts = {"total": 0, "height_register": 0, "height_source": 0, "height_from_floors": 0,
+                       "height_assumed": 0, "no_id": 0, "skipped_empty": 0}
 
     def fields_used(self) -> dict:
         return {k: p.chosen for k, p in self.picks.items()}
@@ -87,6 +91,16 @@ class BuildingReader:
     def read(self, features: list[Feature], to_local, sample_local) -> list[Building]:
         out: list[Building] = []
         seen: dict[str, int] = {}
+        matches: dict[str, Match] = {}
+        if self.register:
+            items = []
+            for idx, f in enumerate(features):
+                raw_id = self.picks["id"].get(f.props)
+                if raw_id is None or f.geom.is_empty:
+                    continue
+                items.append((f"{idx:08d}", pnu_of_building_id(raw_id), self.picks["detail"].get(f.props) or "",
+                              float(f.geom.area)))
+            matches = self.register.match(items)
         for idx, f in enumerate(features):
             polys = [g for g in getattr(f.geom, "geoms", [f.geom]) if g.geom_type == "Polygon" and g.area > 1.0]
             if not polys:
@@ -104,25 +118,53 @@ class BuildingReader:
                     key = f"{key}~{seen[key]}"
                 else:
                     seen[key] = 0
-                out.append(self._one(key, orient(to_local(poly), sign=1.0), p, sample_local))
+                out.append(self._one(key, orient(to_local(poly), sign=1.0), p, sample_local,
+                                     matches.get(f"{idx:08d}")))
         self.counts["total"] = len(out)
         return out
 
-    def _one(self, key, footprint, p, sample_local) -> Building:
+    def _one(self, key, footprint, p, sample_local, match: Match | None = None) -> Building:
         ring = np.asarray(footprint.exterior.coords)[:-1]
         ground = sample_local(ring[:, 0], ring[:, 1])
         g_med = float(np.median(ground))
         g_min = float(np.min(ground))
 
-        height = _num(self.picks["height"].get(p))
-        floors = _num(self.picks["floors"].get(p))
-        if height is not None:
+        rec = match.record if match is not None else None
+        linked = match.describe() if match is not None else ""
+
+        def from_register(value, what: str = ""):
+            note = linked + (f", {what}" if what else "")
+            if match.exact:
+                return {"value": value, "basis": "source", "source": REGISTER_SOURCE, "note": note}
+            return {"value": value, "basis": "estimated", "source": REGISTER_SOURCE, "note": note}
+
+        src_height = _num(self.picks["height"].get(p))
+        vw_floors = _num(self.picks["floors"].get(p))
+        reg_floors = float(rec.floors) if rec is not None and rec.floors > 0 else None
+        floors = reg_floors if reg_floors is not None else vw_floors
+        floors_val = None
+        if reg_floors is not None:
+            floors_val = from_register(int(reg_floors))
+        kind = "assumed"
+        if rec is not None and rec.height_ok():
+            height = rec.height
+            h_val = from_register(round(height, 2), "기준면: 외곽 지면 높이 중앙값")
+            kind = "register" if match.exact else "register-estimated"
+            self.counts["height_register"] += 1
+        elif src_height is not None:
+            height = src_height
             h_val = {"value": round(height, 2), "basis": "source", "source": self.source_id}
+            kind = "source"
             self.counts["height_source"] += 1
         elif floors is not None:
             height = floors * self.floor_height
+            whose = "대장 지상층수" if reg_floors is not None else "지상층수"
             h_val = {"value": round(height, 2), "basis": "estimated",
-                     "note": f"지상층수 {int(floors)} × {self.floor_height:g} m, 기준면: 외곽 지면 높이 중앙값"}
+                     "note": f"{whose} {int(floors)} × {self.floor_height:g} m, 기준면: 외곽 지면 높이 중앙값"}
+            if reg_floors is not None:
+                h_val["source"] = REGISTER_SOURCE
+                h_val["note"] += f" ({linked})"
+            kind = "floors"
             self.counts["height_from_floors"] += 1
         else:
             height = self.floor_height
@@ -134,6 +176,10 @@ class BuildingReader:
         detail = self.picks["detail"].get(p)
         full_name = " ".join(str(x) for x in (name, detail) if x) or None
         use = self.picks["use"].get(p)
+        use_val = None
+        if rec is not None and rec.use:
+            use = rec.use
+            use_val = from_register(rec.use)
         road = self.picks["road"].get(p)
         main_no = self.picks["main_no"].get(p)
         sub_no = self.picks["sub_no"].get(p)
@@ -151,8 +197,8 @@ class BuildingReader:
         info = {
             "id": key,
             "name": valued(full_name),
-            "use": valued(str(use) if use is not None else None),
-            "floors": valued(int(floors) if floors is not None else None),
+            "use": use_val or valued(str(use) if use is not None else None),
+            "floors": floors_val or valued(int(floors) if floors is not None else None),
             "heightM": h_val,
             "tenants": {"value": None, "basis": "missing"},
             "address": valued(address),
@@ -169,6 +215,7 @@ class BuildingReader:
             base_z=g_min - 0.3,
             top_z=g_med + height,
             color=USE_COLORS[cls],
+            height_kind=kind,
         )
 
 

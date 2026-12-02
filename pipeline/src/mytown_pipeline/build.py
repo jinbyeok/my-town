@@ -35,7 +35,9 @@ from .config import Region
 from .crs import HORIZONTAL, VERTICAL, to_local, xy5179_to_lonlat
 from .gltf import Material, Node, build_glb
 from .groundtex import render_ground
+from .landcover import landcover_from_vworld
 from .linear import ROAD_WIDTH, STREAM_WIDTH, SurfaceBuilder, union_polygons
+from .register import BuildingRegister, codes_of_buildings
 from .registers import load_sources, source_entry
 from .sources import Dem, fill_nan, load_vworld, sha256_file
 from .terrain import cell_centers, terrain_primitive
@@ -251,6 +253,12 @@ def build_region(
     lc = landcover.read(full_abs) if landcover is not None else None
     if lc is not None:
         raw_hashes.update(lc.file_hashes)
+    if lc is None or not lc.classes:  # 토지피복지도가 없으면 브이월드 숲·공원·주차면으로 대신한다
+        lc = landcover_from_vworld(vw.layers)
+    # 건물 높이 근거 (ADR-0009): 건물이 놓인 필지의 법정동마다 그 동의 건축물대장 표제부
+    register = BuildingRegister(raw_root).load(codes_of_buildings(vw.layers.get("buildings", [])),
+                                               fallback=(region_code + "00")[:10] if len(region_code) == 8 else region_code)
+    raw_hashes.update(register.file_hashes)
     ih = inputs_hash(region, raw_hashes)
     build_id = f"b{ih[:10]}"
     build_dir = out_root / "regions" / region.id / build_id
@@ -274,7 +282,8 @@ def build_region(
     near = inside.buffer(3 * P.terrain_step_m)  # 지면 그림을 그릴 범위 (소유 칸이 경계 밖으로 나가는 폭보다 넓게)
 
     # 건물: 대표점이 이 동에 속하는 것만 (공개 범위 = 동 경계)
-    reader = BuildingReader(source_id="vworld-2d:" + vw.layer_ids.get("buildings", "?"), floor_height=P.floor_height_m)
+    reader = BuildingReader(source_id="vworld-2d:" + vw.layer_ids.get("buildings", "?"), floor_height=P.floor_height_m,
+                            register=register)
     all_buildings = reader.read(vw.layers.get("buildings", []), loc, sample_local)
     if all_buildings:
         reps = shapely.point_on_surface([b.footprint for b in all_buildings])
@@ -413,8 +422,13 @@ def build_region(
         sources.append(source_entry(reg["ngii-contour"], None))
     if raster is not None and (contour_dem is None or contour_dem.fallback_blocks):
         sources.append(source_entry(reg["ngii-dem"], None))
-    if lc_local and "me-landcover" in reg:
+    if lc_local and lc.source == "me-landcover" and "me-landcover" in reg:
         sources.append(source_entry(reg["me-landcover"], None))
+    height_kinds = {k: 0 for k in ("register", "register-estimated", "source", "floors", "assumed")}
+    for b in buildings:
+        height_kinds[b.height_kind] += 1
+    if height_kinds["register"] + height_kinds["register-estimated"] and "molit-building-register" in reg:
+        sources.append(source_entry(reg["molit-building-register"], None))
 
     lon, lat = xy5179_to_lonlat(ox + inside.centroid.x, oy + inside.centroid.y)
     rp = inside.representative_point()
@@ -432,30 +446,29 @@ def build_region(
         "referenceDate": ref_date,
     }
 
-    basis_counts = {"source": 0, "floors": 0, "assumed": 0}
-    for b in buildings:
-        h = b.info["heightM"]
-        if h["basis"] == "source":
-            basis_counts["source"] += 1
-        elif "1층" in h.get("note", ""):
-            basis_counts["assumed"] += 1
-        else:
-            basis_counts["floors"] += 1
-    est_floors = basis_counts["floors"]
+    est_floors = height_kinds["floors"]
     dem_desc = dem.describe()
     estimates = [
         "도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정",
         "하천 면: 하천망 선 + 기본 폭으로 추정",
-        f"건물 높이: 층수 기반 추정 {est_floors}동, 1층 가정 {basis_counts['assumed']}동",
+        f"건물 높이: 층수 기반 추정 {est_floors}동, 1층 가정 {height_kinds['assumed']}동",
     ]
+    if height_kinds["register-estimated"]:
+        estimates.append(f"건물 높이: 건축물대장 건물과 도형을 같은 필지의 건축면적 대조로 이음 {height_kinds['register-estimated']}동")
     if contour_dem is not None:
         estimates.append("지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평")
-    if lc_local:
+    if lc_local and lc.source == "me-landcover":
         estimates.append("지면 색: 토지피복지도 영상 판독 기준일의 피복 — 이후 공사·개발 미반영, 도로·건물 경계와 수 m 어긋날 수 있음")
+    elif lc_local:
+        estimates.append("지면 색: 토지피복지도 없이 브이월드 산림입지도(산림토양·경작지·과수원·전석지)·조성된 도시계획 "
+                         "공원·녹지·광장·주차면으로 칠함 — 산림입지도 조사 이후의 개발은 반영되지 않고, 숲은 임상 없이 한 색, "
+                         "공원은 실제 피복과 다를 수 있으며 하천 둔치·나지는 구분하지 못함")
+    if lc_local:
         lc_report = {**lc.report(), "available": True, "areaInRegionM2": {
             cls: round(float(g.intersection(inside).area)) for cls, g in lc_local.items()}}
     else:
-        lc_report = {"available": False, "note": "지표 피복 자료 없음 — 지면을 한 가지 색으로 그림"}
+        lc_report = {"available": False, "note": "지표 피복 자료 없음 — 지면을 한 가지 색으로 그림",
+                     **({"vworld": lc.report()} if lc is not None else {})}
     report = {
         "region": region.id,
         "code": region_code,
@@ -472,9 +485,13 @@ def build_region(
             "inRegion": len(buildings),
             "read": reader.counts["total"],
             "fieldsUsed": reader.fields_used(),
-            "heightSource": basis_counts["source"],
+            "heightRegister": height_kinds["register"],
+            "heightRegisterAreaMatched": height_kinds["register-estimated"],
+            "heightSource": height_kinds["source"],
             "heightEstimatedFromFloors": est_floors,
-            "heightAssumedOneFloor": basis_counts["assumed"],
+            "heightAssumedOneFloor": height_kinds["assumed"],
+            "register": register.report() if register else {"available": False,
+                                                              "note": "건축물대장 표제부 없음 (tools/fetch-building-register.mjs)"},
             "withoutIdInSource": reader.counts["no_id"],
         },
         "roads": {**roads_b.report(), "centerlineLayer": vw.layer_ids.get(centerline_role),
@@ -540,7 +557,8 @@ def write_report(repo_root: Path, result: BuildResult) -> Path:
         "## 산출 요약",
         "",
         f"- 건물 {b['inRegion']}동 (원자료에서 읽은 수 {b['read']}, 식별자 없음 {b['withoutIdInSource']})",
-        f"- 높이 근거: 출처 {b['heightSource']} · 층수 기반 추정 {b['heightEstimatedFromFloors']} · 1층 가정 {b['heightAssumedOneFloor']}",
+        f"- 높이 근거: 건축물대장 {b.get('heightRegister', 0)} · 대장 면적 대조 {b.get('heightRegisterAreaMatched', 0)}"
+        f" · 브이월드 높이 {b['heightSource']} · 층수 기반 추정 {b['heightEstimatedFromFloors']} · 1층 가정 {b['heightAssumedOneFloor']}",
         f"- 사용 필드: {json.dumps(b['fieldsUsed'], ensure_ascii=False)}",
         f"- 도로: {json.dumps(r['roads'], ensure_ascii=False)}",
         f"- 하천: {json.dumps(r['water'], ensure_ascii=False)}",
