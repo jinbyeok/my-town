@@ -60,6 +60,24 @@ sources:
       viewer: 해당 없음
       redistribution: 확인 필요
 
+  - id: molit-building-register
+    name: 국토교통부 건축HUB 건축물대장정보 서비스 (표제부)
+    provider: 국토교통부
+    layers:
+      getBrTitleInfo: 표제부 — 동명칭(dongNm), 높이 m(heit), 지상층수(grndFlrCnt), 주용도(mainPurpsCdNm), 필지(sigunguCd·bjdongCd·platGbCd·bun·ji)
+    license: 이용허락범위 제한 없음 (공공데이터포털 등록 정보)
+    licenseStatus: 확인 필요   # 2026-12-02 공공데이터포털 화면에 '이용허락범위 제한 없음'으로 표시됨. 운영자가 확인해 '확인 완료'로
+    licenseEvidence: https://www.data.go.kr/data/15134735/openapi.do
+    attribution: 국토교통부 건축물대장 (건축HUB)
+    crs: 해당 없음 (도형 없음 — 필지 코드와 동 명칭으로 건물 도형에 연결, ADR-0009)
+    units: m (높이), 층
+    updateCycle: 확인 필요
+    localPath: data/raw/<지역 ID>/building-register (tools/fetch-building-register.mjs)
+    uses:
+      photoReference: 해당 없음
+      viewer: 해당 없음
+      redistribution: 가능 (제한 없음) — 이용 조건 확인 후 확정
+
   - id: me-landcover
     name: 환경부 세분류 토지피복지도 (1/5,000)
     provider: 기후에너지환경부 (환경공간정보서비스)
