@@ -15,6 +15,8 @@ import {
   type Object3D,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { currentWeather, solarDirection } from './environment';
+import { xy5179ToLonLat } from './geo';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { TilesRenderer } from '3d-tiles-renderer';
 import type { BuildingInfo, RegionEntry, SearchEntry } from '@my-town/schema';
@@ -47,6 +49,7 @@ export interface MapViewOptions {
   quality?: Quality;
   onSelect?: (selection: Selection | null) => void;
   onStatus?: (status: MapStatus) => void;
+  onWeather?: (label: string) => void;
 }
 
 const HIGHLIGHT = [255, 170, 60];
@@ -81,6 +84,13 @@ export class MapView {
   private readonly renderer: WebGLRenderer;
   private readonly labelRenderer: CSS2DRenderer;
   private readonly scene = new Scene();
+  private readonly sun = new DirectionalLight('#fff6e8', 2);
+  private readonly ambient = new HemisphereLight('#f2f6fb', '#9a9584', 1.6);
+  private weather: Awaited<ReturnType<typeof currentWeather>> | null = null;
+  private weatherRequest?: AbortController;
+  private weatherCell = '';
+  private refreshWeatherAt = 0;
+  private nextEnvironmentFrame = -Infinity;
   private readonly camera = new PerspectiveCamera(45, 1, 2, 150000);
   private readonly controls: OrbitControls;
   private readonly layers: RegionLayer[] = [];
@@ -146,10 +156,57 @@ export class MapView {
     const sky = new Color('#dde6ef');
     this.scene.background = sky;
     this.scene.fog = new Fog(sky, 4000, 16000); // 시점 거리에 맞춰 frame() 에서 조정
-    this.scene.add(new HemisphereLight('#f2f6fb', '#9a9584', 1.6));
-    const sun = new DirectionalLight('#fff6e8', 2.2);
-    sun.position.set(-0.45, 0.8, 0.4).multiplyScalar(1000); // 남서쪽 높은 해 (FR-06은 다음 단계)
-    this.scene.add(sun);
+    this.renderer.shadowMap.enabled = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.normalBias = 0.35;
+    this.scene.add(this.ambient, this.sun, this.sun.target);
+  }
+
+  private updateEnvironment(time: number): void {
+    if (time < this.nextEnvironmentFrame) return;
+    this.nextEnvironmentFrame = time + 1000;
+    const focus = this.viewpoint ? this.camera.position : this.controls.target;
+    const [lon, lat] = xy5179ToLonLat(this.sceneOrigin[0] + focus.x, this.sceneOrigin[1] - focus.z);
+    const now = Date.now();
+    const cell = lon.toFixed(2) + ',' + lat.toFixed(2);
+    if (!this.flight && (cell !== this.weatherCell || now >= this.refreshWeatherAt)) {
+      this.weatherRequest?.abort();
+      if (cell !== this.weatherCell) {
+        this.weather = null;
+        this.options.onWeather?.('날씨 조회 중…');
+      }
+      this.weatherCell = cell;
+      this.refreshWeatherAt = now + 15 * 60000;
+      const request = new AbortController();
+      this.weatherRequest = request;
+      const timeout = window.setTimeout(() => request.abort(), 12000);
+      void currentWeather(lon, lat, request.signal).then(weather => {
+        if (request !== this.weatherRequest) return;
+        this.weather = weather;
+        this.options.onWeather?.(weather.label);
+      }).catch(() => {
+        if (request !== this.weatherRequest) return;
+        this.weather = null;
+        this.refreshWeatherAt = Date.now() + 60000;
+        this.options.onWeather?.('날씨 조회 불가');
+      }).finally(() => window.clearTimeout(timeout));
+    }
+    const direction = solarDirection(lon, lat, now);
+    const daylight = Math.min(1, Math.max(0, (direction.y + 0.1) / 0.35));
+    const cloud = this.weather?.cloud ?? 0;
+    const sky = this.scene.background as Color;
+    sky.set('#202b40').lerp(new Color('#a7d2ef').lerp(new Color('#adb5bd'), cloud), daylight);
+    (this.scene.fog as Fog).color.copy(sky);
+    this.ambient.intensity = 0.38 + daylight * 1.15;
+    this.sun.intensity = Math.min(1, Math.max(0, direction.y * 9)) * 2.4 * (1 - cloud * 0.93);
+    this.sun.color.set(direction.y < 0.18 ? '#ffbd87' : '#fff6e8');
+    this.sun.castShadow = this.sun.intensity > 0;
+    const radius = this.viewpoint ? 160 : Math.max(120, this.camera.position.distanceTo(focus));
+    const shadowCamera = this.sun.shadow.camera;
+    Object.assign(shadowCamera, { left: -radius, right: radius, top: radius, bottom: -radius, far: 5 * radius + 2000 });
+    shadowCamera.updateProjectionMatrix();
+    this.sun.target.position.copy(focus);
+    this.sun.position.copy(focus).addScaledVector(direction, 2 * radius + 1000);
   }
 
   private setupControls(): OrbitControls {
@@ -182,7 +239,13 @@ export class MapView {
     group.add(tiles.group);
     this.scene.add(group);
 
-    tiles.addEventListener('load-model', () => {
+    tiles.addEventListener('load-model', ({ scene }) => {
+      scene.traverse(node => {
+        if (node instanceof Mesh) {
+          node.castShadow = true;
+          node.receiveShadow = true;
+        }
+      });
       this.status = { ...this.status, loadedTiles: this.status.loadedTiles + 1 };
       this.emitStatus();
     });
@@ -285,6 +348,9 @@ export class MapView {
   }
 
   dispose(): void {
+    this.weatherRequest?.abort();
+    this.weatherRequest = undefined;
+    this.sun.shadow.dispose();
     this.renderer.setAnimationLoop(null);
     this.resizeObserver.disconnect();
     const el = this.renderer.domElement;
@@ -330,6 +396,11 @@ export class MapView {
       if (t >= 1) this.flight = null;
     }
     this.controls.update();
+    this.updateEnvironment(time);
+    if (this.weather?.fog) {
+      fog.near *= 0.25;
+      fog.far *= 0.5;
+    }
     this.camera.updateMatrixWorld();
     // 멀리서 볼수록 안개를 뒤로 미룬다 (시 전체 보기)
     const fog = this.scene.fog as Fog;
