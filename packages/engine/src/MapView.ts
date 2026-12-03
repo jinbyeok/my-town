@@ -165,7 +165,7 @@ export class MapView {
   private updateEnvironment(time: number): void {
     if (time < this.nextEnvironmentFrame) return;
     this.nextEnvironmentFrame = time + 1000;
-    const focus = this.viewpoint ? this.camera.position : this.controls.target;
+    const focus = this.controls.target;
     const [lon, lat] = xy5179ToLonLat(this.sceneOrigin[0] + focus.x, this.sceneOrigin[1] - focus.z);
     const now = Date.now();
     const cell = lon.toFixed(2) + ',' + lat.toFixed(2);
@@ -201,7 +201,7 @@ export class MapView {
     this.sun.intensity = Math.min(1, Math.max(0, direction.y * 9)) * 2.4 * (1 - cloud * 0.93);
     this.sun.color.set(direction.y < 0.18 ? '#ffbd87' : '#fff6e8');
     this.sun.castShadow = this.sun.intensity > 0;
-    const radius = this.viewpoint ? 160 : Math.max(120, this.camera.position.distanceTo(focus));
+    const radius = Math.max(120, this.camera.position.distanceTo(focus));
     const shadowCamera = this.sun.shadow.camera;
     Object.assign(shadowCamera, { left: -radius, right: radius, top: radius, bottom: -radius, far: 5 * radius + 2000 });
     shadowCamera.updateProjectionMatrix();
@@ -397,16 +397,17 @@ export class MapView {
     }
     this.controls.update();
     this.updateEnvironment(time);
-    if (this.weather?.fog) {
-      fog.near *= 0.25;
-      fog.far *= 0.5;
-    }
     this.camera.updateMatrixWorld();
     // 멀리서 볼수록 안개를 뒤로 미룬다 (시 전체 보기)
     const fog = this.scene.fog as Fog;
     const d = this.camera.position.distanceTo(this.controls.target);
     fog.near = Math.max(4000, d * 1.6);
     fog.far = Math.max(16000, d * 5);
+    if (this.weather?.fog) {
+      // 실제 안개 날씨면 시야를 좁힌다
+      fog.near *= 0.25;
+      fog.far *= 0.5;
+    }
     for (const l of this.layers) l.tiles.update();
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);

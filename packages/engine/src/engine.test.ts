@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildingInfo, ReleaseManifest, SearchIndex } from '@my-town/schema';
+import { xy5179ToLonLat } from './geo';
 import { buildingAt } from './picking';
 import { qualityPreset } from './quality';
 import { DataLoadError, loadRelease, validateManifest } from './release';
@@ -101,5 +102,19 @@ describe('loadRelease (DR-05, MB-02-1)', () => {
   });
   it('형식 버전이 다르면 거부한다', () => {
     expect(() => validateManifest({ ...manifest, schemaVersion: 99 })).toThrow(/형식 버전/);
+  });
+});
+
+describe('xy5179ToLonLat', () => {
+  // 기댓값: 파이프라인 crs.xy5179_to_lonlat (pyproj)
+  it.each([
+    [962000, 1940000, 127.070326675, 37.458419988],
+    [1000000, 2000000, 127.5, 38],
+    [1100000, 1700000, 128.599749014, 35.290512166],
+    [900000, 1500000, 126.423587997, 33.487169332],
+  ])('(%d, %d) → pyproj 와 1e-7° 이내', (x, y, lon, lat) => {
+    const [l, p] = xy5179ToLonLat(x, y);
+    expect(Math.abs(l - lon)).toBeLessThan(1e-7);
+    expect(Math.abs(p - lat)).toBeLessThan(1e-7);
   });
 });
