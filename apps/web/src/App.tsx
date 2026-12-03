@@ -18,6 +18,7 @@ type Failure = { kind: 'graphics' | 'data'; message: string; detail?: string };
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<MapView | null>(null);
+  const [weather, setWeather] = useState('');
   const [failure, setFailure] = useState<Failure | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [status, setStatus] = useState<MapStatus>({ loading: true, loadedTiles: 0, errors: [] });
@@ -39,6 +40,7 @@ export function App() {
         if (s) setPanelOpen(true);
       },
       onStatus: setStatus,
+      onWeather: setWeather,
     })
       .then((v) => {
         if (disposed) return v.dispose();
@@ -99,6 +101,7 @@ export function App() {
       )}
 
       <footer className="bottombar">
+        {view && weather && <span>{weather} · <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span>}
         <label className="quality">
           화질
           <select value={quality} onChange={(e) => changeQuality(e.target.value as Quality)} disabled={!view}>
