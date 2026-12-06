@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import shapely
 
-from mytown_pipeline.buildings import BuildingReader, buildings_primitive, facade_style
+from mytown_pipeline.buildings import BuildingReader, buildings_primitive, dong_number, facade_style
 from mytown_pipeline.gltf import Material, Node, build_glb, read_glb_json
 from mytown_pipeline.register import Record, RegisterIndex
 from mytown_pipeline.sources import Feature
@@ -34,6 +34,12 @@ def test_style_from_use_name():
     assert facade_style(None, None, 3) == "generic"
 
 
+def test_dong_number_from_building_name():
+    assert dong_number("101동") == 101 and dong_number(" 제 1101 동") == 1101 and dong_number("205") == 205
+    assert dong_number("가동") == 0 and dong_number("상가동") == 0 and dong_number("0동") == 0
+    assert dong_number(None, "102동") == 102, "앞 이름이 번호가 아니면 다음 이름"
+
+
 def test_no_floor_evidence_means_no_windows():
     r, out = _read([Feature(shapely.box(0, 0, 10, 10), {"bd_mgt_sn": "A"}),
                     Feature(shapely.box(20, 0, 30, 10), {"bd_mgt_sn": "B", "gro_flo_co": "4"})])
@@ -45,31 +51,51 @@ def test_no_floor_evidence_means_no_windows():
 
 
 def test_apartment_bay_from_households_and_side_walls():
-    """긴 판상형 아파트: 세대수로 창 간격을 정하고, 짧은 옆면(측벽)에는 창을 그리지 않는다."""
+    """긴 판상형 아파트: 세대수로 창 간격을 정하고, 짧은 옆면(측벽)에는 창 대신 동 번호를 쓴다."""
     p = "4113510300100010000"
-    rec = Record(order=0, pnu=p, dong="101", dong_name="101동", height=45.0, floors=15, use="공동주택", arch_area=720.0,
+    rec = Record(order=0, pnu=p, dong="101", dong_name="101동", height=45.0, floors=15, use="공동주택", arch_area=840.0,
                  main=True, etc_use="공동주택(아파트)", households=90)
-    _, out = _read([Feature(shapely.box(0, 0, 60, 12), {"bd_mgt_sn": p + "000001", "buld_nm_dc": "101동"})],
+    _, out = _read([Feature(shapely.box(0, 0, 60, 14), {"bd_mgt_sn": p + "000001", "buld_nm_dc": "101동"})],
                    RegisterIndex(by_pnu={p: [rec]}))
     b = out[p + "000001"]
     f = b.info["facade"]
     # 층당 6세대, 긴 변 60 m → 세대 폭 10 m → 3칸, 칸 3.33 m
-    assert f["value"] == {"style": "apartment", "floors": 15, "floorHeightM": 3.0, "bayM": 3.33, "storefront": False}
+    assert f["value"] == {"style": "apartment", "floors": 15, "floorHeightM": 3.0, "bayM": 3.33, "storefront": False,
+                          "sideLabel": 101}
     assert "세대수 90" in f["note"] and b.facade.slab_axis is not None
 
     prim = buildings_primitive([b], 0)
     wall, code = prim.attributes["_WALL"], prim.attributes["_FACADE"]
     walls = len(wall) - 4  # 지붕 4점 (상자)
     assert walls == 16 and np.all(code[:walls, 0] == 1) and np.all(code[:walls, 1] == 15)
-    window = code[:walls:4, 2].astype(bool)
+    kind = code[:walls:4, 2]
+    window = kind == 1
     ring = np.asarray(b.footprint.exterior.coords)
     edge_len = np.hypot(*np.diff(ring, axis=0).T)
-    assert list(window) == list(edge_len > 30), "긴 면에만 창, 짧은 옆면은 측벽"
+    assert list(window) == list(edge_len > 30), "긴 면에만 창"
+    assert np.all(kind[~window] == 2), "짧은 옆면은 동 번호를 쓰는 측벽"
     assert np.allclose(wall[1:walls:4][window, 0], np.rint(edge_len[window] / 3.33))  # 변 끝 = 칸 수
-    assert np.allclose(wall[:walls:4, 0], 0) and np.allclose(wall[1:walls:4][~window, 0], 0)
+    assert np.allclose(wall[:walls:4][window, 0], 0)
+    # 측벽 가로 좌표: 가운데 0, 층고(3 m) 단위 → 14 m 변은 −7/3 ~ +7/3
+    assert np.allclose(wall[:walls:4][~window, 0], -7 / 3) and np.allclose(wall[1:walls:4][~window, 0], 7 / 3)
+    lab = prim.attributes["_LABEL"]
+    assert lab.dtype == np.uint16 and np.all(lab[:walls][np.repeat(~window, 4)] == 101)
+    assert np.all(lab[:walls][np.repeat(window, 4)] == 0) and np.all(lab[walls:] == 0)
     # 세로는 기준면(평지 0 m)에서 층 단위: 바닥 −0.3 m, 지붕 45 m = 15층
     assert np.allclose(wall[0:walls:4, 1], -0.1) and np.allclose(wall[2:walls:4, 1], 15.0)
     assert np.all(wall[walls:] == 0) and np.all(code[walls:] == 0), "지붕에는 창이 없다"
+
+
+def test_side_label_needs_room_and_floors():
+    """동 번호는 측벽에 글자가 들어갈 폭이 있고 5층 이상일 때만 쓴다."""
+    _, out = _read([Feature(shapely.box(0, 0, 40, 6), {"bd_mgt_sn": "N", "buld_nm_dc": "1101동", "gro_flo_co": "6",
+                                                      "bdtyp_cd_nm": "공동주택"}),
+                    Feature(shapely.box(100, 0, 140, 14), {"bd_mgt_sn": "L", "buld_nm_dc": "3동", "gro_flo_co": "4",
+                                                          "bdtyp_cd_nm": "아파트"})])
+    narrow = buildings_primitive([out["N"]], 0).attributes["_FACADE"]
+    assert out["N"].info["facade"]["value"]["sideLabel"] == 1101
+    assert set(narrow[:16:4, 2]) == {0, 1}, "6 m 측벽에는 네 자리 번호가 들어가지 않는다"
+    assert out["L"].facade.label == 0 and "sideLabel" not in out["L"].info["facade"]["value"], "4층 아파트"
 
 
 def test_shop_storefront_and_floor_height_limits():
@@ -93,6 +119,7 @@ def test_short_edges_get_no_windows_and_far_levels_have_no_attributes():
     code = buildings_primitive([b], 0).attributes["_FACADE"]
     assert list(code[:20:4, 2]) == [1, 1, 1, 0, 1], "칸 하나(3.4 m)가 안 되는 1.4 m 모서리는 민 벽"
     assert buildings_primitive([b], 0, facade=False).attributes is None
+    assert "_LABEL" not in buildings_primitive([b], 0).attributes, "동 번호가 없으면 속성도 없음"
     _, none = _read([Feature(shapely.box(0, 0, 10, 10), {"bd_mgt_sn": "D"})])
     assert buildings_primitive(list(none.values()), 0).attributes is None, "창 그릴 건물이 없으면 속성도 없음"
 

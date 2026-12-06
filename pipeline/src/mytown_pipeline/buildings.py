@@ -12,10 +12,12 @@
 
 창 배열 (ADR-0019): 층수 근거가 있는 건물은 용도로 양식을, 높이 ÷ 층수로 층고를, 양식(공동주택은 세대수)으로 창 간격을
 정한다. 벽 정점에 칸·층 단위 좌표(_WALL)와 외관 값(_FACADE)을 넣고, 웹앱 셰이더가 창을 그린다. 모두 추정값이다.
+긴 판상형 공동주택의 측벽에는 건물 동 명칭('101동')의 번호를 쓴다(_LABEL, 출처 이름).
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 import mapbox_earcut as earcut
@@ -63,6 +65,13 @@ NO_WINDOW_USES = ("공장", "창고", "자동차", "위험물", "동물", "식�
                   "교정", "국방", "군사", "방송통신")
 STOREFRONT_USES = ("근린생활", "판매")  # 1층 상점 유리면
 HOUSING_WORDS = ("주택", "아파트", "연립", "다세대", "다가구", "기숙사")
+# 측벽 동 번호 (ADR-0019). 웹앱 셰이더와 같은 값: 글자 높이(층), 글자 폭 ÷ 높이, 위 끝에서 글자 위까지(층)
+LABEL_HEIGHT_FLOORS = 1.8
+LABEL_DIGIT_ASPECT = 0.6
+LABEL_TOP_GAP_FLOORS = 1.0
+LABEL_MIN_FLOORS = 5
+LABEL_MARGIN_FLOORS = 0.4  # 측벽 폭 = 글자 폭 + 이 값(층고 단위) 이상이어야 번호를 쓴다
+WALL_BLANK, WALL_WINDOWS, WALL_SIDE = 0, 1, 2  # _FACADE 셋째 값
 
 
 # 지하에만 있는 시설 (밖에서 보이지 않으므로 그리지 않는다). BuildingReader._underground 참고
@@ -111,6 +120,15 @@ def facade_style(use: str | None, etc_use: str | None, floors: int) -> str | Non
     return "generic"
 
 
+def dong_number(*names) -> int:
+    """건물 동 명칭의 번호 ('101동', '제101동', '1101' → 101, 101, 1101). 번호가 아니면('가동', '상가동') 0."""
+    for name in names:
+        m = re.fullmatch(r"제?(\d{1,4})동?", re.sub(r"\s", "", str(name or "")))
+        if m and int(m.group(1)) > 0:
+            return int(m.group(1))
+    return 0
+
+
 def _long_axis(poly) -> tuple[tuple[float, float] | None, float, float]:
     """최소 외접 사각형의 긴 축 단위 벡터, 긴 변 길이, 장단비."""
     r = poly.minimum_rotated_rectangle
@@ -143,6 +161,7 @@ class Facade:
     storefront: bool  # 1층 상점 유리면
     ground_z: float  # 0층 바닥 (건물 기준면)
     slab_axis: tuple[float, float] | None = None  # 긴 판상형 공동주택의 긴 축 (측벽 판정)
+    label: int = 0  # 측벽에 쓸 동 번호 (0 = 없음)
 
     @property
     def style_id(self) -> int:
@@ -325,7 +344,8 @@ class BuildingReader:
             "address": valued(address),
             "entrances": {"value": None, "basis": "missing", "note": "출입구 자료 미연결 (IN-09, 다음 단계)"},
         }
-        facade, info["facade"] = self._facade(footprint, use, rec, floors, height, kind, g_med)
+        label = dong_number(detail, rec.dong_name if rec is not None else None)
+        facade, info["facade"] = self._facade(footprint, use, rec, floors, height, kind, g_med, label)
         cls = use_class(use)
         if cls == "other" and use is None and floors is not None:
             # 용도 자료가 없으면 화면 색만 층수로 구분한다 (자료 값으로 표시하지 않음)
@@ -341,7 +361,7 @@ class BuildingReader:
             facade=facade,
         )
 
-    def _facade(self, footprint, use, rec, floors, height: float, kind: str, ground_z: float):
+    def _facade(self, footprint, use, rec, floors, height: float, kind: str, ground_z: float, label: int = 0):
         """창 배열 (ADR-0019) → (Facade 또는 None, 건물 정보 facade 값). 층수 근거가 없으면 그리지 않는다."""
         if kind == "assumed":
             self.counts["facade_none"] += 1
@@ -366,11 +386,14 @@ class BuildingReader:
                     f" 세대 폭 약 {unit:.1f} m를 {k}칸으로")
         storefront = style == "shop" and any(k in str(use) for k in STOREFRONT_USES)
         slab = axis if style == "apartment" and aspect >= SLAB_ASPECT else None
+        label = label if slab is not None and drawn >= LABEL_MIN_FLOORS else 0
         fac = Facade(style=style, floors=drawn, floor_h=round(floor_h, 3), bay=round(bay, 3),
-                     storefront=storefront, ground_z=ground_z, slab_axis=slab)
+                     storefront=storefront, ground_z=ground_z, slab_axis=slab, label=label)
         self.counts["facade_" + style] += 1
         val = {"value": {"style": style, "floors": drawn, "floorHeightM": round(floor_h, 2), "bayM": round(bay, 2),
                          "storefront": storefront}, "basis": "estimated"}
+        if label:
+            val["value"]["sideLabel"] = label
         if note:
             val["note"] = note
         return fac, val
@@ -384,7 +407,7 @@ def _ring_walls(coords: np.ndarray, z0: float, z1: float, facade: Facade | None 
     length = np.hypot(d[:, 0], d[:, 1])
     keep = length > 1e-6
     p0, p1, d, length = p0[keep], p1[keep], d[keep], length[keep]
-    wall, code = _wall_attributes(d, length, z0, z1, facade)
+    wall, code, label = _wall_attributes(d, length, z0, z1, facade)
     n = np.column_stack([d[:, 1] / length, -d[:, 0] / length, np.zeros(len(length))])
     m = len(p0)
     verts = np.empty((m * 4, 3))
@@ -395,37 +418,51 @@ def _ring_walls(coords: np.ndarray, z0: float, z1: float, facade: Facade | None 
     normals = np.repeat(n, 4, axis=0)
     base = np.arange(m) * 4
     tris = np.column_stack([base, base + 1, base + 2, base, base + 2, base + 3]).reshape(-1)
-    return verts, normals, tris, wall, code
+    return verts, normals, tris, wall, code, label
 
 
 def _wall_attributes(d: np.ndarray, length: np.ndarray, z0: float, z1: float, facade: Facade | None):
-    """벽 정점의 칸·층 좌표(_WALL)와 외관 값(_FACADE: 양식, 층 수, 창 벽, 1층 상점 유리면) (ADR-0019).
+    """벽 정점의 칸·층 좌표(_WALL), 외관 값(_FACADE: 양식, 층 수, 벽 종류, 1층 상점 유리면), 동 번호(_LABEL) (ADR-0019).
 
-    변마다 round(길이 ÷ 목표 간격)칸으로 똑같이 나눠 가로 좌표가 0 → 칸 수가 되게 한다. 칸이 하나도 안 되는 짧은 변과
-    긴 판상형 공동주택의 측벽은 창 벽이 아니다. 세로 좌표는 건물 기준면에서 층 단위.
+    - 창 벽: 변마다 round(길이 ÷ 목표 간격)칸으로 똑같이 나눠 가로 좌표가 0 → 칸 수. 칸이 하나도 안 되는 짧은 변은 민 벽.
+    - 측벽(긴 판상형 공동주택의 짧은 옆면): 창 없음. 동 번호가 들어갈 폭이면 가로 좌표를 변 가운데 0, 층고 단위로 두고
+      번호를 쓴다(바깥에서 보아 오른쪽이 +).
+    - 세로 좌표는 건물 기준면에서 층 단위.
     """
     m = len(length)
     wall = np.zeros((m * 4, 2), dtype=np.float32)
     code = np.zeros((m * 4, 4), dtype=np.uint8)
+    label = np.zeros(m * 4, dtype=np.uint16)
     if facade is None or m == 0:
-        return wall, code
+        return wall, code, label
     bays = np.rint(length / facade.bay)
-    windows = bays >= 1
+    kind = np.where(bays >= 1, WALL_WINDOWS, WALL_BLANK)
+    u0, u1 = np.zeros(m), np.where(bays >= 1, bays, 0.0)
     if facade.slab_axis is not None:
         along = np.abs(d @ np.asarray(facade.slab_axis)) / length  # 긴 축과 이루는 각의 cos
-        windows &= along >= np.cos(np.radians(90.0 - SIDE_WALL_DEG))
-    u = np.where(windows, bays, 0.0)
+        side = along < np.cos(np.radians(90.0 - SIDE_WALL_DEG))
+        kind[side] = WALL_BLANK
+        if facade.label:
+            digits = len(str(facade.label))
+            need = digits * LABEL_HEIGHT_FLOORS * LABEL_DIGIT_ASPECT + LABEL_MARGIN_FLOORS  # 글자 폭 + 양옆 여백
+            half = length / (2 * facade.floor_h)
+            labelled = side & (2 * half >= need)
+            kind[labelled] = WALL_SIDE
+            u0, u1 = np.where(labelled, -half, u0), np.where(labelled, half, u1)
+            label[np.repeat(labelled, 4)] = facade.label
+    u0 = np.where(kind == WALL_BLANK, 0.0, u0)
+    u1 = np.where(kind == WALL_BLANK, 0.0, u1)
     v0 = (z0 - facade.ground_z) / facade.floor_h
     v1 = (z1 - facade.ground_z) / facade.floor_h
-    wall[0::4] = np.column_stack([np.zeros(m), np.full(m, v0)])
-    wall[1::4] = np.column_stack([u, np.full(m, v0)])
-    wall[2::4] = np.column_stack([u, np.full(m, v1)])
-    wall[3::4] = np.column_stack([np.zeros(m), np.full(m, v1)])
+    wall[0::4] = np.column_stack([u0, np.full(m, v0)])
+    wall[1::4] = np.column_stack([u1, np.full(m, v0)])
+    wall[2::4] = np.column_stack([u1, np.full(m, v1)])
+    wall[3::4] = np.column_stack([u0, np.full(m, v1)])
     code[:, 0] = facade.style_id
     code[:, 1] = facade.floors
-    code[:, 2] = np.repeat(windows, 4)
+    code[:, 2] = np.repeat(kind, 4)
     code[:, 3] = int(facade.storefront)
-    return wall, code
+    return wall, code, label
 
 
 def _roof(poly, z: float):
@@ -447,7 +484,7 @@ def buildings_primitive(buildings: list[Building], material: int, simplify: floa
                         facade: bool = True) -> Primitive | None:
     """건물 메시. facade 이면 창 속성 _WALL·_FACADE 를 넣는다 (ADR-0019, 창이 보이지 않는 원경은 False)."""
     facade = facade and any(b.facade is not None for b in buildings)
-    pos, nor, col, fid, idx, walls, codes = [], [], [], [], [], [], []
+    pos, nor, col, fid, idx, walls, codes, labels = [], [], [], [], [], [], [], []
     offset = 0
     for i, b in enumerate(buildings):
         poly = b.footprint.simplify(simplify, preserve_topology=True) if simplify else b.footprint
@@ -458,10 +495,11 @@ def buildings_primitive(buildings: list[Building], material: int, simplify: floa
         for hole in poly.interiors:
             parts.append(_ring_walls(np.asarray(hole.coords), b.base_z, b.top_z, b.facade))
         rv, rn, rt = _roof(poly, b.top_z)
-        roof = (rv, rn, rt, np.zeros((len(rv), 2), dtype=np.float32), np.zeros((len(rv), 4), dtype=np.uint8))
+        roof = (rv, rn, rt, np.zeros((len(rv), 2), dtype=np.float32), np.zeros((len(rv), 4), dtype=np.uint8),
+                np.zeros(len(rv), dtype=np.uint16))
         wall_color = np.array(b.color, dtype=np.uint8)
         roof_color = (np.array(b.color) * 0.9).astype(np.uint8)
-        for k, (v, n, t, w, c4) in enumerate(parts + [roof]):
+        for k, (v, n, t, w, c4, lb) in enumerate(parts + [roof]):
             if len(v) == 0:
                 continue
             pos.append(v)
@@ -471,12 +509,17 @@ def buildings_primitive(buildings: list[Building], material: int, simplify: floa
             fid.append(np.full(len(v), i, dtype=np.float32))
             walls.append(w)
             codes.append(c4)
+            labels.append(lb)
             idx.append(t + offset)
             offset += len(v)
     if not pos:
         return None
-    attributes = {"_WALL": np.vstack(walls).astype(np.float32),
-                  "_FACADE": np.vstack(codes).astype(np.uint8)} if facade else None
+    attributes = None
+    if facade:
+        attributes = {"_WALL": np.vstack(walls).astype(np.float32), "_FACADE": np.vstack(codes).astype(np.uint8)}
+        label = np.concatenate(labels)
+        if label.any():
+            attributes["_LABEL"] = label
     return Primitive(
         positions=np.vstack(pos),
         normals=np.vstack(nor),

@@ -52,6 +52,8 @@ export interface FacadeInfo {
   bayM: number;
   /** 1층 상점 유리면 */
   storefront: boolean;
+  /** 측벽에 쓴 동 번호. 건물 동 명칭(출처 값, 예: '101동')에서 — 긴 판상형 공동주택만 */
+  sideLabel?: number;
 }
 
 export interface BuildingFeatureTable {

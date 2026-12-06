@@ -40,7 +40,8 @@ class Primitive:
     colors: np.ndarray | None = None  # (N,4) uint8
     feature_ids: np.ndarray | None = None  # (N,) float32
     feature_count: int = 0
-    # 응용 정점 속성 (이름은 '_'로 시작, 예: 건물 창 _WALL·_FACADE, ADR-0019). float32 → FLOAT, uint8 → UNSIGNED_BYTE
+    # 응용 정점 속성 (이름은 '_'로 시작, 예: 건물 창 _WALL·_FACADE·_LABEL, ADR-0019).
+    # float32 → FLOAT, uint8 → UNSIGNED_BYTE, uint16 → UNSIGNED_SHORT (정규화하지 않음)
     attributes: dict[str, np.ndarray] | None = None
 
 
@@ -130,7 +131,8 @@ def build_glb(nodes: list[Node], materials: list[Material]) -> bytes:
                 arr = p.attributes[name]
                 if not name.startswith("_") or arr.shape[0] != p.positions.shape[0]:
                     raise ValueError(f"응용 정점 속성 {name} 이름이나 개수가 올바르지 않습니다")
-                comp = {np.dtype(np.float32): FLOAT, np.dtype(np.uint8): UNSIGNED_BYTE}[arr.dtype]
+                comp = {np.dtype(np.float32): FLOAT, np.dtype(np.uint8): UNSIGNED_BYTE,
+                        np.dtype(np.uint16): UNSIGNED_SHORT}[arr.dtype]
                 typ = "SCALAR" if arr.ndim == 1 else f"VEC{arr.shape[1]}"
                 attrs[name] = b.accessor(arr, comp, typ, ARRAY_BUFFER)
             prim = {"attributes": attrs, "material": p.material, "mode": 4}
