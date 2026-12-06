@@ -66,10 +66,14 @@ def read_geojson_5179(path: Path, src_crs: str = "EPSG:4326") -> list[Feature]:
         geom = shapely.geometry.shape(f["geometry"])
         if geom.is_empty:
             continue
+        # 점의 높이값(정밀도로지도 신호등·지주 등)은 평면 변환에서 버려지므로 따로 남긴다 (ADR-0014)
+        z = geom.z if geom.geom_type == "Point" and geom.has_z else None
         geom = geom_to_5179(geom, src_crs)
         if not geom.is_valid:
             geom = shapely.make_valid(geom)
         props = {str(k).lower(): v for k, v in (f.get("properties") or {}).items()}
+        if z is not None and np.isfinite(z):
+            props["_z"] = float(z)
         out.append(Feature(geom=geom, props=props))
     return out
 

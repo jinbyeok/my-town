@@ -1,7 +1,7 @@
 {
   "region": "seongnam-bundang-sunae",
   "source": "브이월드 2D 데이터 API (국토교통부)",
-  "fetchedAt": "2026-12-02T08:21:14.396Z",
+  "fetchedAt": "2026-12-06T01:12:19.595Z",
   "files": [
     {
       "name": "boundary.geojson",
@@ -142,6 +142,97 @@
       "crs": "EPSG:3857",
       "requests": [
         "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_a5parkinglot&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14149530.983841708%2C4488921.695206182%2C14153049.680612352%2C4493369.546253199%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_L_B2SURFACELINEMARK.geojson",
+      "sha256": "b208555ca796fceeefb6921f6b6a7af43dc0affa13cc5b036ab420bd9b390a7c",
+      "bytes": 1674074,
+      "layer": "LT_L_B2SURFACELINEMARK",
+      "role": "surfaceLines",
+      "count": 942,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_l_b2surfacelinemark&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14149530.983841708%2C4488921.695206182%2C14153049.680612352%2C4493369.546253199%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_C_B3SURFACEMARK.geojson",
+      "sha256": "484d0ae332486cb0905dee8af4d25840b6244624bcfd1c795de6c0db53fa4789",
+      "bytes": 338731,
+      "layer": "LT_C_B3SURFACEMARK",
+      "role": "surfaceMarks",
+      "count": 359,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_b3surfacemark&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14149530.983841708%2C4488921.695206182%2C14153049.680612352%2C4493369.546253199%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_C_C4SPEEDBUMP.geojson",
+      "sha256": "7345eb07d4cc281d164a485ea95f7956a10b48e9699cd45af0a92c528405114f",
+      "bytes": 7596,
+      "layer": "LT_C_C4SPEEDBUMP",
+      "role": "speedBumps",
+      "count": 9,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_c4speedbump&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14149530.983841708%2C4488921.695206182%2C14153049.680612352%2C4493369.546253199%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_P_C1TRAFFICLIGHT.geojson",
+      "sha256": "bb391b87faf968b01126d689aba4a9c2319a834be52e5106fa0ae6ea8531bad6",
+      "bytes": 94567,
+      "layer": "LT_P_C1TRAFFICLIGHT",
+      "role": "trafficLights",
+      "count": 180,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_p_c1trafficlight&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14149530.983841708%2C4488921.695206182%2C14153049.680612352%2C4493369.546253199%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_P_C6POSTPOINT.geojson",
+      "sha256": "dec278e69bd8622b4dae8918cc2b649313b46d84c9e4750821f0ba76f23e87fc",
+      "bytes": 56797,
+      "layer": "LT_P_C6POSTPOINT",
+      "role": "posts",
+      "count": 123,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_p_c6postpoint&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14149530.983841708%2C4488921.695206182%2C14153049.680612352%2C4493369.546253199%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_P_CROSSWALK.geojson",
+      "sha256": "af0b3be9e67ded7bf71c4a2663f79a2bad4e082c9d15b8b58314f70a57e9e63f",
+      "bytes": 70183,
+      "layer": "LT_P_CROSSWALK",
+      "role": "crosswalkPoints",
+      "count": 99,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_p_crosswalk&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14149530.983841708%2C4488921.695206182%2C14153049.680612352%2C4493369.546253199%2CEPSG%3A3857"
+      ]
+    },
+    {
+      "name": "LT_L_A2LINK.geojson",
+      "sha256": "c30f5c5392bded939dfe1739f971e4a765cd1906ba91374d8df00b879f69f3cd",
+      "bytes": 1327070,
+      "layer": "LT_L_A2LINK",
+      "role": "laneLinks",
+      "count": 567,
+      "via": "wfs",
+      "crs": "EPSG:3857",
+      "requests": [
+        "https://api.vworld.kr/req/wfs?domain=http%3A%2F%2Flocalhost&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_l_a2link&SRSNAME=EPSG%3A3857&OUTPUT=application%2Fjson&MAXFEATURES=1000&BBOX=14149530.983841708%2C4488921.695206182%2C14153049.680612352%2C4493369.546253199%2CEPSG%3A3857"
       ]
     },
     {

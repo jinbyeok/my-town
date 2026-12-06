@@ -70,6 +70,48 @@
       "role": "parking"
     },
     {
+      "id": "LT_L_B2SURFACELINEMARK",
+      "wfs": "lt_l_b2surfacelinemark",
+      "name": "노면선표시(정밀도로지도) — 차선·중앙선·정지선",
+      "role": "surfaceLines"
+    },
+    {
+      "id": "LT_C_B3SURFACEMARK",
+      "wfs": "lt_c_b3surfacemark",
+      "name": "노면표시(정밀도로지도) — 횡단보도·화살표",
+      "role": "surfaceMarks"
+    },
+    {
+      "id": "LT_C_C4SPEEDBUMP",
+      "wfs": "lt_c_c4speedbump",
+      "name": "과속방지턱(정밀도로지도)",
+      "role": "speedBumps"
+    },
+    {
+      "id": "LT_P_C1TRAFFICLIGHT",
+      "wfs": "lt_p_c1trafficlight",
+      "name": "신호등(정밀도로지도)",
+      "role": "trafficLights"
+    },
+    {
+      "id": "LT_P_C6POSTPOINT",
+      "wfs": "lt_p_c6postpoint",
+      "name": "지주(정밀도로지도)",
+      "role": "posts"
+    },
+    {
+      "id": "LT_P_CROSSWALK",
+      "wfs": "lt_p_crosswalk",
+      "name": "횡단보도 시설(점)",
+      "role": "crosswalkPoints"
+    },
+    {
+      "id": "LT_L_A2LINK",
+      "wfs": "lt_l_a2link",
+      "name": "주행경로링크(정밀도로지도) — 신호등 방향",
+      "role": "laneLinks"
+    },
+    {
       "id": "LT_C_ADEMD_INFO",
       "wfs": "lt_c_ademd_info",
       "name": "읍면동 경계(주변)",

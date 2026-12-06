@@ -4,6 +4,7 @@
 //
 //   node tools/fetch-vworld.mjs regions/<지역 ID>                 한 동
 //   node tools/fetch-vworld.mjs --city regions/_cities/seongnam.json  시 전체(법정동 자동 발견)
+//   node tools/fetch-vworld.mjs --national [--prefix 41]           전국 법정동 전체 (--prefix: 법정동 코드 앞자리로 좁히기)
 //       --force   이미 받은 동도 다시 받기 (기본: 설정의 레이어를 모두 오류 없이 받은 동은 건너뜀)
 //
 // 인증키는 저장소 루트의 .env.local 에 둡니다(저장소에 올라가지 않음, SE-05).
@@ -11,10 +12,11 @@
 //   VWORLD_DOMAIN=http://localhost        # 인증키 발급 때 적은 서비스 URL
 //
 // 결과: data/raw/<지역 ID>/vworld/*.geojson, wfs-capabilities.xml, manifest.json
-//       --city 이면 regions/<지역 ID>/region.json 도 동마다 만들고, data/raw/_batch/<시 ID>.json 에 진행 기록
+//       --city · --national 이면 regions/<지역 ID>/region.json 도 동마다 만들고, data/raw/_batch/<시 ID|national>.json 에 진행 기록
+//       같은 명령을 다시 실행하면 이미 받은 동은 건너뛰고 이어서 받습니다.
 // 인증키는 어떤 파일에도 기록하지 않습니다.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -302,80 +304,142 @@ export function dongSlug(props) {
   return slug || String(props.emd_cd);
 }
 
-// 넓은 범위가 거절되면 4등분해 다시 받는다(최대 3단계)
-async function fetchLayerSplit(layerId, bbox, depth = 0) {
+// 넓은 범위가 거절되면 4등분해 다시 받는다(기본 최대 3단계)
+async function fetchLayerSplit(layerId, bbox, depth = 0, maxDepth = 3) {
   try {
     return (await fetchLayer(layerId, box(bbox))).features;
   } catch (err) {
-    if (depth >= 3 || String(err.message).startsWith('브이월드가')) throw err;
+    if (depth >= maxDepth || String(err.message).startsWith('브이월드가')) throw err;
     const [x0, y0, x1, y1] = bbox;
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
     const out = [];
     for (const q of [[x0, y0, mx, my], [mx, y0, x1, my], [x0, my, mx, y1], [mx, my, x1, y1]]) {
-      out.push(...(await fetchLayerSplit(layerId, q, depth + 1)));
+      out.push(...(await fetchLayerSplit(layerId, q, depth + 1, maxDepth)));
     }
     return out;
   }
 }
 
-export function planCity(city, template, features) {
+function regionFromFeature(id, f, template) {
+  const p = f.properties;
+  const parts = String(p.full_nm).trim().split(/\s+/);
+  const [minX, minY, maxX, maxY] = bboxOf([f]);
+  return {
+    id,
+    name: String(p.emd_kor_nm ?? parts.at(-1)),
+    code: String(p.emd_cd),
+    parents: parts.slice(0, -1),
+    parentMatch: parts.at(-2),
+    searchBox4326: [minX - 0.01, minY - 0.01, maxX + 0.01, maxY + 0.01].map((v) => Number(v.toFixed(4))),
+    bufferMeters: template.bufferMeters,
+    vworldLayers: template.vworldLayers,
+  };
+}
+
+/** 법정동 코드별로 하나씩, 코드 순으로. 나눠 받은 구역 경계에 걸린 동은 여러 번 오므로 처음 것만 쓴다. */
+function uniqueByCode(features, prefix) {
   const byCode = new Map();
   for (const f of features) {
-    const p = f.properties ?? {};
-    const code = String(p.emd_cd ?? '');
-    if (!code.startsWith(city.codePrefix) || byCode.has(code)) continue;
+    const code = String(f.properties?.emd_cd ?? '');
+    if (!code || !code.startsWith(prefix) || byCode.has(code)) continue;
     byCode.set(code, f);
   }
+  return [...byCode.entries()].sort(([a], [b]) => a.localeCompare(b));
+}
+
+export function planCity(city, template, features) {
   const used = new Map();
   const regions = [];
-  for (const [code, f] of [...byCode.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    const p = f.properties;
-    const parts = String(p.full_nm).trim().split(/\s+/);
+  for (const [code, f] of uniqueByCode(features, city.codePrefix)) {
     const district = city.districts[code.slice(0, 5)];
-    if (!district) throw new Error(`${p.full_nm}(${code}): city 설정 districts 에 ${code.slice(0, 5)} 가 없습니다.`);
-    let id = `${city.id}-${district}-${dongSlug(p)}`;
+    if (!district) throw new Error(`${f.properties.full_nm}(${code}): city 설정 districts 에 ${code.slice(0, 5)} 가 없습니다.`);
+    let id = `${city.id}-${district}-${dongSlug(f.properties)}`;
     if (used.has(id)) id = `${id}-${code}`;
     used.set(id, code);
-    const [minX, minY, maxX, maxY] = bboxOf([f]);
-    regions.push({
-      id,
-      name: String(p.emd_kor_nm ?? parts.at(-1)),
-      code,
-      parents: parts.slice(0, -1),
-      parentMatch: parts.at(-2),
-      searchBox4326: [minX - 0.01, minY - 0.01, maxX + 0.01, maxY + 0.01].map((v) => Number(v.toFixed(4))),
-      bufferMeters: template.bufferMeters,
-      vworldLayers: template.vworldLayers,
-    });
+    regions.push(regionFromFeature(id, f, template));
   }
   return regions;
+}
+
+/**
+ * 전국 법정동 계획. 이미 regions/ 에 같은 법정동 코드의 설정이 있으면 그 ID를 그대로 쓰고(예: 성남시),
+ * 없으면 kr-<시군구 코드>-<영문 동 이름> 으로 만든다. 예: 41135114 구미동 → kr-41135-gumi
+ */
+export function planNational(template, features, { prefix = '', existingByCode = new Map() } = {}) {
+  const used = new Set(existingByCode.values());
+  const regions = [];
+  for (const [code, f] of uniqueByCode(features, prefix)) {
+    let id = existingByCode.get(code);
+    if (!id) {
+      id = `kr-${code.slice(0, 5)}-${dongSlug(f.properties)}`;
+      if (used.has(id)) id = `kr-${code}`;
+      used.add(id);
+    }
+    regions.push(regionFromFeature(id, f, template));
+  }
+  return regions;
+}
+
+async function discoverDongs(listPath, searchBox, maxDepth) {
+  if (existsSync(listPath)) {
+    console.log('      전에 찾은 목록 사용 (지우면 다시 찾음)');
+    return JSON.parse(readFileSync(listPath, 'utf8')).features;
+  }
+  const found = uniqueByCode(await fetchLayerSplit('LT_C_ADEMD_INFO', searchBox, 0, maxDepth), '').map(([, f]) => f);
+  mkdirSync(dirname(listPath), { recursive: true });
+  writeFileSync(listPath, JSON.stringify({ type: 'FeatureCollection', features: found }));
+  return found;
 }
 
 async function runCity(cityPath, { force }) {
   const city = JSON.parse(readFileSync(resolve(ROOT, cityPath), 'utf8'));
   const template = JSON.parse(readFileSync(resolve(ROOT, city.template), 'utf8'));
   console.log(`[1/2] ${city.name} 법정동 찾기`);
-  const listPath = join(ROOT, 'data', 'raw', '_batch', `${city.id}-dongs.geojson`);
-  let found;
-  if (existsSync(listPath)) {
-    found = JSON.parse(readFileSync(listPath, 'utf8')).features; // 전에 찾은 목록 (지우면 다시 찾음)
-    console.log('      전에 찾은 목록 사용');
-  } else {
-    found = await fetchLayerSplit('LT_C_ADEMD_INFO', city.searchBox4326);
-    mkdirSync(dirname(listPath), { recursive: true });
-    writeFileSync(listPath, JSON.stringify({ type: 'FeatureCollection', features: found }));
-  }
+  const found = await discoverDongs(join(ROOT, 'data', 'raw', '_batch', `${city.id}-dongs.geojson`), city.searchBox4326, 3);
   const plan = planCity(city, template, found);
   if (plan.length === 0) throw new Error(`${city.name}의 법정동을 찾지 못했습니다(코드 ${city.codePrefix}…).`);
   console.log(`      ${plan.length}개 동`);
+  await runPlan(plan, city.id, { force });
+}
 
-  const logPath = join(ROOT, 'data', 'raw', '_batch', `${city.id}.json`);
+// 대한민국 전역(독도·마라도 포함)을 덮는 범위
+export const KOREA_BOX_4326 = [124.5, 33.0, 132.0, 38.7];
+
+function existingRegionsByCode() {
+  const out = new Map();
+  const dir = join(ROOT, 'regions');
+  for (const name of readdirSync(dir).sort()) {
+    const path = join(dir, name, 'region.json');
+    if (!existsSync(path)) continue;
+    const r = JSON.parse(readFileSync(path, 'utf8'));
+    if (r.code && !out.has(String(r.code))) out.set(String(r.code), r.id);
+  }
+  return out;
+}
+
+async function runNational({ force, prefix, template: templatePath }) {
+  const template = JSON.parse(readFileSync(resolve(ROOT, templatePath), 'utf8'));
+  console.log(`[1/2] 전국 법정동 찾기`);
+  const found = await discoverDongs(join(ROOT, 'data', 'raw', '_batch', 'national-dongs.geojson'), KOREA_BOX_4326, 6);
+  const plan = planNational(template, found, { prefix, existingByCode: existingRegionsByCode() });
+  if (plan.length === 0) throw new Error(`법정동을 찾지 못했습니다${prefix ? `(코드 ${prefix}…)` : ''}.`);
+  console.log(`      ${plan.length}개 동${prefix ? ` (코드 ${prefix}…)` : ''}`);
+  await runPlan(plan, prefix ? `national-${prefix}` : 'national', { force });
+}
+
+// 연속해서 이만큼 실패하면 일일 요청 한도나 인증키 문제로 보고 멈춘다(남은 동을 모두 실패로 지나치지 않도록)
+const STOP_AFTER_FAILURES = Number(process.env.VWORLD_STOP_AFTER ?? 5);
+
+async function runPlan(plan, batchId, { force }) {
+  const logPath = join(ROOT, 'data', 'raw', '_batch', `${batchId}.json`);
   mkdirSync(dirname(logPath), { recursive: true });
-  const batch = { city: city.id, startedAt: new Date().toISOString(), regions: [] };
+  const batch = { batch: batchId, startedAt: new Date().toISOString(), regions: [] };
   const writeLog = () => writeFileSync(logPath, JSON.stringify(batch, null, 2));
 
   console.log(`[2/2] 동별 원자료`);
   let first = true;
+  let streak = 0;
+  let stopped = false;
   for (const [n, planned] of plan.entries()) {
     const regionDir = join(ROOT, 'regions', planned.id);
     const regionPath = join(regionDir, 'region.json');
@@ -387,7 +451,7 @@ async function runCity(cityPath, { force }) {
       writeFileSync(regionPath, JSON.stringify(planned, null, 2) + '\n');
     }
     const manifestPath = join(ROOT, 'data', 'raw', region.id, 'vworld', 'manifest.json');
-    const head = `[${String(n + 1).padStart(2)}/${plan.length}] ${planned.parents.slice(-1)[0]} ${planned.name} (${region.id})`;
+    const head = `[${String(n + 1).padStart(String(plan.length).length)}/${plan.length}] ${planned.parents.slice(-1)[0]} ${planned.name} (${region.id})`;
     if (!force && existsSync(manifestPath)) {
       const prev = JSON.parse(readFileSync(manifestPath, 'utf8'));
       const have = new Set((prev.files ?? []).map((f) => f.layer));
@@ -400,23 +464,34 @@ async function runCity(cityPath, { force }) {
       }
     }
     console.log(head);
+    let ok = false;
     try {
       const m = await fetchRegion(region, { capabilities: first, log: (line) => { if (!line.startsWith('  경계')) console.log(line); } });
       first = false;
       if (m.errors.length) console.log(`        실패 ${m.errors.length}건 — 다시 실행하면 이 동만 다시 받습니다`);
       batch.regions.push({ id: region.id, code: planned.code, status: m.errors.length ? 'partial' : 'ok', errors: m.errors });
+      ok = m.errors.length < region.vworldLayers.length;
     } catch (err) {
       const msg = String(err.message ?? err).replaceAll(process.env.VWORLD_KEY ?? '\u0000', '<key>');
       console.log(`        실패 — ${msg}`);
       batch.regions.push({ id: region.id, code: planned.code, status: 'failed', message: msg });
     }
     writeLog();
+    streak = ok ? 0 : streak + 1;
+    if (streak >= STOP_AFTER_FAILURES) {
+      console.log(`\n${streak}개 동이 연달아 실패해 멈춥니다. 일일 요청 한도나 인증키를 확인한 뒤 같은 명령을 다시 실행하면 이어서 받습니다.`);
+      stopped = true;
+      break;
+    }
   }
   batch.finishedAt = new Date().toISOString();
+  if (stopped) batch.stopped = 'consecutive-failures';
   writeLog();
   const bad = batch.regions.filter((r) => r.status === 'failed' || r.status === 'partial');
-  console.log(`\n완료: ${plan.length}개 동 중 ${plan.length - bad.length}개 정상` +
-    (bad.length ? `, ${bad.length}개는 같은 명령을 다시 실행하면 그 동만 다시 받습니다.` : ''));
+  const left = plan.length - batch.regions.length;
+  console.log(`\n${stopped ? '중단' : '완료'}: ${plan.length}개 동 중 ${batch.regions.length - bad.length}개 정상` +
+    (bad.length ? `, ${bad.length}개 실패` : '') + (left ? `, ${left}개 남음` : '') +
+    (bad.length || left ? ' — 같은 명령을 다시 실행하면 그 동만 받습니다.' : ''));
   console.log(`진행 기록: ${logPath}`);
 }
 
@@ -432,6 +507,11 @@ async function main() {
   }
   const args = process.argv.slice(2);
   const force = args.includes('--force');
+  const valueOf = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };
+  if (args.includes('--national')) {
+    await runNational({ force, prefix: valueOf('--prefix') ?? '', template: valueOf('--template') ?? 'regions/seongnam-bundang-gumi/region.json' });
+    return;
+  }
   const cityAt = args.indexOf('--city');
   if (cityAt >= 0) {
     await runCity(args[cityAt + 1] ?? 'regions/_cities/seongnam.json', { force });

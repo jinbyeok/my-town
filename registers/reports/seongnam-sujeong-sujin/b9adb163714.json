@@ -1,0 +1,419 @@
+{
+  "region": "seongnam-sujeong-sujin",
+  "code": "41131103",
+  "build": "b9adb163714",
+  "pipelineVersion": "0.1.0",
+  "guideVersion": "0.1",
+  "inputsHash": "9adb163714a6391d732e4c0cbd4f1928df30b4a0c8e937a09c29caeedf4e993f",
+  "environment": {
+    "python": "3.11",
+    "numpy": "2.2.6",
+    "shapely": "2.1.2",
+    "pyproj": "3.7.1",
+    "proj": "9.5.1",
+    "rasterio": "1.4.4",
+    "gdal": "3.10.3",
+    "pillow": "12.3.0",
+    "mapbox_earcut": "2.1.0"
+  },
+  "rawFiles": {
+    "vworld/LT_C_A3DRIVEWAYSECTION.geojson": "3ee1a12f5d39dbfbff32594a4d41fc60fcb62c015fe6c4dd893f58a5ab7d4a0c",
+    "vworld/LT_C_A4SUBSIDIARYSECTION.geojson": "7d25b8fe3f5e721e2384a676ffca8171c7512c245083e6af853990b3af4c66cb",
+    "vworld/LT_C_A5PARKINGLOT.geojson": "ed778c73ea51338d6576fb5992b189f2b94d9f3d5e199f46c1af520d6b0b3e6c",
+    "vworld/LT_C_ADEMD_INFO.geojson": "1c733c0f6b1c270afc75baf4b48f454df3188e38c5d9852d3e32c3b368e4cdd6",
+    "vworld/LT_C_B3SURFACEMARK.geojson": "87d4773e88afc54fd6d31de37e688dca2ab13a1d68c4a9520c7b958d3afbd77a",
+    "vworld/LT_C_C4SPEEDBUMP.geojson": "db2f0e5b274748069df31b50b0857173e31d63f950df5204eef57ce0ac6876cc",
+    "vworld/LT_C_FSDIFRSTS.geojson": "e825fe8ad21c103aeb8225ad45a195504736b386bbb3ba499cb833c56a44e2b9",
+    "vworld/LT_C_SPBD.geojson": "f2a0605a1cc6df1e6a94e3ed27c893bb54cbad6b9507d51a157b4335c380a2e6",
+    "vworld/LT_C_UPISUQ153.geojson": "49ba20d7ae8a53e3ab8b0cb17372cc8d502e2ff7d9dbdf4cff494e1ac1cdfd33",
+    "vworld/LT_C_WKMSTRM.geojson": "1ecd889406706c087228daa9d652614af21b5cecfd0c6bc6818f47df2696827b",
+    "vworld/LT_L_A2LINK.geojson": "37a72aa82ae53a022907f4e2b5b8a1708cd72295cb14cdb4521c291c211b8fd3",
+    "vworld/LT_L_B2SURFACELINEMARK.geojson": "a35b0f9e2b617de29fd30dcf4503278f3d1aef77db16b164952c62507e87e815",
+    "vworld/LT_L_N3A0020000.geojson": "c11182775f96fcfcaab45673af1d44306789894c69e6370c2a50ca53c2aeaca8",
+    "vworld/LT_L_SPRD.geojson": "4dd7a58c25e362ace2d7e43c0fa18bb5591805f5c9fec824e0a60abfbe6c4653",
+    "vworld/LT_P_C1TRAFFICLIGHT.geojson": "dc4b877eb862c074dd86c34f7cd0dc0503ecf22d4ff8eaebb6fb84ca66efe95c",
+    "vworld/LT_P_C6POSTPOINT.geojson": "d2ea94968aebddf60f733c4fb85e4c011d7b934dded19bb498e99a1c89231b7c",
+    "vworld/LT_P_CROSSWALK.geojson": "c0ddb463cdf1ebf15e75777fd62a3921f80bcd2181a1513500ef6a317fe0a83a",
+    "vworld/boundary.geojson": "b31207bea236390292a79df9e5fa4f2efbeacb2c11db22c8c41fef23090d0f84",
+    "ngii-contour/blocks": "cf70a06d3825a624f11d258896f4c4861d655a80876655995c09aae9cc19ea12",
+    "building-register/seongnam-sujeong-sinheung/title.json": "afe92872a8bd751c9346a36966d09614d99120b5461a5e56790b6c6a15546f83",
+    "building-register/seongnam-sujeong-taepyeong/title.json": "f0ddad0202d52878c162f2ea56154eee8816ca797d2c883878da3cbf0860929a",
+    "building-register/seongnam-sujeong-sujin/title.json": "2aa00128a5e0f8e24454c7c47d020e85a5ec2acabb2bff576cc691f3f19a585a",
+    "building-register/seongnam-jungwon-seongnam/title.json": "a0fc7f7cd8b482046d9c1880e8dee76dbfd4c4326b97d76aa2c39ea7a58e3c17"
+  },
+  "referenceDate": "2026-12-06",
+  "origin5179": [
+    967168.0,
+    1937408.0
+  ],
+  "dem": {
+    "files": [
+      "ngii-contour/N3L_F0010000_001.shp",
+      "ngii-contour/N3L_F0010000_002.shp",
+      "ngii-contour/N3L_F0010000_003.shp",
+      "ngii-contour/N3L_F0010000_004.shp",
+      "ngii-contour/N3L_F0010000_005.shp",
+      "ngii-contour/N3L_F0010000_006.shp",
+      "ngii-contour/N3L_F0010000_007.shp",
+      "ngii-contour/N3L_F0010000_008.shp",
+      "ngii-contour/N3L_F0010000_009.shp",
+      "ngii-contour/N3L_F0010000_010.shp",
+      "ngii-contour/N3L_F0010000_011.shp",
+      "ngii-contour/N3L_F0010000_012.shp",
+      "ngii-contour/N3L_F0010000_013.shp",
+      "ngii-contour/N3L_F0010000_014.shp",
+      "ngii-contour/N3L_F0010000_015.shp",
+      "ngii-contour/N3L_F0010000_016.shp",
+      "ngii-contour/N3L_F0010000_017.shp",
+      "ngii-contour/N3L_F0010000_018.shp",
+      "ngii-contour/N3L_F0010000_019.shp"
+    ],
+    "crs": [
+      "EPSG:5179"
+    ],
+    "resolution_m": [
+      4
+    ],
+    "method": "contour-laplace-v1: 1/5,000 등고선 조화 보간, 블록 2048 m · 섞는 폭 1024 m",
+    "blocks": 8,
+    "fallbackBlocks": [],
+    "missingSamples": 0,
+    "available": true
+  },
+  "buildings": {
+    "inRegion": 4288,
+    "read": 9497,
+    "fieldsUsed": {
+      "id": "bd_mgt_sn",
+      "name": "buld_nm",
+      "detail": "buld_nm_dc",
+      "floors": "gro_flo_co",
+      "height": null,
+      "use": null,
+      "road": "rd_nm",
+      "sigungu": "sigungu",
+      "main_no": "buld_no",
+      "sub_no": null
+    },
+    "heightRegister": 1297,
+    "heightRegisterAreaMatched": 25,
+    "heightSource": 0,
+    "heightEstimatedFromFloors": 2765,
+    "heightAssumedOneFloor": 201,
+    "register": {
+      "algorithm": "bldrgst-title-v1",
+      "source": "molit-building-register",
+      "files": [
+        {
+          "name": "building-register/seongnam-sujeong-sinheung/title.json",
+          "code": "4113110100",
+          "rows": 4315,
+          "linkable": 4315,
+          "totalCount": 4315,
+          "fetchedAt": "2026-12-02T14:25:21.351Z",
+          "fetchErrors": 0
+        },
+        {
+          "name": "building-register/seongnam-sujeong-taepyeong/title.json",
+          "code": "4113110200",
+          "rows": 7441,
+          "linkable": 7441,
+          "totalCount": 7441,
+          "fetchedAt": "2026-12-02T14:36:04.997Z",
+          "fetchErrors": 0
+        },
+        {
+          "name": "building-register/seongnam-sujeong-sujin/title.json",
+          "code": "4113110300",
+          "rows": 4208,
+          "linkable": 4208,
+          "totalCount": 4208,
+          "fetchedAt": "2026-12-02T14:26:04.230Z",
+          "fetchErrors": 0
+        },
+        {
+          "name": "building-register/seongnam-jungwon-seongnam/title.json",
+          "code": "4113310100",
+          "rows": 2196,
+          "linkable": 2191,
+          "totalCount": 2196,
+          "fetchedAt": "2026-12-02T14:19:25.179Z",
+          "fetchErrors": 0
+        }
+      ],
+      "codeAlias": {},
+      "match": {
+        "candidates": 9502,
+        "codeAliased": 0,
+        "dong-name": 65,
+        "parcel-1to1": 8536,
+        "area": 162,
+        "noParcel": 617,
+        "unmatched": 122
+      }
+    },
+    "withoutIdInSource": 0,
+    "skippedUnderground": {
+      "count": 4,
+      "note": "밖에서 보이지 않아 그리지 않은 지하 시설 — 지상층수 0이고 이름이 …역·지하주차장·지하상가·지하철인 도형, 확실히 이어진 건축물대장이 지상 0층·지하만 있는 주차장인 도형",
+      "items": [
+        {
+          "id": "4113110300122050001000006",
+          "name": "수진역 8호선",
+          "reason": "이름이 지하 시설"
+        },
+        {
+          "id": "4113110300147960000000001",
+          "name": "모란역 8호선",
+          "reason": "이름이 지하 시설"
+        },
+        {
+          "id": "4113110300148080000000001",
+          "name": "태평역",
+          "reason": "이름이 지하 시설"
+        },
+        {
+          "id": "4113310100115750000000001",
+          "name": "모란역",
+          "reason": "이름이 지하 시설"
+        }
+      ]
+    }
+  },
+  "roads": {
+    "widthField": "rvwd",
+    "defaultWidthM": 6.0,
+    "lines": 5426,
+    "polygons": 0,
+    "width_source": 5426,
+    "width_default": 0,
+    "centerlineLayer": "LT_L_N3A0020000",
+    "carriagewayPolygons": 12,
+    "sidewalkPolygons": 48,
+    "markings": {
+      "basis": "estimated",
+      "fields": {
+        "divided": "dvyn",
+        "lanes": "rdln",
+        "oneway": "onsd",
+        "paving": "pvqt",
+        "width": "rvwd"
+      },
+      "counts": {
+        "coveredBySourceM": 11858,
+        "divided": 160,
+        "junctionGaps": 106,
+        "marked": 574,
+        "oneway": 825,
+        "overWaterRemovedM": 96,
+        "segments": 5426,
+        "skip:odd-lanes": 75,
+        "skip:one-lane": 4734,
+        "skip:unpaved": 43
+      },
+      "lineLengthM": {
+        "white_dash": 13017.6,
+        "yellow": 11729.8
+      },
+      "assumed": {
+        "laneWidthM": 3.0,
+        "arterialLaneWidthM": 3.25,
+        "arterialMinLanes": 4,
+        "medianWidthM": 2.0,
+        "centerlineMinCarriagewayM": 6.0,
+        "lineWidthM": 0.15,
+        "dashM": [
+          3.0,
+          5.0
+        ],
+        "junctionMarginM": 2.0
+      },
+      "quadsInRegion": 3840
+    },
+    "surfaceSource": {
+      "basis": "source",
+      "layers": {
+        "speedBumps": "LT_C_C4SPEEDBUMP",
+        "surfaceLines": "LT_L_B2SURFACELINEMARK",
+        "surfaceMarks": "LT_C_B3SURFACEMARK"
+      },
+      "counts": {
+        "bumps": 3,
+        "bumps:direction:road": 1,
+        "bumps:direction:squareShape": 2,
+        "crosswalks": 10,
+        "crosswalks:direction:shape": 10,
+        "lines:kind:501": 92,
+        "lines:kind:502": 24,
+        "lines:kind:503": 306,
+        "lines:kind:504": 64,
+        "lines:kind:505": 167,
+        "lines:kind:506": 126,
+        "lines:kind:515": 168,
+        "lines:kind:525": 15,
+        "lines:kind:530": 19,
+        "lines:kind:531": 20,
+        "marks:notDrawn:534": 2,
+        "marks:notDrawn:5371": 101,
+        "marks:notDrawn:5372": 27,
+        "marks:notDrawn:5373": 13,
+        "marks:notDrawn:5381": 3,
+        "marks:notDrawn:5382": 5,
+        "marks:notDrawn:5391": 4,
+        "marks:notDrawn:5392": 5,
+        "marks:notDrawn:5431": 5,
+        "marks:notDrawn:5432": 1,
+        "marks:notDrawn:599": 13
+      },
+      "lineLengthM": {
+        "blue": 1352.9,
+        "crosswalkStripes": 1254.4,
+        "stop": 272.9,
+        "white": 40461.6,
+        "yellow": 5959.9
+      },
+      "assumed": {
+        "lineWidthM": 0.15,
+        "stopLineWidthM": 0.45,
+        "doubleLineGapM": 0.15,
+        "dashM": [
+          3.0,
+          5.0
+        ],
+        "crosswalkStripeM": [
+          0.5,
+          0.5
+        ],
+        "speedBumpHeightM": 0.1,
+        "speedBumpBandM": 0.5,
+        "speedBumpSliceM": 0.25,
+        "sourceCoverM": 4.0,
+        "roadDirectionMaxM": 30.0,
+        "shapeAxisMinRatio": 1.3,
+        "mixedDoubleLine": "3: 왼쪽 점선, 4: 오른쪽 점선 (선 방향 기준)"
+      },
+      "quadsInRegion": {
+        "road-markings-source": 19551,
+        "speed-bumps": 670
+      }
+    },
+    "underground": {
+      "basis": "source",
+      "rule": "정밀도로지도 도로 유형 2(터널)·4(지하차도) — 코드 뜻은 높이값을 지형과 비교해 정함 (ADR-0015)",
+      "counts": {},
+      "assumed": {
+        "linkHalfWidthM": 2.0,
+        "tunnelGapFillM": 25.0,
+        "tunnelMarginM": 3.0,
+        "parallelMaxDeg": 30.0
+      }
+    }
+  },
+  "facilities": {
+    "trafficLights": {
+      "layers": {
+        "trafficLights": "LT_P_C1TRAFFICLIGHT",
+        "posts": "LT_P_C6POSTPOINT",
+        "laneLinks": "LT_L_A2LINK"
+      },
+      "signals": 81,
+      "posts": 30,
+      "counts": {
+        "heading:crosswalk": 10,
+        "heading:link": 71,
+        "height:assumed": 37,
+        "height:measured": 44,
+        "mount:arm": 35,
+        "mount:none": 35,
+        "mount:post": 11,
+        "postNotFound": 1,
+        "style:horizontal": 69,
+        "style:pedestrian": 10,
+        "style:vertical": 2,
+        "type:1": 22,
+        "type:11": 10,
+        "type:12": 1,
+        "type:2": 25,
+        "type:5": 6,
+        "type:9": 17
+      },
+      "assumed": {
+        "armMinM": 1.5,
+        "heightOverheadM": 5.6,
+        "heightPostM": 2.9,
+        "crosswalkMaxM": 25.0,
+        "pedestrianTypes": [
+          "11"
+        ]
+      },
+      "inRegion": {
+        "horizontal": 35,
+        "pedestrian": 6,
+        "vertical": 1
+      },
+      "postZMinusTerrainM": {
+        "count": 15,
+        "p10": -1.49,
+        "median": -0.89,
+        "p90": 1.17
+      }
+    }
+  },
+  "water": {
+    "widthField": null,
+    "defaultWidthM": 12.0,
+    "lines": 0,
+    "polygons": 1,
+    "width_source": 0,
+    "width_default": 0
+  },
+  "landcover": {
+    "algorithm": "vworld-landcover-v2",
+    "source": "vworld",
+    "nameFields": "lcl_nam,name",
+    "features": {
+      "forest:갈색건조산림토양": 6,
+      "forest:갈색약건산림토양": 5,
+      "forest:기타": 1,
+      "forest:미숙토양": 1,
+      "forest:약침식토양": 2,
+      "forest:제지": 3,
+      "parking": 0,
+      "parks:grass_artificial": 3,
+      "parks:paved": 1,
+      "parks:미집행": 8,
+      "parks:칠하지 않음": 1
+    },
+    "available": true,
+    "areaInRegionM2": {
+      "forest_mixed": 80471,
+      "paved": 68944,
+      "grass_artificial": 56945
+    }
+  },
+  "tiles": {
+    "detail": 13,
+    "mid": 10,
+    "tileSizeM": 512.0,
+    "terrainCells": 19640
+  },
+  "comparison": {
+    "aerial": "미실시 (PR-05, 다음 단계)",
+    "street": "미실시 (PR-06) — 보행 공개 대상 없음"
+  },
+  "estimates": [
+    "도로 면: 차도구간 자료가 없는 곳은 도로 중심선 + 도로폭(없으면 기본값)으로 추정",
+    "차도·길가: 도로폭(보도 포함 실폭으로 봄) 안을 차로수 × 차로 폭 3·3.25 m(+분리대 2 m)의 차도와 나머지 길가로 나눠 칠함 — 보도 유무·폭은 원자료에 없음",
+    "차선: 수치지형도 도로중심선의 차로수·분리대·일방통행으로 중앙선(황색)·차선(백색 점선 3 m/5 m) 위치를 추정, 교차로는 만나는 도로 폭 + 2 m 비움 — 정밀도로지도 노면선표시(B2) 도형으로 바꿔야 함. 1차로·홀수 차로 양방향·비포장 도로와 하천 위(교량 자료 없음)는 긋지 않음",
+    "노면표시(정밀도로지도): 위치는 출처 도형, 선 폭 0.15 m·정지선 0.45 m·점선 3 m/5 m·횡단보도 줄무늬 0.5 m/0.5 m는 규격 일반값으로 가정. 화살표·노면 문자는 원자료가 바깥 사각형뿐이라 그리지 않음",
+    "과속방지턱: 위치·외곽은 출처 도형, 높이 10 cm 원호형과 황색·백색 사선 도색은 가정",
+    "신호등: 위치·지주는 정밀도로지도, 높이는 신호등과 지주 높이값의 차(없으면 성남시 중앙값 가정), 바라보는 쪽은 제어하는 주행경로링크의 반대 방향(보행 신호등은 가까운 횡단보도 쪽), 지주·가로대·등기구 모양과 치수는 규격 일반 형태로 가정. 유형 코드의 뜻은 코드표 확인 전 — 유형 11을 보행 신호등, 나머지를 차량 신호등으로 봄. 지주 ID가 없는 신호등은 구조물 자료가 없어 등기구만 그림",
+    "하천 면: 하천망 선 + 기본 폭으로 추정",
+    "건물 높이: 층수 기반 추정 2765동, 1층 가정 201동",
+    "건물 높이: 건축물대장 건물과 도형을 같은 필지의 건축면적 대조로 이음 25동",
+    "지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평",
+    "지면 색: 토지피복지도 없이 브이월드 산림입지도(산림토양·경작지·과수원·전석지)·조성된 도시계획 공원·녹지·광장·주차면으로 칠함 — 산림입지도 조사 이후의 개발은 반영되지 않고, 숲은 임상 없이 한 색, 공원은 실제 피복과 다를 수 있으며 하천 둔치·나지는 구분하지 못함"
+  ],
+  "verdict": "기본 제작 완료 — 항공뷰·거리뷰 대조 전, 운영자 공개 승인 대기",
+  "outputCount": 26
+}

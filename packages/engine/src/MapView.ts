@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   BufferAttribute,
   Color,
   DirectionalLight,
@@ -6,21 +7,27 @@ import {
   Group,
   HemisphereLight,
   Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
   PerspectiveCamera,
   Raycaster,
   Scene,
+  Texture,
   Vector2,
   Vector3,
   WebGLRenderer,
+  type Material,
   type Object3D,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { currentWeather, solarDirection } from './environment';
+import { currentWeather, nextLightingChange, sceneLook, streetlightsOn, type EnvironmentMode } from './environment';
 import { xy5179ToLonLat } from './geo';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { TilesRenderer } from '3d-tiles-renderer';
-import type { BuildingInfo, RegionEntry, SearchEntry } from '@my-town/schema';
-import { buildingAt, FEATURE_ID_ATTRIBUTE } from './picking';
+import type { BuildingInfo, FacilityInfo, RegionEntry, SearchEntry } from '@my-town/schema';
+import { applyFacade, createFacadeUniforms, hasFacade } from './facade';
+import { buildingAt, facilityAt, FEATURE_ID_ATTRIBUTE, isRoadMarkings } from './picking';
+import { LoadPressure, cacheLimits, layerErrorTarget, nearestFirst, relieveCache, type Bounds, type RendererState } from './loading';
 import { qualityPreset, type Quality } from './quality';
 import { loadRelease, type LoadedRelease } from './release';
 
@@ -32,10 +39,10 @@ export class GraphicsInitError extends Error {
   }
 }
 
-export interface Selection {
-  regionId: string;
-  info: BuildingInfo;
-}
+/** 고른 지물: 건물(FR-05-1) 또는 도로 시설물(ADR-0014) */
+export type Selection =
+  | { regionId: string; kind: 'building'; info: BuildingInfo }
+  | { regionId: string; kind: 'facility'; info: FacilityInfo };
 
 export interface MapStatus {
   loading: boolean;
@@ -43,16 +50,36 @@ export interface MapStatus {
   errors: string[];
 }
 
+/** 가로등·보안등 점등 상태 (ADR-0016) */
+export interface LightingState {
+  on: boolean;
+  /** 다음에 켜지거나 꺼지는 시각 (ms). 알 수 없으면 null */
+  nextChange: number | null;
+}
+
 export interface MapViewOptions {
   /** current.json 이 있는 위치 (예: '/tiles') */
   baseUrl: string;
   quality?: Quality;
+  /** 태양·가로등을 계산하는 시각 (ms). 기본: 지금 */
+  clock?: () => number;
+  /** 'live'(기본): 실제 시각의 햇빛·그림자·날씨·가로등, 'neutral': 기본 조명 */
+  environment?: EnvironmentMode;
   onSelect?: (selection: Selection | null) => void;
   onStatus?: (status: MapStatus) => void;
   onWeather?: (label: string) => void;
+  onLighting?: (state: LightingState) => void;
 }
 
 const HIGHLIGHT = [255, 170, 60];
+
+/** 켜진 등기구 발광면 색·세기, 등 아래 빛 원판 (ADR-0016) */
+const LAMP_GLOW = new Color('#ffd49a');
+const LAMP_GLOW_INTENSITY = 2.2;
+const NO_GLOW = new Color(0, 0, 0);
+
+/** 노면표시 재질: 지면보다 앞으로 그려 겹침 깜빡임(z-fighting)을 막는다. */
+const decalDepth = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 };
 
 /** 지역 좌표(동, 북, 위) → three 좌표(x=동, y=위, z=-북) */
 const toScene = (e: number, n: number, u: number, out = new Vector3()) => out.set(e, u, -n);
@@ -61,7 +88,12 @@ interface RegionLayer {
   entry: RegionEntry;
   tiles: TilesRenderer;
   group: Group;
+  /** EPSG:5179 절대 좌표 경계 (가까운 동부터 갱신할 때 쓴다) */
+  bounds?: Bounds;
 }
+
+/** 비스듬히 본 지면 그림이 흐려지지 않게 (지원 범위 안에서) */
+const MAX_ANISOTROPY = 8;
 
 interface Highlight {
   mesh: Mesh;
@@ -98,11 +130,24 @@ export class MapView {
   private readonly resizeObserver: ResizeObserver;
   private readonly options: MapViewOptions;
   private quality: Quality;
+  /** 화질 설정의 오차 목표. 동마다 기준 위치까지 거리와 예산 압력에 따라 키워 쓴다 (frame) */
+  private errorTarget = 8;
+  private readonly pressure = new LoadPressure();
   private highlight: Highlight | null = null;
   private flight: Flight | null = null;
   private status: MapStatus = { loading: true, loadedTiles: 0, errors: [] };
   private pointerDown: Vector2 | null = null;
   private sceneOrigin: [number, number, number] = [0, 0, 0];
+  private readonly clock: () => number;
+  /** 불러온 타일의 등기구 발광면·빛 원판 재질. 점등 상태가 바뀌면 함께 바꾼다 */
+  private readonly lampMaterials = new Set<MeshStandardMaterial>();
+  private readonly poolMaterials = new Set<MeshBasicMaterial>();
+  /** 건물 창 셰이더가 함께 쓰는 값 (ADR-0019). 가로등이 켜지면 창 불빛도 켠다 */
+  private readonly facadeUniforms = createFacadeUniforms();
+  private lightsOn = false;
+  private lighting: LightingState | null = null;
+  private lightingCheckAt = 0;
+  private environment: EnvironmentMode;
 
   /** 릴리스를 읽고 화면을 만든다. 그래픽 초기화 실패는 GraphicsInitError (MB-02-2). */
   static async create(container: HTMLElement, options: MapViewOptions): Promise<MapView> {
@@ -115,6 +160,8 @@ export class MapView {
     this.options = options;
     this.release = release;
     this.quality = options.quality ?? 'auto';
+    this.clock = options.clock ?? Date.now;
+    this.environment = options.environment ?? 'live';
 
     try {
       this.renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -127,17 +174,18 @@ export class MapView {
     container.appendChild(this.renderer.domElement);
 
     this.labelRenderer = new CSS2DRenderer();
-    Object.assign(this.labelRenderer.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
+    // CSS2DRenderer 는 이름표마다 깊이 순 z-index(이름표 개수까지)를 준다. 겹침 맥락을 만들어 화면 패널(z-index 10) 아래에 둔다.
+    Object.assign(this.labelRenderer.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none', zIndex: '1' });
     container.appendChild(this.labelRenderer.domElement);
 
     this.setupScene();
     this.controls = this.setupControls();
-    this.applyQuality();
 
     const open = release.manifest.regions.filter((r) => r.status === '공개');
     const first = open[0];
     if (first?.origin5179) this.sceneOrigin = first.origin5179;
     for (const region of open) this.addRegion(region);
+    this.applyQuality(); // 동을 넣은 뒤에 (타일 렌더러마다 설정한다)
     // 동이 여럿이면 모두 보이게, 하나면 그 동으로 시작
     if (open.length > 1) this.flyToRegions(open.map((r) => r.id), false);
     else if (first) this.jumpToRegion(first.id);
@@ -162,51 +210,120 @@ export class MapView {
     this.scene.add(this.ambient, this.sun, this.sun.target);
   }
 
+  /** 환경 모드를 바꾼다. 'neutral' 이면 날씨를 묻지 않고, 그림자·날씨 안개·가로등을 끈다 (FR-06-2). */
+  setEnvironment(mode: EnvironmentMode): void {
+    if (mode === this.environment) return;
+    this.environment = mode;
+    this.nextEnvironmentFrame = -Infinity; // 다음 화면에서 바로 바꾼다
+    if (mode === 'neutral') {
+      this.weatherRequest?.abort();
+      this.weatherRequest = undefined;
+      this.weather = null;
+      this.weatherCell = ''; // 다시 'live' 로 오면 날씨를 새로 묻는다
+      this.setLampsOn(false);
+      this.lighting = null;
+    }
+  }
+
   private updateEnvironment(time: number): void {
     if (time < this.nextEnvironmentFrame) return;
     this.nextEnvironmentFrame = time + 1000;
     const focus = this.controls.target;
     const [lon, lat] = xy5179ToLonLat(this.sceneOrigin[0] + focus.x, this.sceneOrigin[1] - focus.z);
-    const now = Date.now();
-    const cell = lon.toFixed(2) + ',' + lat.toFixed(2);
-    if (!this.flight && (cell !== this.weatherCell || now >= this.refreshWeatherAt)) {
-      this.weatherRequest?.abort();
-      if (cell !== this.weatherCell) {
-        this.weather = null;
-        this.options.onWeather?.('날씨 조회 중…');
-      }
-      this.weatherCell = cell;
-      this.refreshWeatherAt = now + 15 * 60000;
-      const request = new AbortController();
-      this.weatherRequest = request;
-      const timeout = window.setTimeout(() => request.abort(), 12000);
-      void currentWeather(lon, lat, request.signal).then(weather => {
-        if (request !== this.weatherRequest) return;
-        this.weather = weather;
-        this.options.onWeather?.(weather.label);
-      }).catch(() => {
-        if (request !== this.weatherRequest) return;
-        this.weather = null;
-        this.refreshWeatherAt = Date.now() + 60000;
-        this.options.onWeather?.('날씨 조회 불가');
-      }).finally(() => window.clearTimeout(timeout));
+    const now = this.clock();
+    if (this.environment === 'live') {
+      this.updateLighting(lon, lat, now);
+      this.updateWeather(lon, lat);
     }
-    const direction = solarDirection(lon, lat, now);
-    const daylight = Math.min(1, Math.max(0, (direction.y + 0.1) / 0.35));
-    const cloud = this.weather?.cloud ?? 0;
-    const sky = this.scene.background as Color;
-    sky.set('#202b40').lerp(new Color('#a7d2ef').lerp(new Color('#adb5bd'), cloud), daylight);
-    (this.scene.fog as Fog).color.copy(sky);
-    this.ambient.intensity = 0.38 + daylight * 1.15;
-    this.sun.intensity = Math.min(1, Math.max(0, direction.y * 9)) * 2.4 * (1 - cloud * 0.93);
-    this.sun.color.set(direction.y < 0.18 ? '#ffbd87' : '#fff6e8');
-    this.sun.castShadow = this.sun.intensity > 0;
+    const look = sceneLook(this.environment, lon, lat, now, this.weather?.cloud ?? 0);
+    (this.scene.background as Color).copy(look.sky);
+    (this.scene.fog as Fog).color.copy(look.sky);
+    this.ambient.intensity = look.ambientIntensity;
+    this.sun.intensity = look.sunIntensity;
+    this.sun.color.set(look.sunColor);
+    this.sun.castShadow = look.castShadow;
     const radius = Math.max(120, this.camera.position.distanceTo(focus));
     const shadowCamera = this.sun.shadow.camera;
     Object.assign(shadowCamera, { left: -radius, right: radius, top: radius, bottom: -radius, far: 5 * radius + 2000 });
     shadowCamera.updateProjectionMatrix();
     this.sun.target.position.copy(focus);
-    this.sun.position.copy(focus).addScaledVector(direction, 2 * radius + 1000);
+    this.sun.position.copy(focus).addScaledVector(look.sunDirection, 2 * radius + 1000);
+  }
+
+  /** 보는 곳의 날씨 (Open-Meteo). 0.01° 칸을 옮기거나 15분이 지나면 다시 묻는다. */
+  private updateWeather(lon: number, lat: number): void {
+    const cell = lon.toFixed(2) + ',' + lat.toFixed(2);
+    if (this.flight || (cell === this.weatherCell && Date.now() < this.refreshWeatherAt)) return;
+    this.weatherRequest?.abort();
+    if (cell !== this.weatherCell) {
+      this.weather = null;
+      this.options.onWeather?.('날씨 조회 중…');
+    }
+    this.weatherCell = cell;
+    this.refreshWeatherAt = Date.now() + 15 * 60000;
+    const request = new AbortController();
+    this.weatherRequest = request;
+    const timeout = window.setTimeout(() => request.abort(), 12000);
+    void currentWeather(lon, lat, request.signal).then(weather => {
+      if (request !== this.weatherRequest) return;
+      this.weather = weather;
+      this.options.onWeather?.(weather.label);
+    }).catch(() => {
+      if (request !== this.weatherRequest) return;
+      this.weather = null;
+      this.refreshWeatherAt = Date.now() + 60000;
+      this.options.onWeather?.('날씨 조회 불가');
+    }).finally(() => window.clearTimeout(timeout));
+  }
+
+  /** 가로등·보안등: 일몰 15분 전에 켜고 일출 15분 뒤에 끈다 (ADR-0016). 1초마다 불린다. */
+  private updateLighting(lon: number, lat: number, now: number): void {
+    const on = streetlightsOn(lon, lat, now);
+    if (this.lighting && on === this.lightsOn && now < this.lightingCheckAt) return;
+    if (on !== this.lightsOn || !this.lighting) this.setLampsOn(on);
+    this.lighting = { on, nextChange: nextLightingChange(lon, lat, now) };
+    this.lightingCheckAt = now + 5 * 60000; // 보는 곳을 옮기면 시각이 조금 바뀌므로 가끔 다시 계산한다
+    this.options.onLighting?.(this.lighting);
+  }
+
+  private setLampsOn(on: boolean): void {
+    this.lightsOn = on;
+    for (const m of this.lampMaterials) this.styleLamp(m);
+    for (const m of this.poolMaterials) m.visible = on;
+    this.facadeUniforms.uWindowLights.value = on ? 1 : 0;
+  }
+
+  private styleLamp(m: MeshStandardMaterial): void {
+    m.emissive.copy(this.lightsOn ? LAMP_GLOW : NO_GLOW);
+    m.emissiveIntensity = this.lightsOn ? LAMP_GLOW_INTENSITY : 0;
+  }
+
+  /** 타일의 등기구 발광면(lamps)·빛 원판(lightPools) 메시를 준비한다. 고를 수 있는 지물이 아니다. */
+  private prepareLight(node: Mesh): boolean {
+    const kind = node.userData.kind;
+    if (kind !== 'lamps' && kind !== 'lightPools') return false;
+    node.castShadow = false;
+    node.receiveShadow = false;
+    node.raycast = () => {};
+    if (kind === 'lamps') {
+      const m = [node.material].flat()[0];
+      if (m instanceof MeshStandardMaterial) {
+        this.styleLamp(m);
+        this.lampMaterials.add(m);
+      }
+      return true;
+    }
+    for (const old of [node.material].flat()) old.dispose();
+    // 지면 위에 더해 그리는 빛. 가운데가 밝고 가장자리로 갈수록 투명하다(정점 색의 알파)
+    const pool = new MeshBasicMaterial({
+      vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false,
+      opacity: 0.9, ...decalDepth,
+    });
+    pool.visible = this.lightsOn;
+    node.material = pool;
+    node.renderOrder = 1;
+    this.poolMaterials.add(pool);
+    return true;
   }
 
   private setupControls(): OrbitControls {
@@ -229,6 +346,10 @@ export class MapView {
   private addRegion(entry: RegionEntry): void {
     const url = `${this.release.releaseUrl}/${entry.tileset}`;
     const tiles = new TilesRenderer(url);
+    // 시야 안의 근경 타일만 받는다. 기본값(형제·조상 함께 받기)이면 동 일부만 봐도 그 동의 근경 13~52개를
+    // 모두 받아야 바꿔 그리므로, 동 여럿이 함께 쓰는 캐시가 차서 어느 동도 근경으로 넘어가지 못한다.
+    tiles.loadSiblings = false;
+    tiles.loadAncestors = false;
     tiles.setCamera(this.camera);
     tiles.setResolutionFromRenderer(this.camera, this.renderer);
     tiles.group.rotation.x = -Math.PI / 2;
@@ -238,12 +359,22 @@ export class MapView {
     toScene(ox - this.sceneOrigin[0], oy - this.sceneOrigin[1], oz - this.sceneOrigin[2], group.position);
     group.add(tiles.group);
     this.scene.add(group);
+    const anisotropy = Math.min(MAX_ANISOTROPY, this.renderer.capabilities.getMaxAnisotropy());
 
     tiles.addEventListener('load-model', ({ scene }) => {
       scene.traverse(node => {
+        if (node instanceof Mesh && this.prepareLight(node)) return;
         if (node instanceof Mesh) {
-          node.castShadow = true;
+          const marking = isRoadMarkings(node.userData);
+          node.castShadow = !marking;
           node.receiveShadow = true;
+          // 노면표시는 지면 위 몇 cm 띄운 얇은 띠다. 멀리서도 지면과 깜빡이지 않게 깊이를 앞으로 당긴다.
+          if (marking) for (const m of [node.material].flat()) Object.assign(m, decalDepth);
+          for (const m of [node.material].flat()) {
+            if ('map' in m && m.map instanceof Texture) m.map.anisotropy = anisotropy;
+          }
+          // 벽 정점에 창 속성이 있는 건물은 셰이더로 창을 그린다 (ADR-0019)
+          if (hasFacade(node.geometry)) for (const m of [node.material].flat()) applyFacade(m, this.facadeUniforms);
         }
       });
       this.status = { ...this.status, loadedTiles: this.status.loadedTiles + 1 };
@@ -251,6 +382,13 @@ export class MapView {
     });
     tiles.addEventListener('dispose-model', ({ scene }) => {
       if (this.highlight && isDescendant(this.highlight.mesh, scene)) this.highlight = null;
+      scene.traverse(node => {
+        if (!(node instanceof Mesh)) return;
+        for (const m of [node.material].flat() as Material[]) {
+          this.lampMaterials.delete(m as MeshStandardMaterial);
+          if (this.poolMaterials.delete(m as MeshBasicMaterial)) m.dispose();
+        }
+      });
       this.status = { ...this.status, loadedTiles: Math.max(0, this.status.loadedTiles - 1) };
       this.emitStatus();
     });
@@ -270,7 +408,9 @@ export class MapView {
       toScene(cx, cy, cz + 120, obj.position);
       group.add(obj);
     }
-    this.layers.push({ entry, tiles, group });
+    const b = entry.bounds;
+    const bounds: Bounds | undefined = b && [b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy];
+    this.layers.push({ entry, tiles, group, bounds });
   }
 
   /** 지역 중심을 내려다보는 시점으로 이동 (FR-01) */
@@ -366,9 +506,10 @@ export class MapView {
   private applyQuality(): void {
     const preset = qualityPreset(this.quality, window.devicePixelRatio);
     this.renderer.setPixelRatio(preset.pixelRatio);
+    this.errorTarget = preset.errorTarget;
     for (const l of this.layers) {
       l.tiles.errorTarget = preset.errorTarget;
-      l.tiles.lruCache.maxBytesSize = preset.maxBytes;
+      Object.assign(l.tiles.lruCache, cacheLimits(preset.maxBytes)); // 모든 동이 같은 캐시를 쓴다
     }
   }
 
@@ -381,10 +522,7 @@ export class MapView {
     this.labelRenderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    for (const l of this.layers) {
-      l.tiles.setResolutionFromRenderer(this.camera, this.renderer);
-      l.tiles.errorTarget = qualityPreset(this.quality, window.devicePixelRatio).errorTarget;
-    }
+    for (const l of this.layers) l.tiles.setResolutionFromRenderer(this.camera, this.renderer);
   }
 
   private frame = (time: number): void => {
@@ -403,12 +541,21 @@ export class MapView {
     const d = this.camera.position.distanceTo(this.controls.target);
     fog.near = Math.max(4000, d * 1.6);
     fog.far = Math.max(16000, d * 5);
-    if (this.weather?.fog) {
+    if (this.environment === 'live' && this.weather?.fog) {
       // 실제 안개 날씨면 시야를 좁힌다
       fog.near *= 0.25;
       fog.far *= 0.5;
     }
-    for (const l of this.layers) l.tiles.update();
+    // 캐시가 차면 먼저 갱신한 동이 자리를 얻으므로, 카메라가 보는 중심(DR-02-2)에서 가까운 동부터.
+    // 예산이 모자라면 먼 동부터 덜 상세하게 그린다 (ST-01-3, ADR-0012)
+    const t = this.controls.target;
+    const x = t.x + this.sceneOrigin[0];
+    const y = -t.z + this.sceneOrigin[1];
+    for (const { item: l, distance } of nearestFirst(this.layers, (l) => l.bounds, x, y)) {
+      l.tiles.errorTarget = layerErrorTarget(this.errorTarget, this.pressure.value, distance);
+      l.tiles.update();
+    }
+    relieveCache(this.layers.map((l) => l.tiles as unknown as RendererState), this.pressure, time);
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);
   };
@@ -432,15 +579,22 @@ export class MapView {
     const hits = this.raycaster.intersectObjects(this.layers.map((l) => l.group), true);
     for (const hit of hits) {
       if (!(hit.object instanceof Mesh) || !hit.face) continue;
-      const found = buildingAt(hit.object, hit.face.a);
-      if (!found) {
-        if (hit.object.userData.kind !== 'buildings') break; // 지면을 눌렀으면 선택 해제
-        continue;
+      const regionId = () => this.layers.find((l) => isDescendant(hit.object, l.group))?.entry.id ?? '';
+      const building = buildingAt(hit.object, hit.face.a);
+      if (building) {
+        this.setHighlight(hit.object, building.featureId);
+        this.options.onSelect?.({ regionId: regionId(), kind: 'building', info: building.info });
+        return;
       }
-      const layer = this.layers.find((l) => isDescendant(hit.object, l.group));
-      this.setHighlight(hit.object, found.featureId);
-      this.options.onSelect?.({ regionId: layer?.entry.id ?? '', info: found.info });
-      return;
+      const facility = facilityAt(hit.object, hit.face.a);
+      if (facility) {
+        this.setHighlight(hit.object, facility.featureId);
+        this.options.onSelect?.({ regionId: regionId(), kind: 'facility', info: facility.info });
+        return;
+      }
+      const kind = hit.object.userData.kind;
+      if (kind === 'lamps' || kind === 'lightPools') continue; // 장식 메시 — 뒤의 지물을 본다
+      if (kind !== 'buildings' && kind !== 'facilities') break; // 지면을 눌렀으면 선택 해제
     }
     this.clearSelection();
   }

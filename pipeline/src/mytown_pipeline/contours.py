@@ -11,6 +11,10 @@
 - 보간: 등고선이 지나는 격자점은 고정하고 나머지는 라플라스 방정식(조화 보간)으로 채운다.
   성긴 격자에서 푼 값을 올려 가며 다시 푼다(다중 격자). 가장 높은 등고선 안쪽(산꼭대기)과
   가장 낮은 등고선 안쪽(골짜기 바닥)은 그 등고선 높이로 평평해진다 — 표고점을 쓰지 않은 추정이다.
+- 정밀도로지도 일반도로 높이(roadheights.py, ADR-0017)가 있으면 그 점도 고정한다. 도로 점에서 road_release_m 안의
+  등고선 점은 쓰지 않는다 — 둘이 몇 m 어긋나면 도로 가장자리에 턱이 생기기 때문이다(정밀도로지도가 더 정확).
+- 등고선 잠금(contourlock.py, ADR-0018): 잠근 블록은 다시 풀지 않고 보관본을 그대로 쓴다. 운영자 승인 없이
+  이 모듈의 보간·매개변수나 잠금을 바꾸지 않는다.
 """
 
 from __future__ import annotations
@@ -20,13 +24,14 @@ import json
 import math
 import os
 import struct
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
 
 SHP_GLOB = "N3L_F0010000_*.shp"
-ALGORITHM = "contour-laplace-v1"
+ALGORITHM = "contour-laplace-v2"  # v2: 정밀도로지도 도로 높이 고정점 (ADR-0017)
 INDEX_VERSION = 1
 
 
@@ -40,6 +45,8 @@ class GridParams:
     fine_iters: int = 60  # 가장 촘촘한 격자에서 반복 횟수 (단계마다 2배)
     omega: float = 1.85  # SOR 이완 계수
     min_points: int = 50  # 블록 둘레 안 등고선 점이 이보다 적으면 보조 DEM을 쓴다
+    road_release_m: float = 24.0  # 도로 고정점에서 이 거리 안의 등고선 점은 쓰지 않는다 (ADR-0017)
+    road_max_spread_m: float = 1.5  # 한 격자 칸 안 도로 점 높이 차가 이보다 크면(겹친 도로) 그 칸은 고정하지 않는다
 
 
 # ── 원자료 색인 ─────────────────────────────────────────────
@@ -155,10 +162,10 @@ class ContourSource:
             log(f"등고선 색인 만들기: {shp.name} ({st.st_size / 1e9:.1f} GB)")
         fi = build_file_index(shp)
         cp.parent.mkdir(parents=True, exist_ok=True)
-        tmp = cp.with_name(cp.stem + ".tmp.npz")
+        tmp = _tmp_path(cp)
         np.savez(tmp, meta=json.dumps(meta), offsets=fi.offsets, lengths=fi.lengths, bbox=fi.bbox,
                  cont=fi.cont, divi=fi.divi)
-        os.replace(tmp, cp)
+        _replace(tmp, cp)
         self._index[i] = fi
         return fi
 
@@ -239,15 +246,27 @@ def _densify(p: np.ndarray, step: float) -> np.ndarray:
 
 
 def _relax(z: np.ndarray, fixed: np.ndarray, iters: int, omega: float) -> None:
-    """적-흑 SOR. 고정점은 건드리지 않고, 바깥 경계는 기울기 0(반사)."""
+    """적-흑 SOR. 고정점은 건드리지 않고, 바깥 경계는 기울기 0(반사 = 가장자리 값 복제).
+
+    한 색의 칸만, 미리 구한 이웃 번호로 계산한다. 같은 색 칸끼리는 서로의 이웃이 아니므로 한 번에 고쳐도 되고,
+    더하는 순서(위·아래·왼쪽·오른쪽)가 격자 전체를 넓혀 계산하던 방식과 같아 값이 비트 단위로 같다.
+    """
+    n0, n1 = z.shape
+    flat = z.reshape(-1)  # z 를 그대로 고친다 (z 는 연속 배열)
+    assert np.shares_memory(flat, z)
     ii, jj = np.indices(z.shape)
-    free = ~fixed
-    masks = [((ii + jj) % 2 == k) & free for k in (0, 1)]
+    plan = []
+    for k in (0, 1):
+        m = ((ii + jj) % 2 == k) & ~fixed
+        i, j = ii[m], jj[m]
+        plan.append((i * n1 + j,
+                     np.maximum(i - 1, 0) * n1 + j, np.minimum(i + 1, n0 - 1) * n1 + j,
+                     i * n1 + np.maximum(j - 1, 0), i * n1 + np.minimum(j + 1, n1 - 1)))
     for _ in range(iters):
-        for m in masks:
-            p = np.pad(z, 1, mode="edge")
-            avg = 0.25 * (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:])
-            z[m] += omega * (avg[m] - z[m])
+        for idx, up, down, left, right in plan:
+            avg = 0.25 * (flat[up] + flat[down] + flat[left] + flat[right])
+            cur = flat[idx]
+            flat[idx] = cur + omega * (avg - cur)
 
 
 def _rasterize(x, y, z, x0, y0, cell, n) -> tuple[np.ndarray, np.ndarray]:
@@ -271,6 +290,57 @@ def _upsample(c: np.ndarray) -> np.ndarray:
     f[::2, 1::2] = 0.5 * (c[:, :-1] + c[:, 1:])
     f[1::2, 1::2] = 0.25 * (c[:-1, :-1] + c[1:, :-1] + c[:-1, 1:] + c[1:, 1:])
     return f
+
+
+def _dilate(mask: np.ndarray, k: int) -> np.ndarray:
+    """반지름 k 칸 원판으로 넓힌다 (배열 밖으로 넘어가지 않음)."""
+    if k <= 0:
+        return mask.copy()
+    n0, n1 = mask.shape
+    out = np.zeros_like(mask)
+    for di in range(-k, k + 1):
+        for dj in range(-k, k + 1):
+            if di * di + dj * dj > k * k:
+                continue
+            out[max(0, di):n0 + min(0, di), max(0, dj):n1 + min(0, dj)] |= \
+                mask[max(0, -di):n0 - max(0, di), max(0, -dj):n1 - max(0, dj)]
+    return out
+
+
+def with_road_pins(x, y, z, road: np.ndarray, x0: float, y0: float, size_m: float, P: GridParams):
+    """등고선 점에 도로 높이 점을 더한다. 도로 점 근처 등고선 점은 빼고, 높이가 엇갈린 칸의 도로 점도 뺀다.
+
+    돌려주는 값: (x, y, z, 셈) — 셈 = {"roadPins", "roadDropped", "contourReleased"}.
+    """
+    counts = {"roadPins": 0, "roadDropped": 0, "contourReleased": 0}
+    if road.size == 0:
+        return x, y, z, counts
+    c = P.cell_m
+    n = int(round(size_m / c)) + 1
+    ci = np.rint((road[:, 0] - x0) / c).astype(np.int64)
+    ri = np.rint((road[:, 1] - y0) / c).astype(np.int64)
+    ok = (ci >= 0) & (ci < n) & (ri >= 0) & (ri < n)
+    road, ci, ri = road[ok], ci[ok], ri[ok]
+    flat = ri * n + ci
+    lo = np.full(n * n, np.inf)
+    hi = np.full(n * n, -np.inf)
+    np.minimum.at(lo, flat, road[:, 2])
+    np.maximum.at(hi, flat, road[:, 2])
+    good = (hi - lo)[flat] <= P.road_max_spread_m
+    counts["roadDropped"] = int((~good).sum())
+    road, flat = road[good], flat[good]
+    counts["roadPins"] = int(len(road))
+    if not len(road):
+        return x, y, z, counts
+    mask = np.zeros(n * n, dtype=bool)
+    mask[flat] = True
+    near = _dilate(mask.reshape(n, n), int(P.road_release_m // c))
+    cc = np.clip(np.rint((x - x0) / c).astype(np.int64), 0, n - 1)
+    rr = np.clip(np.rint((y - y0) / c).astype(np.int64), 0, n - 1)
+    keep = ~near[rr, cc]
+    counts["contourReleased"] = int((~keep).sum())
+    return (np.concatenate([x[keep], road[:, 0]]), np.concatenate([y[keep], road[:, 1]]),
+            np.concatenate([z[keep], road[:, 2]]), counts)
 
 
 def solve_block(x, y, z, x0, y0, size_m: float, P: GridParams) -> np.ndarray:
@@ -297,19 +367,40 @@ def solve_block(x, y, z, x0, y0, size_m: float, P: GridParams) -> np.ndarray:
     return grid
 
 
+def _tmp_path(path: Path) -> Path:
+    """프로세스마다 다른 임시 파일 (병렬 빌드가 같은 캐시를 동시에 쓸 수 있다)."""
+    return path.with_name(f"{path.stem}.{os.getpid()}.tmp.npz")
+
+
+def _replace(tmp: Path, path: Path) -> None:
+    """임시 파일을 캐시 자리로 옮긴다. Windows 는 다른 프로세스가 열어 둔 파일을 바꾸지 못하므로 잠시 뒤 다시 하고,
+    그래도 안 되면 버린다 — 같은 열쇠의 캐시는 내용이 같으므로 다른 프로세스가 쓴 것을 쓰면 된다."""
+    for k in range(5):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            time.sleep(0.2 * (k + 1))
+    tmp.unlink(missing_ok=True)
+
+
 @dataclass
 class _Block:
     key: str
     grid: np.ndarray | None  # 넓힌 범위 격자 (float32), 등고선이 모자라면 None
     points: int
+    road_points: int = 0  # 고정한 정밀도로지도 도로 점 수
 
 
 class ContourDem:
     """등고선 기반 표고. sample(x, y) 는 EPSG:5179 절대 좌표를 받는다 (Dem 과 같은 인터페이스)."""
 
     def __init__(self, source: ContourSource, cache_dir: Path, params: GridParams = GridParams(),
-                 fallback=None, log=None):
+                 fallback=None, log=None, roads=None, lock=None):
         self.source = source
+        self.roads = roads  # roadheights.RoadHeights 또는 None
+        self.lock = lock  # contourlock.ContourLock 또는 None — 잠근 블록은 보관본을 그대로 쓴다 (ADR-0018)
+        self._changed: set[tuple[int, int]] = set()  # 잠근 블록 중 입력이 잠글 때와 달라진 것
         self.cache_dir = cache_dir
         self.P = params
         self.fallback = fallback
@@ -317,6 +408,11 @@ class ContourDem:
         self._blocks: dict[tuple[int, int], _Block] = {}
         self.used: dict[tuple[int, int], str] = {}
         self.fallback_blocks: set[tuple[int, int]] = set()
+
+    def reset_usage(self) -> None:
+        """동 하나를 시작할 때 부른다. 쓴 블록 기록이 앞 동에서 이어지면 보고서가 제작 순서에 따라 달라진다(AG-05)."""
+        self.used = {}
+        self.fallback_blocks = set()
 
     # 블록 (bx, by) 의 핵심 범위: [bx*B, (bx+1)*B) — 넓힌 범위: 둘레 margin 포함
     def _extent(self, bx: int, by: int) -> tuple[float, float, float, float]:
@@ -329,32 +425,60 @@ class ContourDem:
             return self._blocks[k]
         ext = self._extent(bx, by)
         pad = self.P.cell_m
-        sel = self.source.select((ext[0] - pad, ext[1] - pad, ext[2] + pad, ext[3] + pad))
+        bbox = (ext[0] - pad, ext[1] - pad, ext[2] + pad, ext[3] + pad)
+        sel = self.source.select(bbox)
+        road = self.roads.points(bbox) if self.roads is not None else np.empty((0, 3))
         key = hashlib.sha256(json.dumps({"algorithm": ALGORITHM, "params": asdict(self.P), "block": [bx, by],
-                                          "contours": self.source.fingerprint(sel)}).encode()).hexdigest()
+                                          "contours": self.source.fingerprint(sel),
+                                          "roads": self.roads.fingerprint(road) if self.roads is not None else None,
+                                          }).encode()).hexdigest()
+        if self.lock is not None and k in self.lock.blocks:
+            blk = self._locked_block(bx, by, key, sel, road, ext, bbox)
+        else:
+            blk = self._compute_block(bx, by, key, sel, road, ext, bbox)
+        self._blocks[k] = blk
+        return blk
+
+    def _locked_block(self, bx, by, key, sel, road, ext, bbox) -> _Block:
+        """잠근 블록 (ADR-0018): 보관본을 그대로 쓴다. 보관본이 없으면 입력이 같을 때만 다시 풀어 기록과 견준다."""
+        got = self.lock.load(bx, by)
+        if got is None:
+            self.lock.require_inputs(bx, by, key)
+            blk = self._compute_block(bx, by, key, sel, road, ext, bbox)
+            self.lock.verify(bx, by, blk.grid)
+            return blk
+        locked_key, grid, points, road_points = got
+        if locked_key != key:
+            self._changed.add((bx, by))
+            if self.log:
+                self.log(f"잠근 표고 블록 {bx},{by}: 입력(등고선·정밀도로지도·보간 매개변수)이 잠글 때와 다르지만 "
+                         "잠근 등고선을 그대로 씁니다 — 바꾸려면 운영자 승인 (ADR-0018)")
+        return _Block(locked_key, grid, points, road_points)
+
+    def _compute_block(self, bx, by, key, sel, road, ext, bbox) -> _Block:
         path = self.cache_dir / f"b{bx}_{by}.npz"
         blk = None
         if path.exists():
             with np.load(path, allow_pickle=False) as zf:
                 if str(zf["key"]) == key:
                     g = zf["grid"]
-                    blk = _Block(key, g if g.size else None, int(zf["points"]))
+                    blk = _Block(key, g if g.size else None, int(zf["points"]), int(zf["road_points"]))
         if blk is None:
-            x, y, z = self.source.read_points(sel, (ext[0] - pad, ext[1] - pad, ext[2] + pad, ext[3] + pad),
-                                              self.P.densify_m)
-            if z.size >= self.P.min_points:
+            x, y, z = self.source.read_points(sel, bbox, self.P.densify_m)
+            npts = int(z.size)
+            grid, roads = None, {"roadPins": 0}
+            if npts >= self.P.min_points:  # 등고선이 모자란 블록은 도로 점만으로 풀지 않고 보조 DEM 을 쓴다
+                x, y, z, roads = with_road_pins(x, y, z, road, ext[0], ext[1], ext[2] - ext[0], self.P)
                 grid = solve_block(x, y, z, ext[0], ext[1], ext[2] - ext[0], self.P).astype(np.float32)
-            else:
-                grid = None
-            blk = _Block(key, grid, int(z.size))
+            blk = _Block(key, grid, npts, roads["roadPins"])
             path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = path.with_name(path.stem + ".tmp.npz")
+            tmp = _tmp_path(path)
             np.savez_compressed(tmp, key=key, grid=grid if grid is not None else np.empty(0, np.float32),
-                                points=blk.points)
-            os.replace(tmp, path)
+                                points=blk.points, road_points=blk.road_points)
+            _replace(tmp, path)
             if self.log:
-                self.log(f"표고 블록 {bx},{by}: 등고선 점 {blk.points}개" + ("" if grid is not None else " — 부족, 보조 DEM"))
-        self._blocks[k] = blk
+                self.log(f"표고 블록 {bx},{by}: 등고선 점 {blk.points}개 · 도로 점 {blk.road_points}개"
+                         + ("" if grid is not None else " — 부족, 보조 DEM"))
         return blk
 
     def blocks_for(self, extent) -> list[tuple[int, int]]:
@@ -430,11 +554,27 @@ class ContourDem:
         return out.reshape(shape)
 
     def describe(self) -> dict:
-        return {
+        roads = ""
+        if self.roads is not None:
+            roads = (f" + 정밀도로지도 일반도로 높이 고정 (도로 {self.P.road_release_m:g} m 안 등고선 제외)")
+        out = {
             "files": [f"{self.source.root.name}/{p.name}" for p in self.source.paths],
             "crs": ["EPSG:5179"],
             "resolution_m": [self.P.cell_m],
-            "method": f"{ALGORITHM}: 1/5,000 등고선 조화 보간, 블록 {self.P.block_m} m · 섞는 폭 {2 * self.P.margin_m} m",
+            "method": f"{ALGORITHM}: 1/5,000 등고선 조화 보간{roads}, 블록 {self.P.block_m} m · 섞는 폭 {2 * self.P.margin_m} m",
             "blocks": len(self.used),
             "fallbackBlocks": sorted(f"{a},{b}" for a, b in self.fallback_blocks),
         }
+        if self.roads is not None:
+            out["roadHeights"] = {**self.roads.settings, "releaseM": self.P.road_release_m,
+                                  "maxSpreadM": self.P.road_max_spread_m,
+                                  "blocksWithRoads": sum(1 for k in self.used if self._blocks[k].road_points > 0)}
+        if self.lock is not None:
+            name = "{0},{1}".format
+            out["contourLock"] = {
+                **self.lock.describe(),
+                "lockedBlocks": sum(1 for k in self.used if k in self.lock.blocks),
+                "inputsChanged": sorted(name(*k) for k in self.used if k in self._changed),
+                "unlockedBlocks": sorted(name(*k) for k in self.used if k not in self.lock.blocks),
+            }
+        return out

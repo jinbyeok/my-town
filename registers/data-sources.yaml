@@ -12,12 +12,22 @@ sources:
       LT_C_ADEMD_INFO: 읍면동 경계
       LT_C_SPBD: 도로명주소 건물
       LT_L_SPRD: 도로명주소 도로
+      LT_L_N3A0020000: 수치지형도 도로중심선 — 도로폭(RVWD)으로 도로 면, 차로수(RDLN)·분리대(DVYN)·일방통행(ONSD)·포장재질(PVQT)로 차도 폭과 차선 추정 (ADR-0011)
+      LT_C_A3DRIVEWAYSECTION: 차도구간 (정밀도로지도, WFS) — 차도 출처 면
+      LT_C_A4SUBSIDIARYSECTION: 보도구간 (정밀도로지도, WFS)
       LT_C_WKMSTRM: 하천망
       LT_C_FSDIFRSTS: 산림입지도 (지면 색 대체, ADR-0008)
       LT_C_UPISUQ153: 도시계획 공간시설 — 공원·녹지·광장 (지면 색 대체, 계획 구역)
       LT_C_A5PARKINGLOT: 주차면 (정밀도로지도, 지면 색 대체)
+      LT_L_B2SURFACELINEMARK: 노면선표시 (정밀도로지도, WFS) — 차선·중앙선·정지선 출처 선 (ADR-0013)
+      LT_C_B3SURFACEMARK: 노면표시 (정밀도로지도, WFS) — 횡단보도 면 (ADR-0013). 화살표는 사각형뿐이라 쓰지 않음
+      LT_C_C4SPEEDBUMP: 과속방지턱 (정밀도로지도, WFS) (ADR-0013)
+      LT_P_C1TRAFFICLIGHT: 신호등 (정밀도로지도, WFS) — 위치·높이·유형 코드, 시설 표 (ADR-0014)
+      LT_P_C6POSTPOINT: 지주 (정밀도로지도, WFS) — 신호등을 다는 위치·밑동 높이 (ADR-0014)
+      LT_L_A2LINK: 주행경로링크 (정밀도로지도, WFS) — 차량 신호등이 바라보는 쪽 (ADR-0014), 지하 도로 판별 (ADR-0015), 일반도로 높이값으로 지형 맞추기 (ADR-0017)
+      LT_P_CROSSWALK: 횡단보도 시설 점 (성남시청 관리, WFS) — 좌표 검사 불합격(2026-12-06, ADR-0013 결과). 위치로 쓰지 않음
     license: 공공누리 제1유형 (출처표시)
-    licenseStatus: 확인 필요   # 공공데이터포털 API 등록 정보 기준. 레이어별 원 제공기관 조건 확인 후 '확인 완료'
+    licenseStatus: 확인 완료   # 2026-12-05 공공데이터포털 '국토교통부_2D데이터 API' 이용허락범위 "공공저작물 : 출처표시 (제 1유형)". 레이어별 별도 조건은 등록 화면에 없음
     licenseEvidence: https://www.data.go.kr/data/15140372/openapi.do
     attribution: 브이월드(국토교통부) 2D 데이터
     crs: 요청 시 EPSG:4326 → 제작 시 EPSG:5179
@@ -26,7 +36,7 @@ sources:
     uses:
       photoReference: 해당 없음
       viewer: 해당 없음
-      redistribution: 확인 필요
+      redistribution: 가능 (출처표시, 공공누리 제1유형)
 
   - id: ngii-contour
     name: 국토지리정보원 연속수치지형도 등고선 (1/5,000)
@@ -98,3 +108,23 @@ sources:
       photoReference: 해당 없음
       viewer: 해당 없음
       redistribution: 확인 필요 — 지면 그림(래스터)으로 가공해 배포
+
+  - id: mois-safetydata-poi
+    name: 재난안전데이터 공유플랫폼 공통POI (가로등·보안등)
+    provider: 행정안전부 (재난안전데이터 공유플랫폼, 재난안전데이터과)
+    layers:
+      DSSP-IF-00084: 공통POI(가로등) 위치 — 전국 약 225만 건 (공개된 사용 예 기준, 받은 뒤 manifest 로 확인)
+      DSSP-IF-00083: 공통POI(보안등) 위치 — 전국 약 95만 건 (〃)
+    license: 이용허락범위 제한 없음 (공공데이터포털 등록 정보)
+    licenseStatus: 확인 필요   # 2026-12-06 공공데이터포털 15150668·15150674 화면에 '이용허락범위 제한 없음'·무료로 표시. 재난안전데이터 공유플랫폼 이용약관의 저장·재배포 조항을 운영자가 확인해 '확인 완료'로
+    licenseEvidence: https://www.data.go.kr/data/15150668/openapi.do
+    attribution: 행정안전부 재난안전데이터 공유플랫폼 (공통POI 가로등·보안등)
+    crs: 확인 필요 — 좌표 항목(XMAP_CRTS·YMAP_CRTS로 보임)의 값 범위로 경위도·EPSG:3857·EPSG:5179를 판별해 색인에 기록 (ADR-0016)
+    units: m
+    updateCycle: 실시간 (공공데이터포털 표기). 받은 날짜는 manifest 의 firstFetchedOn·lastFetchedOn
+    apiSpec: 확인 필요 — API 번호·요청 변수·응답 항목은 공개된 사용 예(github.com/Safe-Way/safe-route)로 확인한 것. 활용신청 화면의 명세와 대조
+    localPath: data/raw/_shared/safetydata/<streetlights|securitylights> (전국 한 벌, tools/fetch-safetydata.mjs). 동별 색인은 data/cache/safetydata
+    uses:
+      photoReference: 해당 없음
+      viewer: 해당 없음
+      redistribution: 확인 필요 — 위치를 등주 모형으로 가공해 배포

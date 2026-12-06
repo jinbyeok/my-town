@@ -79,6 +79,10 @@ class Record:
     use: str
     arch_area: float
     main: bool
+    underground_floors: int = 0
+    name: str = ""
+    etc_use: str = ""
+    households: int = 0  # 세대수 — 공동주택 창 간격 (ADR-0019)
 
     def height_ok(self) -> bool:
         if not (0 < self.height <= MAX_HEIGHT_M):
@@ -194,6 +198,10 @@ def _records(items: list[dict]) -> list[Record]:
             use=_text(it.get("mainPurpsCdNm")),
             arch_area=_num(it.get("archArea")),
             main=_text(it.get("mainAtchGbCd")) != "1",
+            underground_floors=int(_num(it.get("ugrndFlrCnt"))),
+            name=_text(it.get("bldNm")),
+            etc_use=_text(it.get("etcPurps")),
+            households=int(_num(it.get("hhldCnt"))),
         ))
     return out
 

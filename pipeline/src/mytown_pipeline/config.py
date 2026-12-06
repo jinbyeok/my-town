@@ -34,6 +34,65 @@ class BuildParams:
     far_texture_m_per_px: float = 8.0
     far_min_building_area_m2: float = 600.0
     far_simplify_m: float = 4.0
+    # 중간 단계 (ADR-0012): 동 원경과 근경 사이에 근경 2×2(1 km)·4×4(2 km) 묶음을 둬서, 기준 위치 가까이만 근경을 받는다.
+    # 항목 순서 = 근경에 가까운 단계부터. 단계 오차(geometricError) = 지면 그림 m/px × lod_error_per_m_per_px
+    # (기존 원경 루트 4 m/px → 24와 같은 비율).
+    mid_terrain_steps_m: tuple[float, ...] = (16.0, 32.0)
+    mid_texture_m_per_px: tuple[float, ...] = (1.0, 2.0)
+    mid_min_building_area_m2: tuple[float, ...] = (0.0, 60.0)
+    mid_simplify_m: tuple[float, ...] = (0.5, 1.0)
+    lod_error_per_m_per_px: float = 6.0
+    # 도로 노면 추정 (ADR-0011). 규격의 일반값으로 가정한 값이며, 쓴 값은 보고서에 남는다.
+    lane_width_m: float = 3.0  # 차로 폭 — 3차로 이하 도로
+    arterial_lane_width_m: float = 3.25  # 차로 폭 — 4차로 이상이거나 분리대가 있는 도로
+    arterial_min_lanes: int = 4
+    median_width_m: float = 2.0  # 분리대 폭 (원자료에 없음)
+    centerline_min_carriageway_m: float = 6.0  # 차도가 이보다 좁으면 중앙선을 긋지 않는다
+    marking_line_width_m: float = 0.15
+    double_line_gap_m: float = 0.15  # 중앙선 복선 사이 간격
+    lane_dash_m: float = 3.0  # 차선 점선: 칠한 길이
+    lane_gap_m: float = 5.0  # 차선 점선: 빈 길이
+    junction_margin_m: float = 2.0  # 교차로에서 만나는 도로의 가장자리(도로폭/2)보다 더 비우는 거리
+    marking_lift_m: float = 0.04  # 지형 메시 위로 띄우는 높이 (겹침 깜빡임 방지)
+    # 정밀도로지도 노면 (ADR-0013). 위치는 출처 도형, 아래 값은 규격의 일반값으로 가정한 값이며 보고서에 남는다.
+    stop_line_width_m: float = 0.45  # 정지선 폭
+    crosswalk_stripe_m: float = 0.5  # 횡단보도 줄무늬 폭
+    crosswalk_gap_m: float = 0.5  # 횡단보도 줄무늬 사이
+    speed_bump_height_m: float = 0.10  # 과속방지턱 높이 (원호형)
+    speed_bump_band_m: float = 0.5  # 과속방지턱 황색·백색 사선 띠 폭
+    speed_bump_slice_m: float = 0.25  # 과속방지턱 높이를 싣는 간격 (진행 방향)
+    source_marking_cover_m: float = 4.0  # 출처 차선에서 이 거리 안은 추정 차선을 긋지 않는다
+    road_direction_max_m: float = 30.0  # 횡단보도·방지턱 방향을 정할 (정사각형에 가까운 면만) 도로중심선을 찾는 거리
+    shape_axis_min_ratio: float = 1.3  # 면의 긴 변/짧은 변이 이 이상이면 짧은 변을 진행 방향으로 본다
+    # 도로 시설물 (ADR-0014). 위치·높이는 정밀도로지도, 아래 값은 높이를 잴 수 없을 때와 모형 치수의 가정값이다.
+    signal_arm_min_m: float = 1.5  # 지주에서 이보다 멀리 떨어진 신호등은 팔(가로대)에 매단 것으로 본다
+    signal_height_overhead_m: float = 5.6  # 높이를 잴 수 없는 팔 매단 신호등 (성남시 원자료 중앙값)
+    signal_height_post_m: float = 2.9  # 높이를 잴 수 없는 지주 부착 신호등 (성남시 원자료 중앙값)
+    signal_crosswalk_max_m: float = 25.0  # 보행 신호등은 이 거리 안의 가장 가까운 횡단보도를 바라본다
+    # 가로등·보안등 (ADR-0016). 위치는 재난안전데이터 공통POI, 아래 값은 원자료에 없어 규격 일반값으로 가정한 값이다.
+    streetlight_height_m: float = 10.0  # 가로등 등기구 높이
+    streetlight_arm_m: float = 1.8  # 가로등 팔 길이
+    streetlight_pool_m: float = 12.0  # 밤에 빛이 닿는 지면 원의 반지름
+    securitylight_height_m: float = 6.0
+    securitylight_arm_m: float = 0.9
+    securitylight_pool_m: float = 7.0
+    light_max_inside_building_ratio: float = 0.1  # 좌표 검사: 건물 안에 찍힌 점이 이보다 많으면 그 동에 놓지 않는다
+    light_max_median_centerline_m: float = 15.0  # 좌표 검사: 도로중심선까지 거리 중앙값이 이보다 멀면 놓지 않는다
+    light_road_max_m: float = 30.0  # 팔은 이 거리 안의 가장 가까운 도로 면 쪽으로 뻗는다
+    light_merge_m: float = 0.5  # 같은 종류 점이 이 거리 안에 겹치면 하나만
+    light_cross_duplicate_m: float = 1.5  # 보안등이 가로등과 이 거리 안이면 같은 등으로 보고 가로등만
+
+    def __post_init__(self):
+        # region.json 의 목록 값을 튜플로 (고정 dataclass 라 값이 바뀌지 않게)
+        for name, value in list(vars(self).items()):
+            if isinstance(value, list):
+                object.__setattr__(self, name, tuple(value))
+        n = len(self.mid_terrain_steps_m)
+        if not (len(self.mid_texture_m_per_px) == len(self.mid_min_building_area_m2) == len(self.mid_simplify_m) == n):
+            raise ValueError("중간 단계 매개변수(mid_*)는 개수가 같아야 합니다")
+        res = [self.texture_m_per_px, *self.mid_texture_m_per_px, self.root_texture_m_per_px, self.far_texture_m_per_px]
+        if any(a >= b for a, b in zip(res, res[1:])):
+            raise ValueError(f"지면 그림 m/px 는 근경 < 중간 단계 < 원경 루트 < 최원경 순으로 커져야 합니다: {res}")
 
 
 @dataclass(frozen=True)

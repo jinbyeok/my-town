@@ -4,7 +4,11 @@
  * 형식을 바꾸면 SCHEMA_VERSION 을 올리고 docs/adr 에 기록한다.
  */
 
-export const SCHEMA_VERSION = 1;
+/**
+ * 2: 시설 표(FacilityFeatureTable) 추가 — ADR-0014. 3: 가로등·보안등 시설 종류와 주소 — ADR-0016.
+ * 4: 건물 외관(창 배열) 정보와 정점 속성 _WALL·_FACADE — ADR-0019
+ */
+export const SCHEMA_VERSION = 4;
 
 /** 값의 근거 (FR-05-3). 출처 값, 계산·판단으로 정한 추정값, 정보 없음을 구별한다. */
 export type Basis = 'source' | 'estimated' | 'missing';
@@ -30,12 +34,58 @@ export interface BuildingInfo {
   address: Valued<string>;
   /** 출입구 위치(지역 좌표, m). 1차에는 자료가 없으면 null (IN-09) */
   entrances: Valued<[number, number, number][]>;
+  /** 창 배열 (ADR-0019). 층수·용도로 계산한 추정값. 형식 버전 3 이하 타일에는 없다 */
+  facade?: Valued<FacadeInfo>;
+}
+
+/** 창 배열 양식 (ADR-0019). 정점 속성 _FACADE 의 양식 번호 1~5 순서 */
+export type FacadeStyle = 'apartment' | 'house' | 'shop' | 'office' | 'generic';
+
+/** 건물 외관 추정값 (ADR-0019) */
+export interface FacadeInfo {
+  style: FacadeStyle;
+  /** 창을 그린 층 수 */
+  floors: number;
+  /** 층고 (m) */
+  floorHeightM: number;
+  /** 창 간격 목표 (m). 벽마다 칸 수를 반올림해 똑같이 나눈다 */
+  bayM: number;
+  /** 1층 상점 유리면 */
+  storefront: boolean;
 }
 
 export interface BuildingFeatureTable {
   kind: 'buildings';
   schemaVersion: number;
   features: BuildingInfo[];
+}
+
+/** 시설 종류. 신호등 (ADR-0014), 가로등·보안등 (ADR-0016) */
+export type FacilityKind = 'trafficLight' | 'streetLight' | 'securityLight';
+
+/** 도로 시설물 정보 (FR-05, ADR-0014). 타일 GLB 의 'facilities' 노드 extras 에 feature ID 순서대로 들어 있다. */
+export interface FacilityInfo {
+  /** 원자료 ID (예: 정밀도로지도 신호등 ID) */
+  id: string;
+  kind: FacilityKind;
+  /** 화면 이름 (예: "차량 신호등") */
+  name: Valued<string>;
+  /** 원자료 유형 코드와 그 뜻 */
+  detail: Valued<string>;
+  /** 지면에서 등기구까지 높이 */
+  heightM: Valued<number>;
+  /** 등기구가 바라보는 방위 (북 0°, 시계 방향) */
+  headingDeg: Valued<number>;
+  /** 달린 지주 ID (가로등·보안등은 자기 등주라 없음) */
+  postId: Valued<string>;
+  /** 원자료 주소 (가로등·보안등) */
+  address?: Valued<string>;
+}
+
+export interface FacilityFeatureTable {
+  kind: 'facilities';
+  schemaVersion: number;
+  features: FacilityInfo[];
 }
 
 export type RegionStatus = '공개' | '공개 예정';

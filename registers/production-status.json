@@ -1,312 +1,312 @@
 {
-  "release": "r4325155e08",
+  "release": "rfcc8354787",
   "regions": {
     "seongnam-bundang-baekhyeon": {
       "code": "41135110",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bed92e02926",
+      "referenceDate": "2026-12-06",
+      "build": "bf474ae822c",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-bundang": {
       "code": "41135101",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bdf9e7b140b",
+      "referenceDate": "2026-12-06",
+      "build": "b1682fd2bf9",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-daejang": {
       "code": "41135116",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b6f93675536",
+      "referenceDate": "2026-12-06",
+      "build": "b5ff231bc92",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-dongwon": {
       "code": "41135113",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bc099451732",
+      "referenceDate": "2026-12-06",
+      "build": "bbd62cba4f4",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-geumgok": {
       "code": "41135111",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b6d94ef42a6",
+      "referenceDate": "2026-12-06",
+      "build": "b3f9a77893c",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-gumi": {
       "code": "41135114",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "ba33b26b141",
+      "referenceDate": "2026-12-06",
+      "build": "b610aed10ae",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-gungnae": {
       "code": "41135112",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b3c48b1db83",
+      "referenceDate": "2026-12-06",
+      "build": "b65c23bee6d",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-hasanun": {
       "code": "41135118",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bde27afee41",
+      "referenceDate": "2026-12-06",
+      "build": "bc008889a65",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-imae": {
       "code": "41135106",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "ba10094d910",
+      "referenceDate": "2026-12-06",
+      "build": "bf6f88b9ebe",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-jeongja": {
       "code": "41135103",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "be7df35f653",
+      "referenceDate": "2026-12-06",
+      "build": "bcabf1f1dea",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-pangyo": {
       "code": "41135108",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b3ef62a6bf5",
+      "referenceDate": "2026-12-06",
+      "build": "b97445efe89",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-sampyeong": {
       "code": "41135109",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bd9afef8b2e",
+      "referenceDate": "2026-12-06",
+      "build": "b2bae44267e",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-seogun": {
       "code": "41135117",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b3c5cca123f",
+      "referenceDate": "2026-12-06",
+      "build": "bbe1a35c4a1",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-seohyeon": {
       "code": "41135105",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b5015c6fde5",
+      "referenceDate": "2026-12-06",
+      "build": "b388e7016fb",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-sunae": {
       "code": "41135102",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b9fd77c1e53",
+      "referenceDate": "2026-12-06",
+      "build": "bc982419f6e",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-unjung": {
       "code": "41135115",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b72feefcba2",
+      "referenceDate": "2026-12-06",
+      "build": "b73825b264c",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-yatap": {
       "code": "41135107",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b14f3a8fbec",
+      "referenceDate": "2026-12-06",
+      "build": "bbee0a0d9d8",
       "guideVersion": "0.1"
     },
     "seongnam-bundang-yul": {
       "code": "41135104",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b78c92fb97b",
+      "referenceDate": "2026-12-06",
+      "build": "bb8c4e940bb",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-dochon": {
       "code": "41133107",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bea0372f34a",
+      "referenceDate": "2026-12-06",
+      "build": "b0f9ee130e6",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-eunhaeng": {
       "code": "41133104",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b508f09dd45",
+      "referenceDate": "2026-12-06",
+      "build": "b071faca42a",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-galhyeon": {
       "code": "41133108",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bb10263098e",
+      "referenceDate": "2026-12-06",
+      "build": "b6072baf361",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-geumgwang": {
       "code": "41133103",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "ba81f620603",
+      "referenceDate": "2026-12-06",
+      "build": "b0a318ea003",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-hadaewon": {
       "code": "41133109",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bfb20df10b5",
+      "referenceDate": "2026-12-06",
+      "build": "b00006906d2",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-jungang": {
       "code": "41133132",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b1e132c2a8d",
+      "referenceDate": "2026-12-06",
+      "build": "b3fe8b318ef",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-sangdaewon": {
       "code": "41133105",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b72ff3d2e2e",
+      "referenceDate": "2026-12-06",
+      "build": "bbed6c1e5c8",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-seongnam": {
       "code": "41133101",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b649dd15b8b",
+      "referenceDate": "2026-12-06",
+      "build": "b2a20a05758",
       "guideVersion": "0.1"
     },
     "seongnam-jungwon-yeosu": {
       "code": "41133106",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "be2306e0cb0",
+      "referenceDate": "2026-12-06",
+      "build": "bbe9cc6ee51",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-bokjeong": {
       "code": "41131107",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b40597c1969",
+      "referenceDate": "2026-12-06",
+      "build": "bf94ca51746",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-changgok": {
       "code": "41131108",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b6b35ae853e",
+      "referenceDate": "2026-12-06",
+      "build": "b266436cfaa",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-dandae": {
       "code": "41131104",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b4724524f48",
+      "referenceDate": "2026-12-06",
+      "build": "bba08241072",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-dunjeon": {
       "code": "41131114",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bc30093fe5f",
+      "referenceDate": "2026-12-06",
+      "build": "bbf5118ea79",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-geumto": {
       "code": "41131116",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b64a72da8f8",
+      "referenceDate": "2026-12-06",
+      "build": "b15b9c58769",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-godeung": {
       "code": "41131112",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b996e9cb65c",
+      "referenceDate": "2026-12-06",
+      "build": "b629dc649fe",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-oya": {
       "code": "41131110",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b10abbc53a4",
+      "referenceDate": "2026-12-06",
+      "build": "bb9eaa70c38",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-sangjeok": {
       "code": "41131113",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "be72efceb04",
+      "referenceDate": "2026-12-06",
+      "build": "bda32943ef1",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-sanseong": {
       "code": "41131105",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b033dd051be",
+      "referenceDate": "2026-12-06",
+      "build": "bbb046d27b4",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-sasong": {
       "code": "41131117",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b202feae023",
+      "referenceDate": "2026-12-06",
+      "build": "be790d90ace",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-siheung": {
       "code": "41131115",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b29fddf993a",
+      "referenceDate": "2026-12-06",
+      "build": "b2f40071f03",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-simgok": {
       "code": "41131111",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b60b2549501",
+      "referenceDate": "2026-12-06",
+      "build": "b3d11e7416d",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-sinchon": {
       "code": "41131109",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "ba89b569179",
+      "referenceDate": "2026-12-06",
+      "build": "b91d7d3ac31",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-sinheung": {
       "code": "41131101",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "b317baabefc",
+      "referenceDate": "2026-12-06",
+      "build": "bbaced76ebd",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-sujin": {
       "code": "41131103",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bf80df6665b",
+      "referenceDate": "2026-12-06",
+      "build": "ba5c4d376de",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-taepyeong": {
       "code": "41131102",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bc8ff9fa2a2",
+      "referenceDate": "2026-12-06",
+      "build": "bb91d801a5f",
       "guideVersion": "0.1"
     },
     "seongnam-sujeong-yangji": {
       "code": "41131106",
       "status": "기본 제작",
-      "referenceDate": "2026-12-02",
-      "build": "bde95025944",
+      "referenceDate": "2026-12-06",
+      "build": "bb6cb83dd8f",
       "guideVersion": "0.1"
     }
   }

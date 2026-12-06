@@ -3,26 +3,79 @@ import {
   DataLoadError,
   GraphicsInitError,
   MapView,
+  type EnvironmentMode,
+  type LightingState,
   type MapStatus,
   type Quality,
   type Selection,
 } from '@my-town/engine';
 import { BuildingPanel } from './components/BuildingPanel';
+import { FacilityPanel } from './components/FacilityPanel';
 import { SearchBox } from './components/SearchBox';
 import { SourcesPanel } from './components/SourcesPanel';
 
 const TILES_BASE = import.meta.env.VITE_TILES_BASE_URL ?? '/tiles';
 
+/**
+ * 화면 시각. 주소에 ?time=2026-12-06T18:30 처럼 주면 그 시각부터 흐른다(밤 풍경 확인용). 없으면 지금.
+ * 태양·가로등 점등만 이 시각을 따르고 날씨는 지금 날씨다.
+ */
+function makeClock(): () => number {
+  const param = new URLSearchParams(window.location.search).get('time');
+  const start = param ? Date.parse(param) : NaN;
+  if (!Number.isFinite(start)) return Date.now;
+  const realStart = Date.now();
+  return () => start + (Date.now() - realStart);
+}
+
+function hhmm(ms: number): string {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** 가로등 상태 문구 (ADR-0016): 일몰 15분 전에 켜고 일출 15분 뒤에 끈다 */
+function lightingLabel(l: LightingState): string {
+  const next = l.nextChange === null ? '' : ` · ${hhmm(l.nextChange)}에 ${l.on ? '꺼짐' : '켜짐'}`;
+  return `가로등 ${l.on ? '켜짐' : '꺼짐'}${next}`;
+}
+
+/** 환경 모드 스위치 상태를 다음 방문에도 쓴다 */
+const ENVIRONMENT_KEY = 'mytown.environment';
+
+function savedEnvironment(): EnvironmentMode {
+  try {
+    return window.localStorage.getItem(ENVIRONMENT_KEY) === 'neutral' ? 'neutral' : 'live';
+  } catch {
+    return 'live'; // 저장소를 쓸 수 없는 브라우저(사생활 보호 모드 등)
+  }
+}
+
+function saveEnvironment(mode: EnvironmentMode): void {
+  try {
+    window.localStorage.setItem(ENVIRONMENT_KEY, mode);
+  } catch {
+    // 저장하지 못해도 이번 화면에는 적용된다
+  }
+}
+
 type Failure = { kind: 'graphics' | 'data'; message: string; detail?: string };
+
+function selectionTitle(s: Selection): string {
+  return s.kind === 'building' ? '건물 정보' : '시설 정보';
+}
 
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<MapView | null>(null);
   const [weather, setWeather] = useState('');
+  const [lighting, setLighting] = useState<LightingState | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [status, setStatus] = useState<MapStatus>({ loading: true, loadedTiles: 0, errors: [] });
   const [quality, setQuality] = useState<Quality>('auto');
+  const [environment, setEnvironment] = useState<EnvironmentMode>(savedEnvironment);
+  const environmentRef = useRef(environment); // 지도를 다시 만들 때(다시 시도) 지금 고른 모드로
+  environmentRef.current = environment;
   const [panelOpen, setPanelOpen] = useState(true);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -41,6 +94,9 @@ export function App() {
       },
       onStatus: setStatus,
       onWeather: setWeather,
+      onLighting: setLighting,
+      clock: makeClock(),
+      environment: environmentRef.current,
     })
       .then((v) => {
         if (disposed) return v.dispose();
@@ -72,7 +128,17 @@ export function App() {
     [view],
   );
 
+  const changeEnvironment = useCallback(
+    (mode: EnvironmentMode) => {
+      setEnvironment(mode);
+      saveEnvironment(mode);
+      view?.setEnvironment(mode);
+    },
+    [view],
+  );
+
   const release = view?.release.manifest;
+  const live = environment === 'live';
 
   return (
     <div className="app">
@@ -84,24 +150,42 @@ export function App() {
       </header>
 
       {selection && (
-        <aside className={`panel ${panelOpen ? 'open' : 'collapsed'}`} aria-label="건물 정보">
+        <aside className={`panel ${panelOpen ? 'open' : 'collapsed'}`} aria-label={selectionTitle(selection)}>
           <div className="panel-head">
-            <h2>건물 정보</h2>
+            <h2>{selectionTitle(selection)}</h2>
             <div className="panel-actions">
               <button type="button" onClick={() => setPanelOpen((o) => !o)} aria-expanded={panelOpen}>
                 {panelOpen ? '접기' : '펴기'}
               </button>
-              <button type="button" onClick={() => view?.clearSelection()} aria-label="건물 선택 해제">
+              <button type="button" onClick={() => view?.clearSelection()} aria-label="선택 해제">
                 닫기
               </button>
             </div>
           </div>
-          {panelOpen && <BuildingPanel info={selection.info} sources={release?.sources ?? []} />}
+          {panelOpen && (selection.kind === 'building'
+            ? <BuildingPanel info={selection.info} sources={release?.sources ?? []} />
+            : <FacilityPanel info={selection.info} sources={release?.sources ?? []} />)}
         </aside>
       )}
 
       <footer className="bottombar">
-        {view && weather && <span>{weather} · <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span>}
+        <label
+          className="env-switch"
+          title="켜면 보는 곳의 지금 시각에 맞춘 햇빛·그림자와 실제 날씨, 가로등 점등을 보여 줍니다. 끄면 시각·날씨와 무관한 한낮 기본 조명입니다."
+        >
+          <input
+            type="checkbox"
+            role="switch"
+            checked={live}
+            onChange={(e) => changeEnvironment(e.target.checked ? 'live' : 'neutral')}
+            disabled={!view}
+          />
+          실제 햇빛·날씨
+        </label>
+        {view && live && weather && <span className="weather">{weather} · <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span>}
+        {view && live && lighting && (
+          <span className="lighting" title="일몰 15분 전에 켜고 일출 15분 뒤에 끕니다">{lightingLabel(lighting)}</span>
+        )}
         <label className="quality">
           화질
           <select value={quality} onChange={(e) => changeQuality(e.target.value as Quality)} disabled={!view}>

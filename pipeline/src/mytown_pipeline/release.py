@@ -18,7 +18,7 @@ from pathlib import Path
 from . import GUIDE_VERSION, PIPELINE_VERSION
 from .crs import HORIZONTAL, VERTICAL
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 4  # 2: 시설 표 (ADR-0014), 3: 가로등·보안등 시설 종류와 주소 (ADR-0016), 4: 건물 외관 (ADR-0019)
 
 
 def _json_bytes(obj) -> bytes:

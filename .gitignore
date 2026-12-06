@@ -22,6 +22,8 @@ data/raw/**/*
 !data/raw/**/manifest.json
 data/build/
 data/cache/
+# 잠근 등고선 보관본 (ADR-0018). 잠금 기록 registers/contour-lock.json 만 Git에 둡니다
+data/contour-lock/
 apps/web/public/tiles/
 
 # 저장이 허용되지 않은 영상은 어디에도 두지 않습니다 (PR-08)

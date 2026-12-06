@@ -55,7 +55,8 @@ def repo(tmp_path: Path) -> Path:
             {"id": "LT_C_ADEMD_INFO", "name": "주변 동", "role": "neighbors"},
         ],
         "buildParams": {"tile_size_m": 256, "terrain_step_m": 16, "root_terrain_step_m": 64,
-                        "texture_m_per_px": 2.0, "root_texture_px": 256},
+                        "texture_m_per_px": 2.0, "root_texture_px": 256, "root_texture_m_per_px": 12.0, "far_texture_m_per_px": 24.0,
+                        "mid_terrain_steps_m": [32, 64], "mid_texture_m_per_px": [4.0, 8.0]},
     }, ensure_ascii=False), encoding="utf-8")
 
     raw = root / "data" / "raw" / "test-dong"

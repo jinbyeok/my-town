@@ -1,6 +1,6 @@
 import type { BuildingInfo, SourceEntry, Valued } from '@my-town/schema';
 
-function Value<T>({ v, format }: { v: Valued<T>; format?: (x: T) => string }) {
+export function Value<T>({ v, format }: { v: Valued<T>; format?: (x: T) => string }) {
   if (v.basis === 'missing' || v.value === null) {
     return <span className="missing">정보 없음</span>;
   }

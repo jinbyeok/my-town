@@ -1,5 +1,8 @@
 """지면 텍스처: 지표 피복·도로·수계·건물 바닥·공개 경계를 위에서 본 그림으로 그려 지형에 입힌다.
 
+도로는 도로폭 전체를 길가(보도 등) 색으로 칠한 뒤, 차도를 아스팔트 색으로 덮는다 (ADR-0011).
+차도 자료가 없으면 도로폭 전체가 차도다.
+
 지형 메시는 성긴 격자여도 도로 가장자리가 선명하게 보인다. 색과 질감은 화면 표현일 뿐
 자료 값이 아니므로 출처 구분 대상이 아니다. 지표 피복(ADR-0008)이 없으면 바탕은 한 가지 지면색이다.
 
@@ -21,9 +24,12 @@ COLORS = {
     "outside": (226, 226, 220),
     "ground": (214, 222, 196),
     "water": (150, 196, 228),
-    "road": (246, 244, 238),
-    "road_edge": (196, 192, 182),
-    "sidewalk": (232, 228, 219),
+    "road": (112, 113, 116),  # 아스팔트 차도
+    "road_edge": (206, 204, 198),  # 차도 가장자리(연석)
+    "roadside": (206, 198, 186),  # 도로폭 중 차도 밖 (보도·길어깨, 추정)
+    "median": (176, 176, 168),  # 분리대 (추정)
+    "unpaved": (192, 174, 142),  # 비포장 도로
+    "sidewalk": (214, 206, 192),
     "footprint": (204, 198, 186),
     "boundary": (120, 120, 120),
 }
@@ -92,22 +98,43 @@ def value_noise(x: np.ndarray, y: np.ndarray, cell: float) -> np.ndarray:
     return (v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy
 
 
+def noise_grid(cols: np.ndarray, rows: np.ndarray, cell: float) -> np.ndarray:
+    """value_noise(*np.meshgrid(cols, rows), cell) 과 비트 단위로 같은 값을 (len(rows), len(cols)) 로 낸다.
+
+    해시는 화소가 아니라 격자점마다 한 번, 가로 보간은 격자 줄마다 한 번만 계산한다. 화소마다 하는 연산의 순서와
+    피연산자는 value_noise 와 같아서 결과가 같다(AG-05). 격자 하나가 화소 수십 개를 덮으므로 훨씬 빠르다.
+    """
+    gx, gy = cols / cell, rows / cell
+    ix, iy = np.floor(gx), np.floor(gy)
+    fx, fy = gx - ix, gy - iy
+    fx = fx * fx * (3 - 2 * fx)
+    fy = fy * fy * (3 - 2 * fy)
+    ix, iy = ix.astype(np.int64), iy.astype(np.int64)
+    x0, y0 = int(ix.min()), int(iy.min())
+    lattice = _hash01(np.arange(x0, int(ix.max()) + 2)[None, :], np.arange(y0, int(iy.max()) + 2)[:, None])
+    cx, cy = ix - x0, iy - y0
+    across = lattice[:, cx] * (1 - fx) + lattice[:, cx + 1] * fx  # (격자 줄, 화소 칸)
+    fy = fy[:, None]
+    return across[cy] * (1 - fy) + across[cy + 1] * fy
+
+
 def render_ground(
     extent: tuple[float, float, float, float],
-    size_px: int,
+    size_px: int | tuple[int, int],
     layers: dict,
     origin: tuple[float, float] = (0.0, 0.0),
 ) -> bytes:
-    """layers: landcover({종류: 도형}), water, roads, sidewalks, footprints (지역 좌표 shapely 도형),
-    boundaries (동 경계선). origin: 지역 원점의 EPSG:5179 좌표 (질감 잡음을 절대 좌표에 맞춘다).
+    """layers: landcover({종류: 도형}), water, roads(도로폭 전체), carriageway(차도, 없으면 roads 전체),
+    median, unpaved, sidewalks, footprints (지역 좌표 shapely 도형), boundaries (동 경계선). origin: 지역 원점의 EPSG:5179 좌표 (질감 잡음을 절대 좌표에 맞춘다).
 
     어느 칸을 그릴지는 지형 메시가 정하므로(동 소유 칸만), 텍스처는 이웃 동과 같은 규칙으로 같은
     그림을 그린다 — 경계 칸에서도 이웃 동 텍스처와 이어진다.
     """
     minx, miny, maxx, maxy = extent
-    s = size_px * SUPERSAMPLE
-    sx = s / (maxx - minx)
-    sy = s / (maxy - miny)
+    w_px, h_px = (size_px, size_px) if isinstance(size_px, int) else size_px
+    sw, sh = w_px * SUPERSAMPLE, h_px * SUPERSAMPLE
+    sx = sw / (maxx - minx)
+    sy = sh / (maxy - miny)
     tile_box = shapely.box(minx, miny, maxx, maxy)
     clip = tile_box.buffer(4)
 
@@ -120,7 +147,7 @@ def render_ground(
         geom = geom.intersection(clip)
         if geom.is_empty:
             return None
-        m = Image.new("1", (s, s), 0)
+        m = Image.new("1", (sw, sh), 0)
         d = ImageDraw.Draw(m)
         drawn = False
         for poly in _rings(geom):
@@ -132,7 +159,7 @@ def render_ground(
 
     # 1) 바탕: 지표 피복 종류 번호(0 = 피복 없음)
     landcover = layers.get("landcover") or {}
-    kinds = Image.new("L", (s, s), 0)
+    kinds = Image.new("L", (sw, sh), 0)
     for idx, cls in enumerate(CLASS_ORDER, start=1):
         g = landcover.get(cls)
         if g is None:
@@ -143,26 +170,25 @@ def render_ground(
     kind = np.asarray(kinds)
     lut = np.array([COLORS["ground"]] + [LANDCOVER_COLORS[c] for c in CLASS_ORDER], dtype=np.float64)
     amp_lut = np.array([0.0] + [TEXTURE_AMPLITUDE.get(c, 0.0) for c in CLASS_ORDER])
-    m_per_px = (maxx - minx) / s
+    m_per_px = (maxx - minx) / sw
     octaves = [(cell, w) for cell, w in NOISE_OCTAVES if cell >= 4 * m_per_px]
     wsum = sum(w for _, w in octaves)
-    cols = minx + origin[0] + (np.arange(s) + 0.5) / sx
-    rgb = np.empty((s, s, 3), dtype=np.uint8)
-    for r0 in range(0, s, 256):  # 줄 묶음으로 나눠 메모리를 묶어 둔다
-        r1 = min(s, r0 + 256)
+    cols = minx + origin[0] + (np.arange(sw) + 0.5) / sx
+    rgb = np.empty((sh, sw, 3), dtype=np.uint8)
+    for r0 in range(0, sh, 256):  # 줄 묶음으로 나눠 메모리를 묶어 둔다
+        r1 = min(sh, r0 + 256)
         k = kind[r0:r1]
         amp = amp_lut[k]
         if octaves and amp.any():
             rows = maxy + origin[1] - (np.arange(r0, r1) + 0.5) / sy
-            gx, gy = np.meshgrid(cols, rows)
-            n = sum(w * value_noise(gx, gy, cell) for cell, w in octaves) / wsum
+            n = sum(w * noise_grid(cols, rows, cell) for cell, w in octaves) / wsum
             c = lut[k] * (1.0 + amp * (n - 0.5) * 2.0)[..., None]
             rgb[r0:r1] = np.clip(np.rint(c), 0, 255).astype(np.uint8)
         else:
             rgb[r0:r1] = lut[k].astype(np.uint8)
     img = Image.fromarray(rgb, "RGB")
 
-    # 2) 브이월드 지물 (정본): 보도 → 도로 → 하천 → 건물 바닥
+    # 2) 브이월드 지물 (정본): 길가 → 보도 → 차도 → 분리대·비포장 → 하천 → 건물 바닥
     def fill(geom, color):
         if geom is None or geom.is_empty:
             return
@@ -170,11 +196,17 @@ def render_ground(
         if m is not None:
             img.paste(color, mask=m)
 
-    fill(layers.get("sidewalks"), COLORS["sidewalk"])
     roads = layers.get("roads")
-    if roads is not None and not roads.is_empty:
-        fill(roads.buffer(0.6), COLORS["road_edge"])
-        fill(roads, COLORS["road"])
+    carriage = layers.get("carriageway")
+    if carriage is None:
+        carriage = roads
+    fill(roads, COLORS["roadside"])
+    fill(layers.get("sidewalks"), COLORS["sidewalk"])
+    if carriage is not None and not carriage.is_empty:
+        fill(carriage.buffer(0.3), COLORS["road_edge"])
+        fill(carriage, COLORS["road"])
+    fill(layers.get("median"), COLORS["median"])
+    fill(layers.get("unpaved"), COLORS["unpaved"])
     fill(layers.get("water"), COLORS["water"])
     fill(layers.get("footprints"), COLORS["footprint"])
 
@@ -186,7 +218,7 @@ def render_ground(
             if part.geom_type == "LineString" and len(part.coords) > 1:
                 draw.line(px(part.coords), fill=COLORS["boundary"], width=max(2, SUPERSAMPLE * 2))
 
-    img = img.resize((size_px, size_px), Image.LANCZOS)
+    img = img.resize((w_px, h_px), Image.LANCZOS)
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)
     return buf.getvalue()

@@ -1,0 +1,492 @@
+{
+ "version": 1,
+ "rule": "운영자 승인 없이 등고선(지형 표고)을 바꾸지 않습니다 (ADR-0018). 수정이 필요하면 먼저 운영자에게 묻고, 승인받은 뒤에만 --replace 로 다시 잠급니다.",
+ "release": "rc42696c8c7",
+ "algorithm": "contour-laplace-v2",
+ "params": {
+  "block_m": 2048,
+  "cell_m": 4,
+  "margin_m": 512,
+  "densify_m": 2.0,
+  "coarse_levels": 5,
+  "fine_iters": 60,
+  "omega": 1.85,
+  "min_points": 50,
+  "road_release_m": 24.0,
+  "road_max_spread_m": 1.5
+ },
+ "terrain": {
+  "terrain_step_m": 8.0,
+  "root_terrain_step_m": 32.0,
+  "far_terrain_step_m": 64.0,
+  "mid_terrain_steps_m": [
+   16.0,
+   32.0
+  ]
+ },
+ "store": "data/contour-lock/dem",
+ "blocks": {
+  "467,941": {
+   "key": "71f7e7b2f26ce177c48c6f3a2b0d0f71f15cbe014ce0a72f282481f33ecad180",
+   "grid": "da093e5f2281db63286802fe2edd4ea6ff9e3ff61db8698acf6a272736d0404c",
+   "points": 578983,
+   "roadPoints": 0
+  },
+  "467,942": {
+   "key": "3926caea8dafeea1d2f4be6631ca909aaefb5b846adc26c66a505d13e4cd9197",
+   "grid": "4eb60023287ed775d3a49401f92b53d3994139023b6b084bbddb1f45e66e89d3",
+   "points": 377191,
+   "roadPoints": 0
+  },
+  "467,943": {
+   "key": "3c5e30e46161479cddff66ce0dee7ea4d9468360deb37ae269250b9bc19342c9",
+   "grid": "88aa0a7b79b80ce2861e1aca1bee93a7e9eaef319e27d38deaf273219649ead4",
+   "points": 359548,
+   "roadPoints": 2280
+  },
+  "467,944": {
+   "key": "4e37dff45073f7a11daff55c76c943b0db5e91e538b3273af5a6628b6441aae8",
+   "grid": "027816b8d181f5066adb1eb7e1dc3f27ea61a2f97937131568d7ae885c647ad3",
+   "points": 417058,
+   "roadPoints": 529
+  },
+  "467,945": {
+   "key": "83ac062f671c054afeaf00aef4831b9ae1d17bc234174ded3c06a2411fcd7270",
+   "grid": "9a3cf37019b652906138a5d7faf8a6efbe9276819506c659483f4f3c9178168b",
+   "points": 351651,
+   "roadPoints": 0
+  },
+  "467,946": {
+   "key": "e87a1cc3cf4d042584abcfd98990f7fed0b3b1affe7f1106ec1bdfef195ec86a",
+   "grid": "11d7c26841a57f8e2ca67d55f9064721624eb2cc63cb26772eba23e6ec6e67e8",
+   "points": 221881,
+   "roadPoints": 0
+  },
+  "467,947": {
+   "key": "38f6394aec92a76d7d70fc664a84f6e37230aa84f4d2b117e9816d50f4932f96",
+   "grid": "49e622f986853c6ebf3f25fea52219533c78a85f6e8337e0d62f35530952aae5",
+   "points": 313145,
+   "roadPoints": 0
+  },
+  "468,941": {
+   "key": "9408f69533463aa43d7777f4a7bcd6153801c35d4c337fa2f243cc2f7ac47978",
+   "grid": "e6d8da24ec937e95a1126801e31dd78e997286cbf527fc4fb505ed7023eb031a",
+   "points": 492871,
+   "roadPoints": 0
+  },
+  "468,942": {
+   "key": "25bbd6d6318f27a10e0e36ba3183176faffa31c638c84beb45214800f9fbb985",
+   "grid": "90c31562d037109580a8a85432bc10839c8761282ad849049472b0c3b25578a5",
+   "points": 351065,
+   "roadPoints": 0
+  },
+  "468,943": {
+   "key": "33f1d3c5173a66a7adb1761508100d499ec83973bc969c0e85edac819e25186e",
+   "grid": "7be9909d3caba0b5fc62a83943bd1039234c1b898e4a8fc8a08704f1cb6e5271",
+   "points": 401122,
+   "roadPoints": 23629
+  },
+  "468,944": {
+   "key": "5a92a4a82712c81361c10409d27fde71247c36548055b4a8522467e1f46880d5",
+   "grid": "5a32b79dd2c385f54af7c55c5ebf4881bd82804b7dad9775c2929315abd46298",
+   "points": 547559,
+   "roadPoints": 13260
+  },
+  "468,945": {
+   "key": "be9498ed77c8e2b71a5e87169872baee1c2f8fa76d58f82a16b8d64f537de7e6",
+   "grid": "d866a72a2800e141c2b217c3d247c55a3ed432e81b0d83934537bf1552a631fd",
+   "points": 551090,
+   "roadPoints": 0
+  },
+  "468,946": {
+   "key": "204566eb01f0addae80540138ba6ccef50f5f6bdce5692b99a9f92fcbfd7a5c5",
+   "grid": "79820378a590c02a539e71b575477b0bcda78ca25c0718fee5602bd97f02121e",
+   "points": 376089,
+   "roadPoints": 12340
+  },
+  "468,947": {
+   "key": "b16751c6e0024eacfe5e39de3e638085d8ef013bc193d924835ffc63fea85ec1",
+   "grid": "491a9fc0da015c478d55f68e72beffcc6fae9b3477345f4bfa07e0cb4f4592b3",
+   "points": 216749,
+   "roadPoints": 4949
+  },
+  "469,940": {
+   "key": "ec9db36b41e3b55f94746f862dba508baefa43a0dfc18bc3263318c3de1d38f1",
+   "grid": "bd837e7cdf69dc2af8b14292d680af6581c688229b56b20db617b60be87ba1a7",
+   "points": 363827,
+   "roadPoints": 0
+  },
+  "469,941": {
+   "key": "9bf8e80872f1b59085638025a821c6681aec62b26bbb7c24088ac16a55515dec",
+   "grid": "b6627fffc61715daa49515472a45e94b63234c1a31b40b0a01ba54db9d4ecc14",
+   "points": 406343,
+   "roadPoints": 4585
+  },
+  "469,942": {
+   "key": "528e743695e1b716d70c59eb2833fb332ae4f058d2f69f99b5afeb0493b9d8e6",
+   "grid": "83cfacd41a7b00d29841a3255078b926fc8ec8ca1c6479c835b95db6faff3a5c",
+   "points": 376367,
+   "roadPoints": 6543
+  },
+  "469,943": {
+   "key": "678483f1bb6acbd935b9723efe5a2d92db948b0cf37fcb2efdabc97ad14883fd",
+   "grid": "9836c7896e04827bf9b52d310afaa2d5565a879c10ac4903ba0e6c130384cff7",
+   "points": 369941,
+   "roadPoints": 42760
+  },
+  "469,944": {
+   "key": "f8619eba7bb06224ec1034d4448a5e9a2f6e4be7c650f155bdc1cb7a825234cb",
+   "grid": "1668a01e9799e0c7d73a411d33925edd2f87db41a76989d1b67eaaf0c93ccd0a",
+   "points": 464549,
+   "roadPoints": 37270
+  },
+  "469,945": {
+   "key": "bc7c26af44662208eff3f1c357550c4f691d84ff336bedc293276a4074c79cf4",
+   "grid": "b7fec3b3c5c5d4f3e9a1b8165091e4c7faa2f8c9c663f1e426bf7fa264478af5",
+   "points": 434445,
+   "roadPoints": 27534
+  },
+  "469,946": {
+   "key": "840e7d5d2c25bf8a9eebf91bb1c73b9a8c5fdcfb3a06ffc76432f72a3b214348",
+   "grid": "d9ac6411d908a9e48311e0ccd15432b7d84ae646cf0b3ca2b07275bf1642521d",
+   "points": 345403,
+   "roadPoints": 26823
+  },
+  "469,947": {
+   "key": "da71d54fd0c2c39b7c0af09edead0afe5b09dc8c478c7ac0e8ab9f0ca6285a6d",
+   "grid": "98b2a546902ae68664492ed81998c8d99e155bd25e1c27cf672f0d4a565bcbe1",
+   "points": 336068,
+   "roadPoints": 4942
+  },
+  "470,939": {
+   "key": "6cbd8fe3478282920caa9bf810ea7d122dded06451d372ae4f6f95089037a477",
+   "grid": "b4eef1438a4481e6d7330ca539a2b91903b73b055f077b9fb96f2f71a51c9e8f",
+   "points": 169962,
+   "roadPoints": 460
+  },
+  "470,940": {
+   "key": "901207a32bcddb27a65853a0e4d303e92f74a6141f9e01a4e5a98b60e5be2408",
+   "grid": "9fd0dfb74e939e08daa7985f65f1772d93b3eadf7ad6a0fb29b8082b1cd5aee9",
+   "points": 239040,
+   "roadPoints": 28093
+  },
+  "470,941": {
+   "key": "38583fc62277dbb39789a19db3abf898e201ab2f6256e14b76bbd9c27e364e04",
+   "grid": "c3009430ccee33f3ccd6a017bfcd106894ab8df6f608d0cbe3eed1665359d126",
+   "points": 312782,
+   "roadPoints": 58451
+  },
+  "470,942": {
+   "key": "a5185ca384ba7dc93598b5b63df43742cda516c8efcafd81c8ed73d1a2d10b7b",
+   "grid": "859e94fc2d494f8f520d2ae7af301efc3f2f2d2c976c15ff422ddcf03ec40776",
+   "points": 341232,
+   "roadPoints": 69777
+  },
+  "470,943": {
+   "key": "f54c14952ceedf5a80477ec587f3fab250e1c0c986ec3457ea05c43d91cf9407",
+   "grid": "2c148ef3c94056a51c19a50a2fee69ad607c07f5e426a3ddfc97f5974996e314",
+   "points": 256789,
+   "roadPoints": 90170
+  },
+  "470,944": {
+   "key": "1c0d62512966e79e277f6d98e96973ea943a141aea2aebada7c6c5cd1ee7df3b",
+   "grid": "079e36cfa0d140b0abaad8bcc02aea01cdf45057ccbd82017bd13a8d714bf170",
+   "points": 280988,
+   "roadPoints": 150115
+  },
+  "470,945": {
+   "key": "c214d0308f6ac189ba4d0c04143d453f9015f206b3c45bb7edfe0c557e8ab9b0",
+   "grid": "3ae1cfdf58fcbcb82f59f70299a177c7eb65d7f11c8529fecf82b23a80f356ee",
+   "points": 293820,
+   "roadPoints": 68386
+  },
+  "470,946": {
+   "key": "e53b23d1baf4ace4575c7ada2e1f9d614b94c126c82eb677c359d260239352a2",
+   "grid": "b2502bacccda31cfea9e02585511b12b75f5290e9ae49c03c9ecfef013306c8e",
+   "points": 332628,
+   "roadPoints": 22142
+  },
+  "470,947": {
+   "key": "c5a17eb296632ce815d0c01fb6d64c6a376a0208a5cc5e19e783e7f8bdf1f3f0",
+   "grid": "f388b47e12c2aa7de6bdd8c647e48a9b5bf16c113bc44b67a2dcac50203594c4",
+   "points": 321325,
+   "roadPoints": 1771
+  },
+  "470,948": {
+   "key": "8b9e178d64ac89c8c2919695f6b759c4bca3cb1d17e8cb010a294b4c87366ca8",
+   "grid": "a10fdf94983de4e7904d65970ff5f543b65475a379864a72290fd4ca7fab9ff6",
+   "points": 293213,
+   "roadPoints": 0
+  },
+  "471,939": {
+   "key": "8cf185ca604088360aab03a167a28a3caefa1a57c70ed701cef3ea5e23072f25",
+   "grid": "4086c771f67ab06a74d939e75f33940be83c0b1f71ab66711fb7fdf6900da26b",
+   "points": 192437,
+   "roadPoints": 460
+  },
+  "471,940": {
+   "key": "94b8475d7b62ac913c994171269a26b623705fe9be7475f28bfed9a0b4335bb5",
+   "grid": "51c5abf2c1eb26c1f669d16cc21a293d5b0c99e69e07f94eacdfadba960210e6",
+   "points": 144973,
+   "roadPoints": 28093
+  },
+  "471,941": {
+   "key": "a3d7d004f3cdd3b9b74a3ae365b11041000d2773bc74920bfd62703dc3161ef1",
+   "grid": "823b89026fd25dc83298cabafa69ca20c4f13540e4c9ba4d6bddb95e21cde53b",
+   "points": 185472,
+   "roadPoints": 58451
+  },
+  "471,942": {
+   "key": "d6a4e8e091b5aa4423d91df0d1a34e766944b03d7f796d9a9779d23bdd9b45fc",
+   "grid": "3522a18ba65415ab3a3fdbf23655066e34827e9f1876f1062f36faac8aa791a5",
+   "points": 144602,
+   "roadPoints": 79563
+  },
+  "471,943": {
+   "key": "f2bad4c3ac336192cb39a00c4da250ee034c3734a860cc69690ed14b9ec5e938",
+   "grid": "74647304fe32580c5a154694ee6468b231b552d64db001807307c050f41f0b29",
+   "points": 121907,
+   "roadPoints": 176611
+  },
+  "471,944": {
+   "key": "762fa8c45c872837daf56185d2c2aa3385351b49bfd3550afd24c5a60e3ddde3",
+   "grid": "163f696e66114ff2277aee03f6a7dc5d0c711f119c85f8ff3dc23fb02d9804f2",
+   "points": 139071,
+   "roadPoints": 212687
+  },
+  "471,945": {
+   "key": "e72b1e4d77519e322abee1b2a12894c64a73333d04ec01957616f18c9219bf46",
+   "grid": "39b1ab7dfa4813349979e7cc3f92896099e3c8baa5c69808a988466500f14f40",
+   "points": 174671,
+   "roadPoints": 107735
+  },
+  "471,946": {
+   "key": "faaac34e2c2ca3c33a953891500c6dc75bfb6b84ba9a99d84e2d8e35bbfe33e1",
+   "grid": "cd0e4482a4f51208d273c831df6f502db75016d17181a67c4643b401c5acaa06",
+   "points": 275170,
+   "roadPoints": 84983
+  },
+  "471,947": {
+   "key": "1ff94226258fda0a4f78f0e808c7338ddb4ea54601e5428a9a33b31211995738",
+   "grid": "25455f01a1c5dd3944c568024df3621ec04a98bbf525e781261717248855d586",
+   "points": 220184,
+   "roadPoints": 65428
+  },
+  "471,948": {
+   "key": "b309e1abfe2660d7204041ec50e49231fefcb1eaa29aac5b3b842bb3dfaeebb1",
+   "grid": "ec8723317c511f2b8957aa8ebffea63aa4e9408613101e23581258cda5c48c22",
+   "points": 138407,
+   "roadPoints": 15384
+  },
+  "472,939": {
+   "key": "ce3ed4c56fd4350986764030f5874963d1175e9263458b59c382de8fd01d8c28",
+   "grid": "3dce58a866def8eff1b085c1352d09de03537bc8f052f9752b72b1bfb0fa309c",
+   "points": 384510,
+   "roadPoints": 0
+  },
+  "472,940": {
+   "key": "95a12775bc9f0c26021c8997d463361bb517c12ab5a8a3cfbd5b15343b31133b",
+   "grid": "dc3f5eb35e23ef636f472be5f0f7fb29a33ee95005f1ddc704565e7f7e96cc8c",
+   "points": 391290,
+   "roadPoints": 0
+  },
+  "472,941": {
+   "key": "40651545f6ae251a7dd82d78a53e031fb7e8d61ff7034ccd9db46ad19082ef04",
+   "grid": "854dc71f286b65d6b6756a9b38505b13e50053725b4ad752ee9d9e814d04d830",
+   "points": 366685,
+   "roadPoints": 4429
+  },
+  "472,942": {
+   "key": "33e27923d6f0654213376488e5a9d549af6265a98d506a7c095fddca177796e7",
+   "grid": "1ed2c187351fc5739e5eeb4a27855a605264f1e37fd07d20a3df1720986e2315",
+   "points": 192261,
+   "roadPoints": 21121
+  },
+  "472,943": {
+   "key": "ed32321c3c4bb1463b99dc60577c98f013b1e215a029ccd0ef7384a3c713b9b3",
+   "grid": "65d8ce2b46fece4b8a759451d6bc869c36ba1688ba3c3459d0bbcaa953e9c437",
+   "points": 189728,
+   "roadPoints": 36518
+  },
+  "472,944": {
+   "key": "a89b323cc6869ab718569e45dedb96881301553a7a4d8f1dbf5614289a2a91e7",
+   "grid": "e26450f752f25a8801a46a43d8d9f81f48e38aedf18c492e0a742c5d6214d446",
+   "points": 180486,
+   "roadPoints": 40061
+  },
+  "472,945": {
+   "key": "51bf760d0072eba3cd50b18b20d281213d02935bc1196a7a38e60353a5c12279",
+   "grid": "957ccc3fe8adf96b0cb82d9f2b4c4a45772d7262366d1be604d6d3fb650f1061",
+   "points": 162157,
+   "roadPoints": 91143
+  },
+  "472,946": {
+   "key": "01afa5409587fe6880b29e186b42717d096bdf2b83c6f97ce0d4854c6aa61d39",
+   "grid": "152c087260d9a3ba2aa8fc06da246f2e60e05086168e8c0d7f369cd6f41ec736",
+   "points": 228289,
+   "roadPoints": 63747
+  },
+  "472,947": {
+   "key": "d58f04c3d5a46fc7c087668fc4371a840bfb08891d42f8a5fe9ba19b8e1efbc7",
+   "grid": "7ebcca9c50910fdf06c798c3667cfc44b72f12c5b656346c2baf7028d5bc58af",
+   "points": 192247,
+   "roadPoints": 74441
+  },
+  "472,948": {
+   "key": "f2dc2fd1934839eaf9bb415cbff8d19a0150ddfbe8007482e8afaf348147ece5",
+   "grid": "c2280e80894b938c46b60445da4b19d591cb0224fe72cc95db4dc9518fabf755",
+   "points": 91551,
+   "roadPoints": 32007
+  },
+  "473,939": {
+   "key": "b94e43d5c4c9a5333b3dd323a9facdab04e5aa6016f172c158839d1221189a60",
+   "grid": "015fd39b45fbca9043729d95349dcb9eac6a4c2d3370df87cdddc16c73da3636",
+   "points": 393438,
+   "roadPoints": 0
+  },
+  "473,940": {
+   "key": "fab5fb60b608b9d965a13cf18e6910d82de8c33f6fcec4ec80fcd4f0f4005cff",
+   "grid": "c419397887fde648404d6c44bd0ac2706ec39775f358308b928cc8d7d604fed8",
+   "points": 393981,
+   "roadPoints": 0
+  },
+  "473,941": {
+   "key": "937a9cb5a06b56eb0adf8317b7887c3d62631d9271f7da625023fce81926ccbe",
+   "grid": "e8d742eec2f2d574a57fd4bdced191ae92a582a480210d99b6ccd29dada14d0f",
+   "points": 370203,
+   "roadPoints": 7630
+  },
+  "473,942": {
+   "key": "3551c34acdbc84ea7d6d6f9b4c4bfd048144b451e444f45732bdf86dbe1ad27d",
+   "grid": "66e02dd3a265aa3c18c13c60f4387178708161b91af7835fcbd5273c958ed1c1",
+   "points": 316273,
+   "roadPoints": 15321
+  },
+  "473,943": {
+   "key": "12a29493e06fe544a8b6068bf5957e0bc48da9f3df667fb4e3f5b01155014e55",
+   "grid": "3361cb152682266c8b352e71eba7bc4223128b4ebf5e95c70a8f81252916f7b9",
+   "points": 359272,
+   "roadPoints": 64
+  },
+  "473,944": {
+   "key": "695c615de63f1cf972f67e477eff957e9707afa5d0ca0008682c31b1590e52ca",
+   "grid": "fe6b3feb33dca9cd1f008ffa02d92ee946a8fa8252d4a2d0fe3136ea17d7ad4e",
+   "points": 353627,
+   "roadPoints": 8535
+  },
+  "473,945": {
+   "key": "1209c04e70e6b72043b10caed16510e5f6503f5fb2faeb360e4f22b4996b0ff1",
+   "grid": "4dea66923d9b683f741545acb5e8271dab061fce42cdecde31ea077d90048b3d",
+   "points": 281889,
+   "roadPoints": 17927
+  },
+  "473,946": {
+   "key": "3668816a868ca9f3e4be9fce386b146aa1b93f329bfa155531a4306bd1055e77",
+   "grid": "51a15796164af3afbf6d238786c6a2dffb081b94fec5466f46dafdc090b34083",
+   "points": 256784,
+   "roadPoints": 0
+  },
+  "473,947": {
+   "key": "2df03c1456d096b7db4584b9a1070dbda4fdd78cd2195705128f6cb40dece0b1",
+   "grid": "27af9651c3e62570d50c2aca2a92ad1fe0ee1cfc7ffb1918e4b6ccb4822b92cb",
+   "points": 324353,
+   "roadPoints": 13383
+  },
+  "473,948": {
+   "key": "8791d3102fe36a295bfd3db2cbfdc478e1f107d056b4601e7205173d61eca156",
+   "grid": "6153fa753949e1e65aa4a1a7413ce0097ca2576482be195fc37b79e0d481b6fa",
+   "points": 278209,
+   "roadPoints": 7049
+  },
+  "474,941": {
+   "key": "2e099f5f92e14eeeb9b040250fe6d11de15afa1b33d03845f56c5dfccc3c9ad0",
+   "grid": "fbc75594efa9622d618cd2ecacf47e8ebde0faecf046937319074b0d6f0604b2",
+   "points": 372300,
+   "roadPoints": 0
+  },
+  "474,942": {
+   "key": "2e361572b6b9c78501a3edd75ea65b8708949d3fd9119504f77f5cbe4ea3436f",
+   "grid": "0031cd648b3707caf15385f48ad6785ea81371aabd6d8473d1aff162c41b6f97",
+   "points": 430419,
+   "roadPoints": 0
+  },
+  "474,943": {
+   "key": "25f6c84f711e424cc83ef9946066373b51bc8dc7bb698ef178ce845676c5996c",
+   "grid": "b913c1656aaa8a2e7da66a68f6682cbdd4033ddf73dded20cd5e7d2097035f3e",
+   "points": 438631,
+   "roadPoints": 0
+  },
+  "474,944": {
+   "key": "59704332b48cdcb18e15198c6c5ab7e5cd4ff1437e4f27e367ebd2400adabd50",
+   "grid": "dd82c0093b28c61de580e0cab64bb44368f271907010a110a41f4890ea2e789c",
+   "points": 491506,
+   "roadPoints": 2937
+  },
+  "474,945": {
+   "key": "d70afc1092ac750e1c266b8ca3b71f8810fa6793af25eb3a795c08779a307d81",
+   "grid": "63780d91dcceb75c59edce81284d5f09e02fbea83c2caadccedd6cb7b98cc596",
+   "points": 453769,
+   "roadPoints": 1589
+  },
+  "474,946": {
+   "key": "d869ee2dae5147156723d7c8cf5c2d8bc1bfb102a87078500151131a65bc7f2e",
+   "grid": "80eb3ba597ebdeead7304c92ff9509d6c936398dd5ce209a4bcd4c2c9fb5b082",
+   "points": 438162,
+   "roadPoints": 0
+  },
+  "474,947": {
+   "key": "fc92cf00dc13ae78aec4e7ada2b0eaac5826e1c2edf38709215a9f17b82102d4",
+   "grid": "26380aaca6cb3c244895245bb90035436f2be8659698f82ab422bc5e4468a4ca",
+   "points": 499779,
+   "roadPoints": 3447
+  },
+  "474,948": {
+   "key": "90d9445c21fcfff64e1b76c5ea89c2f563bfd7fc3c238369b8737b19ab1ecf09",
+   "grid": "95c1b4b844f636151bad1a166d8c87ae6d71e72a32dd1c802ce353dcd84644da",
+   "points": 502298,
+   "roadPoints": 3328
+  },
+  "475,942": {
+   "key": "50c915f4404b80729e1cd1e4f7bc9b69388f3d0787afb540b8b64871eb287b6b",
+   "grid": "e6d9001cdf1af2ba2148766f88e85a81fa4b2110cacface691faf0164c69bbe9",
+   "points": 472861,
+   "roadPoints": 0
+  },
+  "475,943": {
+   "key": "563ae69addcd79ad9ed08c53f37e0dd6fc9fc3df998b395ee1a7cab4a9cdef78",
+   "grid": "43122c03d2bf8be13f29379fe781f7da015e0560cde1fa7f0cf157692c025525",
+   "points": 489215,
+   "roadPoints": 0
+  },
+  "475,944": {
+   "key": "d897b1cf9f7ef237c6b39ebcf298ef4c1c6c00911945207a23522548ee3022af",
+   "grid": "0d83ad5a30631cebd39f1ac01fad0570adf15ff97ecb4d76de0fd4a90f593804",
+   "points": 468780,
+   "roadPoints": 0
+  },
+  "475,945": {
+   "key": "dd8917fcd59274db8efd3c719eb7ced0f7e39185b6da32b0f66a09d4ad9e5c2b",
+   "grid": "3c6e4e5767ca9aa1b0a8146e32789a2eb09a479f6ab2ba3772a0c511080196c8",
+   "points": 521862,
+   "roadPoints": 0
+  },
+  "475,946": {
+   "key": "97a8752c50e03e8ae9868f8d767348ec4b0c09d17c0f185f6156f3f3a4527538",
+   "grid": "56e28c89c7a71a1f1a18ddf18cd66c0d4a6415148b8b692097de318fcee62e89",
+   "points": 525829,
+   "roadPoints": 0
+  },
+  "475,947": {
+   "key": "9b38d8715727106768523ade24e7bc734dad7d6145532c9b4860fb41f3125b1e",
+   "grid": "7b540663ed23f1b8b03f4d0f0488f51a2314e16df4857f542a48447c9c0ae08d",
+   "points": 459355,
+   "roadPoints": 0
+  },
+  "475,948": {
+   "key": "36659e77d3bb0a7611551afed6a5422c6987ab79708d4d96876c5a4ede466d43",
+   "grid": "cd113381639ae81915adc09533c3514b11ed78f541980206babd77dd00b87515",
+   "points": 461256,
+   "roadPoints": 0
+  }
+ }
+}

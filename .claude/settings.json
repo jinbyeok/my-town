@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-contours.mjs\"",
+            "timeout": 10,
+            "statusMessage": "등고선 보호 확인"
+          }
+        ]
+      }
+    ]
+  }
+}
