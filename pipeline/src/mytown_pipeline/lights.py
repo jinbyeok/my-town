@@ -1,8 +1,9 @@
 """가로등·보안등 (ADR-0016): 재난안전데이터 공유플랫폼 공통POI 위치 → 좌표 검사 → 등주·등기구 모형과 밤 불빛 자리.
 
-원자료는 전국 한 벌이다(data/raw/_shared/safetydata/<자료>/pages/*.json.gz, tools/fetch-safetydata.mjs).
-제작 전에 한 번 EPSG:5179 4,096 m 칸으로 나눈 색인(data/cache/safetydata)을 만들고, 동마다 필요한 칸만 읽는다.
-동 빌드의 입력 해시에는 읽은 칸 파일만 들어가므로, 먼 지역 자료가 바뀌어도 이 동을 다시 만들지 않는다.
+원자료는 동별로 받은 쪽 묶음(data/raw/_shared/safetydata/<자료>/emd/<읍면동코드>/pages/*.json.gz, 요청 변수 emdCd)이나
+전국 한 벌(<자료>/pages/)이다(tools/fetch-safetydata.mjs). 제작 전에 다 받은 묶음을 모아 EPSG:5179 4,096 m 칸으로 나눈
+색인(data/cache/safetydata)을 만들고, 동마다 필요한 칸만 읽는다. 동 빌드는 자기 동 코드를 받았을 때(또는 전국을 받았을 때)만
+등을 놓고, 입력 해시에는 이 동에 속한 점과 받은 날만 넣는다 — 다른 동 자료를 더 받아도 이 동은 다시 만들지 않는다(DR-05).
 
 - 좌표계는 값 범위로 판별한다(경위도·EPSG:3857·EPSG:5179). 판별하지 못하면 멈춘다.
 - 좌표 검사(제작 지침 2절): 동 안 점의 도로중심선까지 거리 중앙값과 건물 안에 찍힌 비율. 기준을 넘으면 그 동에는
@@ -36,7 +37,7 @@ from .sources import FieldPick, sha256_file
 SHARED_DIR = "data/raw/_shared/safetydata"
 CACHE_DIR = "safetydata"
 SOURCE_ID = "mois-safetydata-poi"
-INDEX_ALGORITHM = "safetydata-cells-v1"
+INDEX_ALGORITHM = "safetydata-cells-v2"
 CELL_M = 4096.0
 FLUSH_PAGES = 100  # 이만큼 쪽을 읽을 때마다 칸별 임시 파일에 덧붙인다 (전국 자료를 메모리에 다 들지 않게)
 
@@ -54,12 +55,14 @@ KINDS = (
     LightKind("securitylights", "securityLight", "보안등", "DSSP-IF-00083"),
 )
 
-# 원자료 항목 이름 후보 (소문자). 공개된 사용 예의 이름(SN, XMAP_CRTS, YMAP_CRTS, ROAD_NM_ADDR, FCLT_TYPE)이 먼저다.
+# 원자료 항목 이름 후보 (소문자). 공식 명세(2026-12-08 확인)의 이름이 먼저다.
 ID_FIELDS = ("sn", "fclt_mng_no", "mng_no", "id")
 X_FIELDS = ("xmap_crts", "lot", "lo", "longitude", "경도")
 Y_FIELDS = ("ymap_crts", "lat", "la", "latitude", "위도")
+# 주소는 행마다 값이 있는 첫 항목 (도로명주소가 비어 있고 지번 주소 ADDR 만 있는 행이 많다)
 ADDR_FIELDS = ("road_nm_addr", "rdnmadr", "addr", "lnmadr")
 TYPE_FIELDS = ("fclt_type",)
+OFFICE_FIELDS = ("fclt_gvmnfc_nm",)  # 시설관서명 (가로등은 관리번호로 보이는 숫자, 보안등은 '신정4동 79' 꼴)
 
 # 대한민국 범위로 본 좌표계 판별 (좌표계, x 범위, y 범위)
 CRS_RANGES = (
@@ -99,6 +102,26 @@ def _text(v) -> str | None:
     return s if s and s.lower() not in {"null", "none"} else None
 
 
+class FirstValue:
+    """행마다 후보 중 값이 있는 첫 항목을 쓰고, 어느 항목을 몇 번 썼는지 센다."""
+
+    def __init__(self, candidates: tuple[str, ...]):
+        self.candidates = candidates
+        self.used: Counter = Counter()
+
+    def get(self, props: dict) -> str | None:
+        for name in self.candidates:
+            v = _text(props.get(name))
+            if v is not None:
+                self.used[name] += 1
+                return v
+        return None
+
+    @property
+    def chosen(self) -> str | None:
+        return ",".join(sorted(self.used)) or None
+
+
 def _records(gz_bytes: bytes) -> list[dict]:
     body = json.loads(gzip.decompress(gz_bytes).decode("utf-8")).get("body")
     if isinstance(body, dict):
@@ -116,10 +139,97 @@ class LampRecord:
     address: str | None
     ftype: str | None
     api: str
+    office: str | None = None  # 시설관서명 (원자료 값)
+    merged: tuple[str, ...] = ()  # 같은 등으로 보고 합친 다른 대장의 번호
+    address_from: str | None = None  # 주소를 합친 다른 대장의 점에서 가져왔으면 그 번호
+
+    @property
+    def inventory(self) -> str:
+        return inventory_of(self.office)
+
+
+# 대장(같은 등을 따로 실은 묶음) — 시설관서명 형태로 나눈다. 앞의 것일수록 위치를 먼저 쓴다:
+# 관리번호(숫자) 묶음은 연석 쪽, 주소 이름 묶음은 그보다 2~5 m 바깥(도로 경계·건물 쪽)에 찍혀 있다 (2026-12-08 성남 자료).
+INVENTORIES = ("number", "unnamed", "address")
+
+
+def inventory_of(office: str | None) -> str:
+    if not office:
+        return "unnamed"
+    return "number" if office.isdigit() else "address"
+
+
+def merge_inventories(records: list[LampRecord], radius: float) -> tuple[list[LampRecord], Counter]:
+    """여러 대장이 같은 등을 함께 실은 것을 하나로 (번호순 결과, 대장별 합친 수).
+
+    앞 대장의 점을 두고, 다음 대장의 점은 지금 둔 점과 서로 가장 가까운 짝이면서 radius 안이면 합친다(둔 점의 merged 에
+    번호를 더함). 같은 대장 안의 점은 서로 다른 등으로 보고 합치지 않는다. 같은 입력이면 같은 결과(거리·번호 순으로 고름)."""
+    counts: Counter = Counter()
+    by_inv: dict[str, list[LampRecord]] = defaultdict(list)
+    for r in sorted(records, key=lambda r: r.id):
+        by_inv[r.inventory].append(r)
+    kept: list[LampRecord] = []
+    for inv in INVENTORIES:
+        new = by_inv.get(inv, [])
+        if not new:
+            continue
+        if not kept:
+            kept = list(new)
+            continue
+        kxy = np.array([[r.x, r.y] for r in kept])
+        nxy = np.array([[r.x, r.y] for r in new])
+        ktree = shapely.STRtree(shapely.points(kxy))
+        ntree = shapely.STRtree(shapely.points(nxy))
+
+        def nearest(tree, pts, i, xy_from, recs):
+            idx = tree.query(shapely.Point(*xy_from[i]), predicate="dwithin", distance=radius)
+            if not len(idx):
+                return None
+            return min(idx.tolist(), key=lambda j: (math.hypot(*(pts[j] - xy_from[i])), recs[j].id))
+
+        k_of_n = [nearest(ktree, kxy, i, nxy, kept) for i in range(len(new))]
+        n_of_k = {}
+        for j in sorted({j for j in k_of_n if j is not None}):
+            n_of_k[j] = nearest(ntree, nxy, j, kxy, new)
+        add, merged = [], defaultdict(list)
+        for i, j in enumerate(k_of_n):
+            if j is not None and n_of_k.get(j) == i:
+                merged[j].append(new[i])
+                counts[inv] += 1
+            else:
+                add.append(new[i])
+
+        def absorb(r: LampRecord, others: list[LampRecord]) -> LampRecord:
+            # 주소가 없으면 합친 점의 주소를 쓴다 (같은 등의 다른 대장 값 — 출처 값, 어느 번호의 것인지 남김)
+            donor = None if r.address else next((o for o in sorted(others, key=lambda o: o.id) if o.address), None)
+            return LampRecord(**{**vars(r), "merged": tuple(sorted(r.merged + tuple(o.id for o in others))),
+                                 **({"address": donor.address, "address_from": donor.id} if donor else {})})
+
+        kept = [absorb(r, merged[j]) if j in merged else r for j, r in enumerate(kept)] + add
+    return sorted(kept, key=lambda r: r.id), counts
+
+
+@dataclass(frozen=True)
+class PageSet:
+    """받은 쪽 묶음 하나: 전국(emd None) 또는 동 하나(emdCd)."""
+
+    dir: Path
+    rel: str  # 자료 폴더 기준 경로 ("" = 전국, "emd/41135114")
+    manifest: dict
+    manifest_sha256: str
+
+    @property
+    def emd(self) -> str | None:
+        c = self.manifest.get("emdCd")
+        return str(c)[:8] if c else None
+
+    @property
+    def complete(self) -> bool:
+        return bool(self.manifest.get("complete"))
 
 
 class LightIndex:
-    """받은 전국 자료 하나(가로등 또는 보안등)의 칸 색인."""
+    """받은 자료 하나(가로등 또는 보안등)의 칸 색인. 다 받은 쪽 묶음(전국·동별)을 모두 모은다."""
 
     def __init__(self, kind: LightKind, raw_dir: Path, cache_dir: Path):
         self.kind = kind
@@ -128,23 +238,34 @@ class LightIndex:
         self.cells_dir = cache_dir / "cells"
         self.meta_path = cache_dir / "_index.json"
 
-    @property
-    def manifest_path(self) -> Path:
-        return self.raw_dir / "manifest.json"
+    def sets(self) -> list[PageSet]:
+        """받은 쪽 묶음 (전국 먼저, 다음은 읍면동코드 순). 덜 받은 것도 포함."""
+        out = []
+        paths = [self.raw_dir / "manifest.json"] + sorted((self.raw_dir / "emd").glob("*/manifest.json"))
+        for p in paths:
+            if p.exists():
+                rel = p.parent.relative_to(self.raw_dir).as_posix()
+                out.append(PageSet(p.parent, "" if rel == "." else rel, json.loads(p.read_text(encoding="utf-8")),
+                                   sha256_file(p)))
+        return out
 
-    def manifest(self) -> dict | None:
-        p = self.manifest_path
-        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    def complete_sets(self) -> list[PageSet]:
+        return [s for s in self.sets() if s.complete]
+
+    @staticmethod
+    def _digest(sets: list[PageSet]) -> str:
+        return hashlib.sha256("".join(f"{s.rel}={s.manifest_sha256}\n" for s in sets).encode()).hexdigest()
 
     def status(self) -> str:
-        """missing(안 받음) · incomplete(받는 중) · stale(색인 필요) · ready"""
-        m = self.manifest()
-        if m is None:
+        """missing(안 받음) · incomplete(다 받은 묶음이 없음) · stale(색인 필요) · ready"""
+        sets = self.sets()
+        if not sets:
             return "missing"
-        if not m.get("complete"):
+        done = [s for s in sets if s.complete]
+        if not done:
             return "incomplete"
         meta = self.meta()
-        if meta is None or meta.get("algorithm") != INDEX_ALGORITHM or meta.get("manifestSha256") != sha256_file(self.manifest_path):
+        if meta is None or meta.get("algorithm") != INDEX_ALGORITHM or meta.get("sourcesSha256") != self._digest(done):
             return "stale"
         return "ready"
 
@@ -161,24 +282,27 @@ class LightIndex:
         return self.meta()
 
     def build(self, log=None) -> dict:
-        manifest = self.manifest()
-        if not manifest or not manifest.get("complete"):
-            raise ValueError(f"{self.raw_dir}: 다 받은 자료가 아닙니다 (tools/fetch-safetydata.mjs)")
-        files = sorted(manifest["files"], key=lambda f: f["name"])
+        sets = self.complete_sets()
+        if not sets:
+            raise ValueError(f"{self.raw_dir}: 다 받은 자료가 없습니다 (tools/fetch-safetydata.mjs)")
+        # (쪽 묶음, 파일 정보) — 전국 먼저, 다음은 읍면동코드 순, 묶음 안은 쪽 순. 같은 번호는 앞의 것 하나만
+        files = [(ps, f) for ps in sets for f in sorted(ps.manifest["files"], key=lambda f: f["name"])]
         if log:
-            log(f"{self.kind.name} 색인 만들기: {len(files)}쪽")
+            log(f"{self.kind.name} 색인 만들기: 묶음 {len(sets)}개 · {len(files)}쪽")
         # 1) 좌표계: 앞쪽 몇 쪽의 값 범위로 판별
         picks = {"id": FieldPick(ID_FIELDS), "x": FieldPick(X_FIELDS), "y": FieldPick(Y_FIELDS),
-                 "address": FieldPick(ADDR_FIELDS), "type": FieldPick(TYPE_FIELDS)}
+                 "address": FirstValue(ADDR_FIELDS), "type": FieldPick(TYPE_FIELDS), "office": FieldPick(OFFICE_FIELDS)}
         sx, sy = [], []
-        for f in files[:5]:
-            for r in _records((self.raw_dir / f["name"]).read_bytes()):
+        for ps, f in files[:5]:
+            for r in _records((ps.dir / f["name"]).read_bytes()):
                 x, y = _num(picks["x"].get(r)), _num(picks["y"].get(r))
                 if not (math.isnan(x) or math.isnan(y)):
                     sx.append(x)
                     sy.append(y)
         if picks["x"].chosen is None or picks["y"].chosen is None:
-            raise ValueError(f"{self.kind.name}: 좌표 항목을 찾지 못했습니다. 받은 항목: {manifest.get('fields')}")
+            if not sx and all(f.get("count", 0) == 0 for _, f in files):
+                raise ValueError(f"{self.kind.name}: 받은 묶음에 행이 하나도 없어 좌표계를 판별할 수 없습니다")
+            raise ValueError(f"{self.kind.name}: 좌표 항목을 찾지 못했습니다. 받은 항목: {sets[0].manifest.get('fields')}")
         crs, swapped = detect_crs(sx, sy)
         tr = None if crs == EPSG_5179 else Transformer.from_crs(crs, EPSG_5179, always_xy=True)
         # 2) 쪽 순서대로 읽어 칸별 임시 파일에 덧붙인다
@@ -195,10 +319,10 @@ class LightIndex:
                     fh.write("\n".join(buffers[name]) + "\n")
             buffers.clear()
 
-        for n, f in enumerate(files, 1):
-            data = (self.raw_dir / f["name"]).read_bytes()
+        for n, (ps, f) in enumerate(files, 1):
+            data = (ps.dir / f["name"]).read_bytes()
             if hashlib.sha256(data).hexdigest() != f["sha256"]:
-                raise ValueError(f"{f['name']}: 해시가 manifest 와 다릅니다. 다시 받아 주세요 (--restart)")
+                raise ValueError(f"{ps.rel or '전국'}/{f['name']}: 해시가 manifest 와 다릅니다. 다시 받아 주세요 (--restart)")
             rows, xs, ys = [], [], []
             for r in _records(data):
                 counts["read"] += 1
@@ -216,7 +340,7 @@ class LightIndex:
                     continue
                 if swapped:
                     x, y = y, x
-                rows.append((rid, _text(picks["address"].get(r)), _text(picks["type"].get(r))))
+                rows.append((rid, picks["address"].get(r), _text(picks["type"].get(r)), _text(picks["office"].get(r))))
                 xs.append(x)
                 ys.append(y)
             if rows:
@@ -226,12 +350,12 @@ class LightIndex:
                     ax, ay = (tr.transform(ax, ay) if ax.size > 1 else
                               tuple(np.array([v]) for v in tr.transform(float(ax[0]), float(ay[0]))))
                     ax, ay = np.asarray(ax, dtype=np.float64), np.asarray(ay, dtype=np.float64)
-                for (rid, addr, ftype), x, y in zip(rows, ax.tolist(), ay.tolist()):
+                for (rid, addr, ftype, office), x, y in zip(rows, ax.tolist(), ay.tolist()):
                     if not (KOREA_5179[0] <= x <= KOREA_5179[1] and KOREA_5179[2] <= y <= KOREA_5179[3]):
                         counts["outOfKorea"] += 1
                         continue
                     cell = f"{math.floor(x / CELL_M)}_{math.floor(y / CELL_M)}"
-                    buffers[cell].append(json.dumps([rid, round(x, 2), round(y, 2), addr, ftype], ensure_ascii=False))
+                    buffers[cell].append(json.dumps([rid, round(x, 2), round(y, 2), addr, ftype, office], ensure_ascii=False))
                     counts["indexed"] += 1
             if n % FLUSH_PAGES == 0:
                 flush()
@@ -249,12 +373,17 @@ class LightIndex:
             cells += 1
         shutil.rmtree(self.cells_dir, ignore_errors=True)
         os.replace(tmp, self.cells_dir)
+        national = next((ps for ps in sets if ps.emd is None), None)
         meta = {
             "algorithm": INDEX_ALGORITHM,
             "dataset": self.kind.dataset,
-            "api": manifest.get("api"),
-            "manifestSha256": sha256_file(self.manifest_path),
-            "fetched": [manifest.get("firstFetchedOn"), manifest.get("lastFetchedOn")],
+            "api": sets[0].manifest.get("api"),
+            "sourcesSha256": self._digest(sets),
+            # 받은 범위: 전국 [처음, 마지막 받은 날] · 동별 {읍면동코드: 받은 날}
+            "coverage": {
+                "national": [national.manifest.get("firstFetchedOn"), national.manifest.get("lastFetchedOn")] if national else None,
+                "emd": {ps.emd: ps.manifest.get("lastFetchedOn") for ps in sets if ps.emd is not None},
+            },
             "settings": {
                 "crs": crs,
                 "crsBasis": "좌표 값 범위(중앙값)로 판별",
@@ -270,13 +399,31 @@ class LightIndex:
             log(f"  {self.kind.name}: {counts['indexed']:,}개를 칸 {cells}개로 ({crs}{', x·y 바뀜' if swapped else ''})")
         return meta
 
-    def read(self, bounds) -> tuple[list[LampRecord], dict[str, str]]:
-        """EPSG:5179 범위 (minx, miny, maxx, maxy) 안의 점과, 읽은 파일 해시(입력 해시용)."""
+    def coverage_of(self, code: str | None) -> str | None:
+        """이 동(법정동 8자리)의 자료를 받았는지. 받았으면 받은 범위와 날("emd:41135114:2026-12-08"), 아니면 None."""
         meta = self.meta()
         if meta is None:
-            return [], {}
-        settings = json.dumps(meta["settings"], ensure_ascii=False, sort_keys=True).encode()
-        hashes = {f"safetydata/{self.kind.dataset}/settings": hashlib.sha256(settings).hexdigest()}
+            return None
+        cov = meta.get("coverage") or {}
+        emd = (cov.get("emd") or {})
+        key = str(code or "")[:8]
+        if key and key in emd:
+            return f"emd:{key}:{emd[key]}"
+        if cov.get("national"):
+            first, last = cov["national"]
+            return f"national:{first}~{last}"
+        return None
+
+    def settings_hash(self) -> str:
+        meta = self.meta() or {}
+        settings = json.dumps({"settings": meta.get("settings"), "api": meta.get("api")}, ensure_ascii=False, sort_keys=True)
+        return hashlib.sha256(settings.encode()).hexdigest()
+
+    def read(self, bounds) -> list[LampRecord]:
+        """EPSG:5179 범위 (minx, miny, maxx, maxy) 안의 점 (번호순)."""
+        meta = self.meta()
+        if meta is None:
+            return []
         out = []
         minx, miny, maxx, maxy = bounds
         for i in range(math.floor(minx / CELL_M), math.floor(maxx / CELL_M) + 1):
@@ -284,11 +431,10 @@ class LightIndex:
                 p = self.cells_dir / f"{i}_{j}.json"
                 if not p.exists():
                     continue
-                hashes[f"safetydata/{self.kind.dataset}/cells/{p.name}"] = sha256_file(p)
-                for rid, x, y, addr, ftype in json.loads(p.read_text(encoding="utf-8"))["records"]:
+                for rid, x, y, addr, ftype, office in json.loads(p.read_text(encoding="utf-8"))["records"]:
                     if minx <= x <= maxx and miny <= y <= maxy:
-                        out.append(LampRecord(rid, self.kind, x, y, addr, ftype, meta.get("api") or self.kind.api))
-        return sorted(out, key=lambda r: r.id), hashes
+                        out.append(LampRecord(rid, self.kind, x, y, addr, ftype, meta.get("api") or self.kind.api, office))
+        return sorted(out, key=lambda r: r.id)
 
 
 class LightSource:
@@ -309,24 +455,58 @@ class LightSource:
             out[ix.kind.dataset] = ix.status()
         return out
 
-    def read(self, bounds) -> tuple[dict[str, list[LampRecord]], dict[str, str], dict[str, str]]:
-        """(자료별 점, 파일 해시, 자료별 상태). 색인이 준비된 자료만 읽는다."""
-        lamps, hashes, status = {}, {}, {}
+    def read(self, bounds, code: str | None) -> tuple[dict[str, list[LampRecord]], dict[str, str], dict[str, str]]:
+        """(자료별 점, 자료별 상태, 자료별 받은 범위). 색인이 준비됐고 이 동(code)을 받은 자료만 읽는다.
+        상태: ready · notFetched(이 동은 아직 안 받음) · missing · incomplete · stale"""
+        lamps, status, coverage = {}, {}, {}
         for ix in self.indexes:
             st = ix.status()
+            cov = ix.coverage_of(code) if st == "ready" else None
+            if st == "ready" and cov is None:
+                st = "notFetched"
             status[ix.kind.dataset] = st
-            if st == "ready":
-                recs, h = ix.read(bounds)
-                lamps[ix.kind.dataset] = recs
-                hashes.update(h)
-        return lamps, hashes, status
+            if cov is not None:
+                coverage[ix.kind.dataset] = cov
+                lamps[ix.kind.dataset] = ix.read(bounds)
+        return lamps, status, coverage
 
-    def report(self) -> dict:
+    def hashes(self, records: dict[str, list[LampRecord]], coverage: dict[str, str]) -> dict[str, str]:
+        """입력 해시용: 자료마다 색인 설정, 받은 범위, 이 동에 속한 점(번호·좌표·주소·유형)."""
+        out = {}
+        for ix in self.indexes:
+            ds = ix.kind.dataset
+            if ds not in coverage:
+                continue
+            rows = [[r.id, round(r.x, 2), round(r.y, 2), r.address, r.ftype, r.office, r.api, list(r.merged), r.address_from]
+                    for r in sorted(records.get(ds, []), key=lambda r: r.id)]
+            out[f"safetydata/{ds}/settings"] = ix.settings_hash()
+            out[f"safetydata/{ds}/coverage"] = coverage[ds]
+            out[f"safetydata/{ds}/records"] = hashlib.sha256(
+                json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+        return out
+
+    def summary(self) -> dict[str, dict]:
+        """자료별 받은 범위 요약 (제작 시작 때 알림용)."""
         out = {}
         for ix in self.indexes:
             meta = ix.meta() if ix.status() == "ready" else None
-            out[ix.kind.dataset] = {"status": ix.status(), **({
-                "api": meta.get("api"), "fetched": meta.get("fetched"), **meta["settings"]} if meta else {})}
+            cov = (meta or {}).get("coverage") or {}
+            out[ix.kind.dataset] = {"status": ix.status(), "national": bool(cov.get("national")),
+                                    "emd": sorted((cov.get("emd") or {}))}
+        return out
+
+    def report(self, code: str | None) -> dict:
+        """이 동의 제작 보고용 (이 동과 상관없는 다른 동의 받은 날은 넣지 않는다 — 입력 해시에 없는 값이므로)."""
+        out = {}
+        for ix in self.indexes:
+            st = ix.status()
+            meta = ix.meta() if st == "ready" else None
+            cov = ix.coverage_of(code) if meta else None
+            if meta and cov is None:
+                st = "notFetched"
+            out[ix.kind.dataset] = {"status": st, **({
+                "api": meta.get("api"), "coverage": cov, "fetchedOn": cov.rsplit(":", 1)[-1].split("~")[-1],
+                **meta["settings"]} if meta and cov else {})}
         return out
 
 
@@ -335,8 +515,14 @@ class LightSource:
 HOUSING_COLOR = (70, 74, 78, 255)
 LENS_COLOR = (255, 238, 205, 255)
 POOL_RGB = (255, 196, 128)
-POOL_RINGS = ((0.0, 210), (0.35, 150), (0.7, 60), (1.0, 0))  # (반지름 비율, 불투명도) — 가운데가 밝고 가장자리는 0
+# 빛 원판 고리의 반지름 비율. 고리는 지형 높이를 따라가기 위한 것이고, 정점 알파에는 밝기가 아니라 '가운데에서 떨어진
+# 정도' 1 − r 을 넣는다(가운데 255, 가장자리 0). 삼각형 안에서 선형으로 보간되므로 어느 점에서나 1 − r 이 되고,
+# 밝기 곡선은 웹앱이 그 값으로 화소마다 계산한다(packages/engine/src/lightPool.ts, ADR-0016 6번).
+POOL_RINGS = (0.0, 0.25, 0.5, 0.75, 1.0)
 POOL_SEGMENTS = 16
+# 빛 원판 중심을 등기구에서 팔 방향(차도 쪽)으로 반지름의 이 비율만큼 옮긴다. 가로등 배광은 차도 쪽으로 치우쳐
+# 등 뒤(보도·건물 쪽)보다 차도를 비춘다(화면 연출 가정값). 방향을 모르는 등은 옮기지 않는다.
+POOL_THROW = 0.25
 POOL_LIFT_M = 0.08  # 노면표시(0.04 m)보다 조금 위
 POLE_R = {"streetLight": 0.11, "securityLight": 0.08}
 HOUSING = {"streetLight": (0.75, 0.32, 0.16), "securityLight": (0.45, 0.22, 0.12)}  # (팔 방향, 옆, 높이) m
@@ -350,6 +536,9 @@ class Lamp:
     address: str | None
     ftype: str | None
     api: str
+    office: str | None = None
+    merged: tuple[str, ...] = ()
+    address_from: str | None = None
     height: float = 0.0
     arm: float = 0.0
     pool: float = 0.0
@@ -365,6 +554,12 @@ class Lamp:
     def lamp_xy(self) -> np.ndarray:
         """등기구(팔 끝) 위치."""
         return self.xy + self.facing * self.arm
+
+    @property
+    def pool_xy(self) -> np.ndarray:
+        """빛 원판 중심 — 방향을 아는 등은 차도 쪽으로 치우친다 (POOL_THROW)."""
+        throw = POOL_THROW * self.pool if self.heading_basis == "estimated" else 0.0
+        return self.lamp_xy + self.facing * throw
 
 
 def _unit(v) -> np.ndarray:
@@ -388,10 +583,16 @@ class StreetLights:
         return P.securitylight_height_m, P.securitylight_arm_m, P.securitylight_pool_m
 
     def read(self, records: dict[str, list[LampRecord]], origin, owned, centerlines, footprints, roads,
-             directions) -> "StreetLights":
-        """records: 자료별 점(EPSG:5179). owned(x, y) → 이 동 소유 여부 배열. centerlines: 도로중심선(지역 좌표) 목록.
-        footprints·roads: 건물 바닥·도로 면 (지역 좌표). directions: RoadDirections."""
+             directions, water=None) -> "StreetLights":
+        """records: 자료별 점(EPSG:5179, 대장 합치기를 거친 것). owned(x, y) → 이 동 소유 여부 배열.
+        centerlines: 도로중심선(지역 좌표) 목록. footprints: 건물 바닥, roads: 차도 면 (팔 방향, 지역 좌표).
+        directions: RoadDirections. water: 하천 면 — 그 위(다리 위)의 등은 다리 상판을 아직 그리지 않아(ADR-0019 보류)
+        물 위에 서 버리므로 놓지 않는다 (하천 위 차선을 긋지 않는 것과 같은 이유)."""
         P = self.P
+        if water is not None and not water.is_empty:
+            shapely.prepare(water)
+        else:
+            water = None
         ox, oy = origin
         lines = [c for c in centerlines if c is not None and not c.is_empty]
         network = shapely.MultiLineString([g for c in lines for g in getattr(c, "geoms", [c])]) if lines else None
@@ -417,11 +618,17 @@ class StreetLights:
                 continue
             inside = check.pop("_inside")
             keep = []
-            for r, xi, yi, ins in zip(recs, x, y, inside):
+            on_water = shapely.contains_xy(water, x, y) if water is not None and len(recs) else np.zeros(len(recs), dtype=bool)
+            for r, xi, yi, ins, wet in zip(recs, x, y, inside, on_water):
                 if ins:
                     self.counts[f"{k.kind}:insideBuilding"] += 1
                     continue
-                keep.append(Lamp(r.id, k, np.array([xi, yi]), r.address, r.ftype, r.api))
+                if wet:
+                    self.counts[f"{k.kind}:onWaterBridgeNotDrawn"] += 1
+                    continue
+                keep.append(Lamp(r.id, k, np.array([xi, yi]), r.address, r.ftype, r.api, r.office, r.merged, r.address_from))
+                if r.merged:
+                    self.counts[f"{k.kind}:sameLampOtherInventory"] += len(r.merged)
             placed[k.kind] = self._merge(keep, P.light_merge_m, f"{k.kind}:mergedSamePlace")
         # 보안등이 가로등과 같은 자리(같은 등을 두 자료가 함께 실은 것으로 보임)면 가로등만 둔다
         if placed.get("streetLight") and placed.get("securityLight"):
@@ -487,7 +694,7 @@ class StreetLights:
         return kept
 
     def _face(self, lamp: Lamp, road_area, directions) -> None:
-        """팔 방향: 가장 가까운 도로 면 쪽 (추정). 도로 면 안이면(중앙분리대 등) 어느 쪽인지 몰라 도로와 직각으로."""
+        """팔 방향: 가장 가까운 차도 면 쪽 (추정). 차도 면 안이면(중앙분리대 등) 어느 쪽인지 몰라 도로와 직각으로."""
         P = self.P
         pt = shapely.Point(*lamp.xy)
         if road_area is not None and not shapely.contains_xy(road_area, *lamp.xy):
@@ -497,14 +704,14 @@ class StreetLights:
                 (ax, ay), (bx, by) = line.coords[0], line.coords[-1]
                 lamp.facing = _unit([bx - ax, by - ay])
                 lamp.heading_basis = "estimated"
-                lamp.heading_note = f"가장 가까운 도로 면 쪽 ({d:.1f} m)"
+                lamp.heading_note = f"가장 가까운 차도 면 쪽 ({d:.1f} m)"
                 return
         d = directions.at(*lamp.xy) if directions is not None else None
         if d is not None:
             lamp.facing = np.array([-d[1], d[0]])
-            lamp.heading_note = ("도로 면 안에 있어 팔이 어느 쪽인지 모름 — 도로와 직각으로 그림"
+            lamp.heading_note = ("차도 면 안에 있어 팔이 어느 쪽인지 모름 — 도로와 직각으로 그림"
                                  if road_area is not None and shapely.contains_xy(road_area, *lamp.xy)
-                                 else f"{P.light_road_max_m:g} m 안에 도로 면이 없음 — 가까운 도로와 직각으로 그림")
+                                 else f"{P.light_road_max_m:g} m 안에 차도 면이 없음 — 가까운 도로와 직각으로 그림")
         else:
             lamp.heading_note = "가까운 도로를 찾지 못함 — 북쪽으로 그림"
         lamp.heading_basis = "missing"
@@ -517,13 +724,19 @@ class StreetLights:
             "id": lamp.id,
             "kind": lamp.kind.kind,
             "name": {"value": name, "basis": "source", "source": src},
-            "detail": ({"value": f"원자료 시설 유형: {lamp.ftype}", "basis": "source", "source": src} if lamp.ftype else
-                       {"value": None, "basis": "missing", "note": "원자료에 시설 유형이 없음"}),
+            "detail": ({"value": " · ".join(t for t in (
+                f"원자료 시설 유형: {lamp.ftype}" if lamp.ftype else None,
+                f"시설관서명: {lamp.office}" if lamp.office else None,
+                f"같은 등으로 본 다른 대장의 일련번호: {', '.join(lamp.merged)}" if lamp.merged else None) if t),
+                        "basis": "source", "source": src} if lamp.ftype or lamp.office else
+                       {"value": None, "basis": "missing", "note": "원자료에 시설 유형·시설관서명이 없음"}),
             "heightM": {"value": lamp.height, "basis": "estimated", "source": src,
                         "note": f"원자료에 높이가 없어 {name} 일반 높이 {lamp.height:g} m를 가정 (팔 {lamp.arm:g} m)"},
             "headingDeg": {"value": heading, "basis": lamp.heading_basis, "note": lamp.heading_note},
             "postId": {"value": None, "basis": "missing", "note": f"{name}은 자기 등주에 달려 있음 — 따로 지주 자료가 없음"},
-            "address": ({"value": lamp.address, "basis": "source", "source": src} if lamp.address else
+            "address": ({"value": lamp.address, "basis": "source", "source": src,
+                         **({"note": f"같은 등으로 본 다른 대장의 점(일련번호 {lamp.address_from})에 적힌 주소"}
+                            if lamp.address_from else {})} if lamp.address else
                         {"value": None, "basis": "missing", "note": "원자료에 주소가 없음"}),
         }
 
@@ -537,6 +750,8 @@ class StreetLights:
                 "securityLight": {"heightM": P.securitylight_height_m, "armM": P.securitylight_arm_m,
                                   "poolRadiusM": P.securitylight_pool_m},
                 "mergeM": P.light_merge_m, "crossDuplicateM": P.light_cross_duplicate_m, "roadMaxM": P.light_road_max_m,
+                "inventoryMergeM": P.light_inventory_merge_m, "inventoryOrder": list(INVENTORIES),
+                "poolThrowRatio": POOL_THROW,
             },
             "schedule": "웹앱이 일몰 15분 전에 켜고 일출 15분 뒤에 끔 (ADR-0016)",
         }
@@ -572,9 +787,9 @@ def pools_primitive(lamps: list[Lamp], ground_many, material: int) -> Primitive 
         return None
     ang = np.arange(POOL_SEGMENTS) * 2 * math.pi / POOL_SEGMENTS
     ring_xy = np.column_stack([np.cos(ang), np.sin(ang)])
-    unit_xy = [np.zeros((1, 2))] + [ring_xy * r for r, _ in POOL_RINGS[1:]]
+    unit_xy = [np.zeros((1, 2))] + [ring_xy * r for r in POOL_RINGS[1:]]
     unit = np.vstack(unit_xy)
-    alpha = np.concatenate([[POOL_RINGS[0][1]]] + [np.full(POOL_SEGMENTS, a) for _, a in POOL_RINGS[1:]])
+    alpha = np.concatenate([[255.0]] + [np.full(POOL_SEGMENTS, round(255 * (1 - r))) for r in POOL_RINGS[1:]])
     tris = []
     s = POOL_SEGMENTS
     for k in range(s):  # 가운데 부채꼴
@@ -586,7 +801,7 @@ def pools_primitive(lamps: list[Lamp], ground_many, material: int) -> Primitive 
             tris += [a0 + k, b0 + k, b0 + k1, a0 + k, b0 + k1, a0 + k1]
     tris = np.asarray(tris, dtype=np.uint32)
     nv = unit.shape[0]
-    xy = np.vstack([lamp.lamp_xy + unit * lamp.pool for lamp in lamps])
+    xy = np.vstack([lamp.pool_xy + unit * lamp.pool for lamp in lamps])
     z = np.asarray(ground_many(xy[:, 0], xy[:, 1]), dtype=np.float64) + POOL_LIFT_M
     colors = np.tile(np.array([*POOL_RGB, 0], dtype=np.uint8), (xy.shape[0], 1))
     colors[:, 3] = np.tile(alpha, len(lamps)).astype(np.uint8)

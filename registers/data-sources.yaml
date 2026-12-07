@@ -111,19 +111,20 @@ sources:
 
   - id: mois-safetydata-poi
     name: 재난안전데이터 공유플랫폼 공통POI (가로등·보안등)
-    provider: 행정안전부 (재난안전데이터 공유플랫폼, 재난안전데이터과)
+    provider: 행정안전부 (재난안전데이터 공유플랫폼, 담당 예방안전과)
     layers:
-      DSSP-IF-00084: 공통POI(가로등) 위치 — 전국 약 225만 건 (공개된 사용 예 기준, 받은 뒤 manifest 로 확인)
-      DSSP-IF-00083: 공통POI(보안등) 위치 — 전국 약 95만 건 (〃)
-    license: 이용허락범위 제한 없음 (공공데이터포털 등록 정보)
-    licenseStatus: 확인 필요   # 2026-12-06 공공데이터포털 15150668·15150674 화면에 '이용허락범위 제한 없음'·무료로 표시. 재난안전데이터 공유플랫폼 이용약관의 저장·재배포 조항을 운영자가 확인해 '확인 완료'로
-    licenseEvidence: https://www.data.go.kr/data/15150668/openapi.do
+      DSSP-IF-00084: 공통POI_가로등 위치 (자료 상세 dataSn=75, 갱신 주기 1일)
+      DSSP-IF-00083: 공통POI_보안등 위치 (자료 상세 dataSn=74, 갱신 주기 1일)
+    license: 공공누리 제3유형(출처표시·변경금지, 공공기관 제공 자료) — 재난안전데이터 공유플랫폼 자료 상세. 공공데이터포털 15150668·15150674 화면에는 '이용허락범위 제한 없음'
+    licenseStatus: 확인 필요   # 2026-12-08 두 곳의 표기가 다름을 확인. 위치를 등주 모형으로 바꿔 싣는 것이 '변경금지'에 걸리는지 운영자(법무) 확인 뒤 '확인 완료'로
+    licenseEvidence: https://www.safetydata.go.kr/disaster-data/view?dataSn=75
     attribution: 행정안전부 재난안전데이터 공유플랫폼 (공통POI 가로등·보안등)
-    crs: 확인 필요 — 좌표 항목(XMAP_CRTS·YMAP_CRTS로 보임)의 값 범위로 경위도·EPSG:3857·EPSG:5179를 판별해 색인에 기록 (ADR-0016)
+    crs: 확인 필요 — 좌표 항목 XMAP_CRTS·YMAP_CRTS(명세에 좌표계 표기 없음)의 값 범위로 경위도·EPSG:3857·EPSG:5179를 판별해 색인에 기록 (ADR-0016)
     units: m
-    updateCycle: 실시간 (공공데이터포털 표기). 받은 날짜는 manifest 의 firstFetchedOn·lastFetchedOn
-    apiSpec: 확인 필요 — API 번호·요청 변수·응답 항목은 공개된 사용 예(github.com/Safe-Way/safe-route)로 확인한 것. 활용신청 화면의 명세와 대조
-    localPath: data/raw/_shared/safetydata/<streetlights|securitylights> (전국 한 벌, tools/fetch-safetydata.mjs). 동별 색인은 data/cache/safetydata
+    updateCycle: 1일 (자료 상세 표기). 받은 날짜는 동별 manifest 의 lastFetchedOn
+    apiSpec: 2026-12-08 자료 상세로 확인 — 요청 serviceKey·numOfRows(최대 1,000)·pageNo·returnType·emdCd(읍면동코드 8자리 — 가로등만 거름, 보안등은 무시하고 전국 950,629건을 줌), 응답 SN·FCLT_TYPE·FCLT_CD·FCLT_GVMNFC_NM·ADDR·ROAD_NM_ADDR(성남은 비어 있음)·STDG_CTPV_CD·STDG_SGG_CD·STDG_EMD_CD(8자리)·XMAP_CRTS·YMAP_CRTS(EPSG:3857 값 범위)·GEOM. 정렬은 보장하지 않음(포털 FAQ). 이용신청에 호출하는 PC의 공인 IP를 적어야 함(오류 32, 운영자는 *.*.*.* 로 등록). 하루 호출 한도는 보안등 키가 약 120번에서 오류 22 — 알려진 1,000번보다 적음
+    quality: 가로등은 같은 등을 여러 대장(시설관서명이 관리번호·주소 이름·빈 값)이 2~5 m 어긋나게 겹쳐 실음(분당구) — 제작 때 서로 가장 가까운 10 m 안 짝을 하나로 합침 (ADR-0016 개정)
+    localPath: data/raw/_shared/safetydata/<streetlights|securitylights>/emd/<법정동 코드> (동별, tools/fetch-safetydata.mjs --region). 전국 받기는 <자료>/pages. 색인은 data/cache/safetydata
     uses:
       photoReference: 해당 없음
       viewer: 해당 없음

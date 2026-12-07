@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "source": "mois-safetydata-poi",
+  "dataset": "streetlights",
+  "name": "공통POI(가로등)",
+  "api": "DSSP-IF-00084",
+  "emdCd": "41133108",
+  "numOfRows": 1000,
+  "totalCount": 324,
+  "totalCountChanged": false,
+  "pages": 1,
+  "complete": true,
+  "firstFetchedOn": "2026-12-08",
+  "lastFetchedOn": "2026-12-08",
+  "fields": [
+    "ADDR",
+    "FCLT_CD",
+    "FCLT_GVMNFC_NM",
+    "FCLT_TYPE",
+    "GEOM",
+    "ROAD_NM_ADDR",
+    "SN",
+    "STDG_CTPV_CD",
+    "STDG_EMD_CD",
+    "STDG_SGG_CD",
+    "XMAP_CRTS",
+    "YMAP_CRTS"
+  ],
+  "uniqueIds": 324,
+  "emdCounts": {
+    "41133108": 324
+  },
+  "files": [
+    {
+      "name": "pages/p00001.json.gz",
+      "sha256": "c3b0f0bce0943eae2c28772a44549b9b0d449711aa2f8dabf0f465d452c1f433",
+      "count": 324,
+      "fetchedOn": "2026-12-08"
+    }
+  ]
+}

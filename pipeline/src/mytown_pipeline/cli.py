@@ -102,7 +102,7 @@ def _lights(root: Path, args):
     if getattr(args, "lights", None) == "none":
         return None
     src = LightSource.from_repo(root, args.cache)
-    return src if any(ix.manifest() is not None for ix in src.indexes) else None
+    return src if any(ix.sets() for ix in src.indexes) else None
 
 
 def cmd_survey(args) -> int:
@@ -196,9 +196,13 @@ def cmd_build(args) -> int:
               f" (받은 동 {len(meta['source']['files'])}개)", flush=True)
     lights = _lights(root, args)
     if lights is not None:  # 작업 프로세스들이 함께 읽으므로 색인은 먼저 여기서 만든다
-        for dataset, st in lights.ensure(_log).items():
-            if st == "incomplete":
-                print(f"{dataset}: 아직 다 받지 않아 이번 제작에는 쓰지 않습니다 (tools/fetch-safetydata.mjs 로 이어 받기)")
+        lights.ensure(_log)
+        for dataset, sm in lights.summary().items():
+            if sm["status"] == "incomplete":
+                print(f"{dataset}: 아직 다 받은 묶음이 없어 이번 제작에는 쓰지 않습니다 (tools/fetch-safetydata.mjs 로 이어 받기)")
+            elif sm["status"] == "ready":
+                parts = (["전국"] if sm["national"] else []) + ([f"받은 동 {len(sm['emd'])}개"] if sm["emd"] else [])
+                print(f"{dataset}: {' + '.join(parts)} — 받지 않은 동에는 놓지 않음", flush=True)
     start = time.monotonic()
     count = {"finished": 0, "built": 0}
 
@@ -321,15 +325,20 @@ def cmd_index_safetydata(args) -> int:
     for ix in src.indexes:
         st = ix.status()
         if st == "missing":
-            print(f"{ix.kind.name}: 받은 자료가 없습니다 (node tools/fetch-safetydata.mjs)")
-        elif st == "incomplete":
-            m = ix.manifest()
-            print(f"{ix.kind.name}: 아직 다 받지 않았습니다 ({len(m['files'])}/{m.get('pages')}쪽) — 같은 명령으로 이어 받아 주세요")
-        else:
-            meta = ix.build(_log) if st == "stale" or args.force else ix.meta()
-            built += 1
-            print(f"{ix.kind.name}: {meta['counts'].get('indexed', 0):,}개 · 좌표계 {meta['settings']['crs']}"
-                  f" · 항목 {json.dumps(meta['settings']['fieldsUsed'], ensure_ascii=False)}")
+            print(f"{ix.kind.name}: 받은 자료가 없습니다 (node tools/fetch-safetydata.mjs --region <지역>)")
+            continue
+        pending = [ps for ps in ix.sets() if not ps.complete]
+        for ps in pending:
+            print(f"{ix.kind.name} {ps.rel or '전국'}: 아직 다 받지 않았습니다 ({len(ps.manifest['files'])}/"
+                  f"{ps.manifest.get('pages')}쪽) — 같은 명령으로 이어 받아 주세요")
+        if st == "incomplete":
+            continue
+        meta = ix.build(_log) if st == "stale" or args.force else ix.meta()
+        built += 1
+        cov = meta.get("coverage") or {}
+        print(f"{ix.kind.name}: {meta['counts'].get('indexed', 0):,}개 · 좌표계 {meta['settings']['crs']}"
+              f" · {'전국 · ' if cov.get('national') else ''}받은 동 {len(cov.get('emd') or {})}개"
+              f" · 항목 {json.dumps(meta['settings']['fieldsUsed'], ensure_ascii=False)}")
     print(f"색인 {built}개 ({time.monotonic() - t0:.0f}초)")
     return 0 if built else 1
 

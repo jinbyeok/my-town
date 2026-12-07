@@ -34,7 +34,7 @@ node tools/fetch-vworld.mjs --national                              # 전국 법
 가로등·보안등은 재난안전데이터 공유플랫폼에서 전국을 한 번 받습니다(같은 문서 6절, 하루 한도가 있어 며칠에 걸쳐 이어 받기).
 
 ```
-node tools/fetch-safetydata.mjs                                     # 가로등·보안등 전국 (다음 날 같은 명령으로 이어 받기)
+node tools/fetch-safetydata.mjs --region gumi                       # 가로등·보안등 동별 (--all-regions 는 모든 동)
 ```
 
 ### 2. 지도 만들기

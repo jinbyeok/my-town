@@ -72,14 +72,17 @@ class BuildParams:
     # 가로등·보안등 (ADR-0016). 위치는 재난안전데이터 공통POI, 아래 값은 원자료에 없어 규격 일반값으로 가정한 값이다.
     streetlight_height_m: float = 10.0  # 가로등 등기구 높이
     streetlight_arm_m: float = 1.8  # 가로등 팔 길이
-    streetlight_pool_m: float = 12.0  # 밤에 빛이 닿는 지면 원의 반지름
+    streetlight_pool_m: float = 18.0  # 밤에 빛이 닿는 지면 원의 반지름 (밝기 곡선은 웹앱이 이 안에서 계산, 1.8 × 높이)
     securitylight_height_m: float = 6.0
     securitylight_arm_m: float = 0.9
-    securitylight_pool_m: float = 7.0
+    securitylight_pool_m: float = 10.0
     light_max_inside_building_ratio: float = 0.1  # 좌표 검사: 건물 안에 찍힌 점이 이보다 많으면 그 동에 놓지 않는다
     light_max_median_centerline_m: float = 15.0  # 좌표 검사: 도로중심선까지 거리 중앙값이 이보다 멀면 놓지 않는다
-    light_road_max_m: float = 30.0  # 팔은 이 거리 안의 가장 가까운 도로 면 쪽으로 뻗는다
+    light_road_max_m: float = 30.0  # 팔은 이 거리 안의 가장 가까운 차도 면 쪽으로 뻗는다
     light_merge_m: float = 0.5  # 같은 종류 점이 이 거리 안에 겹치면 하나만
+    # 같은 등을 여러 대장(시설관서명이 관리번호·주소 이름·빈 값인 묶음)이 함께 실은 것: 서로 다른 대장의 점이 서로 가장
+    # 가까운 짝이고 이 거리 안이면 하나로 본다 (분당구는 짝 거리 3~7 m, 같은 대장 안 등 간격은 20~25 m)
+    light_inventory_merge_m: float = 10.0
     light_cross_duplicate_m: float = 1.5  # 보안등이 가로등과 이 거리 안이면 같은 등으로 보고 가로등만
 
     def __post_init__(self):

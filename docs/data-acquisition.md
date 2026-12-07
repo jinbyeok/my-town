@@ -106,40 +106,43 @@
 4. `data/raw/<지역 ID>/building-register/` 아래에 `title.json`과 `manifest.json`이 생기면 끝입니다.
    "받은 행 n건이 전체 m건과 다릅니다"가 나오면 같은 명령을 다시 실행해 주세요.
 
-## 6. 가로등·보안등 (재난안전데이터 공유플랫폼, 전국 한 번)
+## 6. 가로등·보안등 (재난안전데이터 공유플랫폼, 동별)
 
 가로등·보안등 위치를 행정안전부 재난안전데이터 공유플랫폼의 '공통POI'에서 받습니다(ADR-0016).
-이 API는 지역으로 거를 수 없어 **전국을 한 번 받아 두고**, 제작할 때 동마다 필요한 범위만 씁니다.
-그래서 새 지역을 추가해도 다시 받을 필요가 없고, 지도 화면은 이 API를 부르지 않습니다.
+공식 명세(자료 상세 [가로등](https://www.safetydata.go.kr/disaster-data/view?dataSn=75)·[보안등](https://www.safetydata.go.kr/disaster-data/view?dataSn=74))의
+요청 변수 `emdCd`(읍면동코드)로 **동마다** 받습니다. 동 하나에 몇 번만 호출하므로 하루 한도 안에서 성남시 전체를 받을 수 있습니다.
+지도 화면은 이 API를 부르지 않습니다(인증키 보호, SE-05).
 
-1. [재난안전데이터 공유플랫폼](https://www.safetydata.go.kr)(또는 공공데이터포털의
-   [공통POI(가로등)](https://www.data.go.kr/data/15150668/openapi.do)·[공통POI(보안등)](https://www.data.go.kr/data/15150674/openapi.do))에서
-   두 자료를 각각 활용신청합니다. 활용신청 화면의 **API 번호**가 `DSSP-IF-00084`(가로등)·`DSSP-IF-00083`(보안등)인지 확인해 주세요.
-   다르면 `.env.local`에 `SAFETYDATA_STREETLIGHT_API=…`, `SAFETYDATA_SECURITYLIGHT_API=…`로 적습니다.
-2. 저장소 루트의 `.env.local`에 인증키를 적습니다. 두 자료의 키가 같으면 `SAFETYDATA_KEY` 하나만 적어도 됩니다.
+1. [재난안전데이터 공유플랫폼](https://www.safetydata.go.kr)에서 두 자료를 각각 이용신청합니다. API 주소는
+   `/V2/api/DSSP-IF-00084`(가로등)·`/V2/api/DSSP-IF-00083`(보안등)입니다. 다르면 `.env.local`에
+   `SAFETYDATA_STREETLIGHT_API=…`, `SAFETYDATA_SECURITYLIGHT_API=…`로 적습니다.
+2. **이용신청의 IP 주소**를 이 PC의 **공인 IP**로 적습니다(포털 FAQ). 공유기·와이파이 환경에서 PC에 보이는 192.168.x.x 같은 주소는
+   사설 IP라 안 됩니다. 공인 IP는 검색 포털에서 '내 IP'로 확인합니다. 가정용 회선은 공인 IP가 바뀔 수 있어, 바뀔 때마다 고치거나
+   `*.*.*.*`(IP 제한 없음)로 적습니다. IP가 맞지 않으면 받기 도구가 '등록되지 않은 IP'(오류 32)로 멈춥니다.
+3. 저장소 루트의 `.env.local`에 인증키를 적습니다. 두 자료의 키가 같으면 `SAFETYDATA_KEY` 하나만 적어도 됩니다.
 
    ```
    SAFETYDATA_STREETLIGHT_KEY=가로등 인증키
    SAFETYDATA_SECURITYLIGHT_KEY=보안등 인증키
    ```
 
-3. 저장소 루트에서 실행합니다.
+4. 저장소 루트에서 받을 동을 주고 실행합니다. 지역 ID는 끝부분만 줘도 됩니다(`gumi` → `seongnam-bundang-gumi`).
+   법정동 코드는 `regions/<지역 ID>/region.json`의 `code`(8자리)를 씁니다.
 
    ```
-   node tools/fetch-safetydata.mjs
+   node tools/fetch-safetydata.mjs --region gumi
+   node tools/fetch-safetydata.mjs --region jeongja,sunae,seohyeon
+   node tools/fetch-safetydata.mjs --all-regions
    ```
 
-   인증키마다 하루 호출 한도(1,000번으로 알려짐)가 있어 990번에서 멈춥니다. 1,000건씩 받으므로 가로등(약 225만 건)은
-   사흘, 보안등(약 95만 건)은 하루쯤 걸립니다. **다음 날 같은 명령을 다시 실행하면 받지 않은 쪽부터 이어 받습니다.**
-   한도가 다르면 `.env.local`에 `SAFETYDATA_DAILY_LIMIT=…`를 적습니다. 자료를 새로 고치려면 `--restart`를 붙입니다.
+   결과는 `data/raw/_shared/safetydata/<streetlights|securitylights>/emd/<법정동 코드>/`에 쌓입니다. 이미 받은 동은 다시 부르지 않고,
+   새로 고치려면 `--restart`를 붙입니다. 응답의 `STDG_EMD_CD`가 요청한 동과 다르면(API가 `emdCd`를 무시하면) 그 자료는 받지 않고
+   멈춥니다. **보안등은 API가 동으로 거르지 않아**(2026-12-08 확인) 동을 줘도 전국 950,629건(951쪽)을 받습니다. 하루 호출 한도가
+   생각보다 적어(약 120번에서 오류 22) 여러 날 걸립니다 — **날마다 같은 명령을 다시 실행하면 받지 않은 쪽부터 이어 받습니다.**
+   보안등은 다 받은 뒤에야 지도에 놓입니다.
 
-4. `data/raw/_shared/safetydata/<streetlights|securitylights>/manifest.json`의 `complete`가 `true`이면 끝입니다.
-   이어서 동별 색인을 만듭니다(전국 한 번, 몇 분). `build`도 색인이 없거나 오래되면 먼저 만듭니다.
-
-   ```
-   python -m mytown_pipeline index-safetydata
-   ```
-
-   색인을 만들 때 좌표계를 값 범위로 판별하고(경위도·EPSG:3857·EPSG:5179), 판별하지 못하면 멈춥니다.
-   그때는 `manifest.json`의 `fields`와 출력된 좌표 예시를 알려 주세요. 처음 받은 뒤에는 공공데이터포털 화면과 재난안전데이터
-   공유플랫폼 이용약관의 저장·재배포 조건도 확인해 알려 주시면 자료 대장에 기록합니다.
+5. 제작(`build`)이 받은 묶음을 모아 색인을 먼저 만들고, **자기 동 코드를 받은 동에만** 등을 놓습니다. 색인만 따로 만들려면
+   `python -m mytown_pipeline index-safetydata`입니다. 색인을 만들 때 좌표계를 값 범위로 판별하고(경위도·EPSG:3857·EPSG:5179),
+   판별하지 못하면 멈춥니다. 그때는 `manifest.json`의 `fields`와 출력된 좌표 예시를 알려 주세요.
+   이용허락범위는 공공데이터포털 화면에는 '제한 없음', 재난안전데이터 공유플랫폼 자료 상세에는 '공공누리 제3유형(공공기관 제공 자료)'으로
+   적혀 있어 서로 다릅니다. 배포 전에 운영자가 확인해 자료 대장에 기록합니다.

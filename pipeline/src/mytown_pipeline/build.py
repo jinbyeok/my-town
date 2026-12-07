@@ -40,7 +40,8 @@ from .facilities import TrafficLights, _Mesh, assembly
 from .gltf import Material, Node, build_glb
 from .groundtex import render_ground
 from .landcover import landcover_from_vworld
-from .lights import SOURCE_ID as LIGHTS_SOURCE_ID, StreetLights, lamp_assembly, lens_primitive, pools_primitive
+from .lights import (SOURCE_ID as LIGHTS_SOURCE_ID, StreetLights, lamp_assembly, lens_primitive, merge_inventories,
+                     pools_primitive)
 from .linear import ROAD_WIDTH, STREAM_WIDTH, SurfaceBuilder, union_polygons
 from .register import BuildingRegister, codes_of_buildings
 from .registers import load_sources, source_entry
@@ -325,11 +326,19 @@ def build_region(
     register = BuildingRegister(raw_root).load(codes_of_buildings(vw.layers.get("buildings", [])),
                                                fallback=(region_code + "00")[:10] if len(region_code) == 8 else region_code)
     raw_hashes.update(register.file_hashes)
-    # 가로등·보안등 (ADR-0016): 전국 색인에서 이 동의 타일 범위만 읽는다 (읽은 칸 파일만 입력 해시에 들어감)
-    lamp_records, lamp_status = {}, {}
+    # 가로등·보안등 (ADR-0016): 이 동을 받은 자료만, 색인에서 타일 범위를 읽어 여러 대장이 함께 실은 같은 등을 하나로
+    # 합친 뒤(경계 너머 짝도 보도록 범위 전체에서) 이 동에 속한 점만 남긴다. 입력 해시에는 그 점(합친 번호 포함)과
+    # 받은 날만 넣는다 — 다른 동 자료를 더 받아도 이 동은 다시 만들지 않는다 (DR-05)
+    lamp_records: dict = {}
     if lights is not None:
-        lamp_records, lamp_hashes, lamp_status = lights.read(full_abs)
-        raw_hashes.update(lamp_hashes)
+        lamp_records, _lamp_status, lamp_coverage = lights.read(full_abs, region_code)
+        for ds, recs in lamp_records.items():
+            recs, _ = merge_inventories(recs, P.light_inventory_merge_m)
+            lamp_records[ds] = recs
+            if recs:
+                mine = own.owners(np.array([r.x - ox for r in recs]), np.array([r.y - oy for r in recs])) == region_code
+                lamp_records[ds] = [r for r, m in zip(recs, mine) if m]
+        raw_hashes.update(lights.hashes(lamp_records, lamp_coverage))
     ih = inputs_hash(region, raw_hashes)
     build_id = f"b{ih[:10]}"
     build_dir = out_root / "regions" / region.id / build_id
@@ -429,7 +438,8 @@ def build_region(
     # 가로등·보안등 (ADR-0016): 좌표 검사를 통과한 자료의, 이 동에 속한 점만. 그 점이 든 근경 타일에 넣는다
     street = StreetLights(P).read(
         lamp_records, origin, lambda x, y: own.owners(x, y) == region_code,
-        [shapely.LineString(r.coords) for r in road_model.roads if len(r.coords) >= 2], footprints, roads, directions)
+        [shapely.LineString(r.coords) for r in road_model.roads if len(r.coords) >= 2], footprints, carriage, directions,
+        water_all)
     lamp_by_tile: dict[tuple[int, int], list] = {}
     if street.lamps:
         lamp_tiles = np.floor((np.array([l.xy for l in street.lamps]) + np.array(origin)) / T).astype(np.int64)
@@ -656,10 +666,10 @@ def build_region(
         height_kinds[b.height_kind] += 1
     if height_kinds["register"] + height_kinds["register-estimated"] and "molit-building-register" in reg:
         sources.append(source_entry(reg["molit-building-register"], None))
-    lights_report = lights.report() if lights is not None else {}
+    lights_report = lights.report(region_code) if lights is not None else {}
     if street.lamps and LIGHTS_SOURCE_ID in reg:
         used = {l.kind.dataset for l in street.lamps}
-        fetched = sorted(str(v["fetched"][1]) for k, v in lights_report.items() if k in used and v.get("fetched"))
+        fetched = sorted(str(v["fetchedOn"]) for k, v in lights_report.items() if k in used and v.get("fetchedOn"))
         sources.append(source_entry(reg[LIGHTS_SOURCE_ID], fetched[-1] if fetched else None))
 
     lon, lat = xy5179_to_lonlat(ox + inside.centroid.x, oy + inside.centroid.y)
@@ -712,10 +722,15 @@ def build_region(
             " 신호등은 구조물 자료가 없어 등기구만 그림")
     if lamp_in_region:
         estimates.append(
-            "가로등·보안등: 위치는 재난안전데이터 공통POI 그대로(좌표 검사 통과 자료만, 건물 안에 찍힌 점은 뺌), 높이"
+            "가로등·보안등: 위치는 재난안전데이터 공통POI 그대로(좌표 검사 통과 자료만, 건물 안에 찍힌 점은 뺌). 여러 대장"
+            f"(시설관서명이 관리번호·주소 이름·빈 값)이 같은 등을 함께 실은 것으로 보이는 짝(서로 가장 가까운 {P.light_inventory_merge_m:g} m"
+            " 안)은 하나로 보고 관리번호 대장의 위치를 씀(판단). 높이"
             f" {P.streetlight_height_m:g}·{P.securitylight_height_m:g} m와 팔 {P.streetlight_arm_m:g}·{P.securitylight_arm_m:g} m,"
-            " 등기구 모양은 규격 일반값 가정, 팔은 가장 가까운 도로 면 쪽으로 추정. 밤 불빛 원판(반지름"
+            " 등기구 모양은 규격 일반값 가정, 팔은 가장 가까운 차도 면 쪽으로 추정. 밤 불빛 원판(반지름"
             f" {P.streetlight_pool_m:g}·{P.securitylight_pool_m:g} m)은 빛이 닿는 범위를 가정해 그림")
+    wet = sum(v for k, v in street.counts.items() if k.endswith(":onWaterBridgeNotDrawn"))
+    if wet:
+        estimates.append(f"가로등·보안등: 하천 위(다리 위)에 찍힌 {wet}개는 다리 상판을 아직 그리지 않아(ADR-0019 보류) 놓지 않음")
     for k, c in sorted(street.checks.items()):
         if not c.get("passed"):
             estimates.append(f"{'가로등' if k == 'streetlights' else '보안등'}: 좌표 검사를 통과하지 못해 이 동에는 놓지 않음 — {c['reason']}")

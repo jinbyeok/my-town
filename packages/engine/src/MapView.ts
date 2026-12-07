@@ -1,5 +1,4 @@
 import {
-  AdditiveBlending,
   BufferAttribute,
   Color,
   DirectionalLight,
@@ -26,6 +25,7 @@ import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRe
 import { TilesRenderer } from '3d-tiles-renderer';
 import type { BuildingInfo, FacilityInfo, RegionEntry, SearchEntry } from '@my-town/schema';
 import { applyFacade, createDigitAtlas, createFacadeUniforms, hasFacade, koreaHour, windowLitShare } from './facade';
+import { createLightPoolMaterial } from './lightPool';
 import { buildingAt, facilityAt, FEATURE_ID_ATTRIBUTE, isRoadMarkings } from './picking';
 import { LoadPressure, cacheLimits, layerErrorTarget, nearestFirst, relieveCache, type Bounds, type RendererState } from './loading';
 import { qualityPreset, type Quality } from './quality';
@@ -75,7 +75,7 @@ const HIGHLIGHT = [255, 170, 60];
 
 /** 켜진 등기구 발광면 색·세기, 등 아래 빛 원판 (ADR-0016) */
 const LAMP_GLOW = new Color('#ffd49a');
-const LAMP_GLOW_INTENSITY = 2.2;
+const LAMP_GLOW_INTENSITY = 1.0; // 1 을 넘으면 하얗게 넘쳐 지도에서 점처럼 보인다
 const NO_GLOW = new Color(0, 0, 0);
 
 /** 노면표시 재질: 지면보다 앞으로 그려 겹침 깜빡임(z-fighting)을 막는다. */
@@ -318,11 +318,8 @@ export class MapView {
       return true;
     }
     for (const old of [node.material].flat()) old.dispose();
-    // 지면 위에 더해 그리는 빛. 가운데가 밝고 가장자리로 갈수록 투명하다(정점 색의 알파)
-    const pool = new MeshBasicMaterial({
-      vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false,
-      opacity: 0.9, ...decalDepth,
-    });
+    // 지면 위에 더해 그리는 빛. 밝기 곡선은 정점 알파(가운데에서 떨어진 정도)로 셰이더가 계산한다
+    const pool = createLightPoolMaterial(decalDepth);
     pool.visible = this.lightsOn;
     node.material = pool;
     node.renderOrder = 1;
