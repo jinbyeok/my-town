@@ -22,6 +22,7 @@ import os
 import shutil
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -223,9 +224,21 @@ class PageSet:
         c = self.manifest.get("emdCd")
         return str(c)[:8] if c else None
 
+    @cached_property
+    def missing_files(self) -> list[str]:
+        """manifest 에 적혔지만 폴더에 없는 쪽 파일 (옮기다 빠졌거나 지운 것)."""
+        return [f["name"] for f in self.manifest.get("files", []) if not (self.dir / f["name"]).is_file()]
+
     @property
     def complete(self) -> bool:
-        return bool(self.manifest.get("complete"))
+        """다 받았고(manifest) 적힌 쪽 파일이 모두 있는지. 쪽 파일이 빠진 묶음은 쓰지 않는다 — 가로등·보안등은 없어도
+        제작하는 선택 자료이므로 제작을 멈추지 않고 그 묶음의 동에만 등을 놓지 않는다."""
+        return bool(self.manifest.get("complete")) and not self.missing_files
+
+    @property
+    def files_missing(self) -> bool:
+        """다 받았다고 적혔는데 쪽 파일이 빠져 있는지 (다시 받아야 함)."""
+        return bool(self.manifest.get("complete")) and bool(self.missing_files)
 
 
 class LightIndex:
@@ -257,7 +270,7 @@ class LightIndex:
         return hashlib.sha256("".join(f"{s.rel}={s.manifest_sha256}\n" for s in sets).encode()).hexdigest()
 
     def status(self) -> str:
-        """missing(안 받음) · incomplete(다 받은 묶음이 없음) · stale(색인 필요) · ready"""
+        """missing(안 받음) · incomplete(다 받고 쪽 파일도 모두 있는 묶음이 없음) · stale(색인 필요) · ready"""
         sets = self.sets()
         if not sets:
             return "missing"
@@ -448,10 +461,19 @@ class LightSource:
         return cls(root / SHARED_DIR, root / cache / CACHE_DIR)
 
     def ensure(self, log=None) -> dict[str, str]:
-        """색인이 필요하면 만든다. 자료별 상태."""
+        """색인이 필요하면 만든다. 자료별 상태.
+
+        가로등·보안등은 없어도 제작하는 선택 자료다. 색인을 만들지 못하면(쪽 파일이 상함, 좌표계를 판별하지 못함 등)
+        알리고 그 자료 없이 제작한다 — 상태는 'error'. 색인은 오래된 채로 남아 동 빌드가 읽지 않는다."""
         out = {}
         for ix in self.indexes:
-            ix.ensure(log)
+            try:
+                ix.ensure(log)
+            except (OSError, ValueError, KeyError) as err:
+                if log:
+                    log(f"{ix.kind.name}: 색인을 만들지 못해 이번 제작에는 쓰지 않습니다 — {err}")
+                out[ix.kind.dataset] = "error"
+                continue
             out[ix.kind.dataset] = ix.status()
         return out
 
@@ -486,13 +508,15 @@ class LightSource:
         return out
 
     def summary(self) -> dict[str, dict]:
-        """자료별 받은 범위 요약 (제작 시작 때 알림용)."""
+        """자료별 받은 범위 요약 (제작 시작 때 알림용). filesMissing: 다 받았다고 적혔지만 쪽 파일이 빠져 쓰지 않는 묶음."""
         out = {}
         for ix in self.indexes:
-            meta = ix.meta() if ix.status() == "ready" else None
+            st = ix.status()
+            meta = ix.meta() if st == "ready" else None
             cov = (meta or {}).get("coverage") or {}
-            out[ix.kind.dataset] = {"status": ix.status(), "national": bool(cov.get("national")),
-                                    "emd": sorted((cov.get("emd") or {}))}
+            out[ix.kind.dataset] = {"status": st, "national": bool(cov.get("national")),
+                                    "emd": sorted((cov.get("emd") or {})),
+                                    "filesMissing": [ps.rel or "전국" for ps in ix.sets() if ps.files_missing]}
         return out
 
     def report(self, code: str | None) -> dict:
