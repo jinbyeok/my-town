@@ -84,6 +84,17 @@ class BuildParams:
     # 가까운 짝이고 이 거리 안이면 하나로 본다 (분당구는 짝 거리 3~7 m, 같은 대장 안 등 간격은 20~25 m)
     light_inventory_merge_m: float = 10.0
     light_cross_duplicate_m: float = 1.5  # 보안등이 가로등과 이 거리 안이면 같은 등으로 보고 가로등만
+    # 버스 정류소 (ADR-0020). 위치·이름은 경기버스정보 정류소 조회, 아래 값은 원자료에 없어 가정한 값이다.
+    busstop_sign_height_m: float = 2.7  # 지주형 정류소 표지 높이 (쉘터 유무는 자료가 없어 표지만 세운다)
+    # 좌표 검사: 건물 안쪽 깊이(가장자리에서 busstop_building_edge_m 넘게) 찍힌 점이 이보다 많으면 그 동에 놓지 않는다
+    busstop_max_inside_building_ratio: float = 0.1
+    # 건물 윤곽 가장자리에서 이 거리 안쪽까지는 '가장자리에 걸린 점'으로 보고 동 단위 판정에 넣지 않는다 (놓지도 않는다).
+    # 구시가지 5개 동의 건물 안 36곳이 모두 가장자리에서 2.4 m 안(중앙값 0.6 m) — 건물에 붙은 길가 정류소였다
+    busstop_building_edge_m: float = 3.0
+    # 좌표 검사: 도로중심선까지 거리 중앙값이 이보다 멀면 놓지 않는다. 버스는 넓은 도로를 다녀 길가 정류소가 중심선에서
+    # 멀다 (구미동 92곳: 중앙값 14.4 m, 90% 19.9 m) — 가로등 기준(15 m)보다 넓게 잡는다
+    busstop_max_median_centerline_m: float = 25.0
+    busstop_road_max_m: float = 30.0  # 표지는 이 거리 안의 가장 가까운 차도 면 쪽을 본다
 
     def __post_init__(self):
         # region.json 의 목록 값을 튜플로 (고정 dataclass 라 값이 바뀌지 않게)
