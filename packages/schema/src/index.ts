@@ -7,8 +7,9 @@
 /**
  * 2: 시설 표(FacilityFeatureTable) 추가 — ADR-0014. 3: 가로등·보안등 시설 종류와 주소 — ADR-0016.
  * 4: 건물 외관(창 배열) 정보와 정점 속성 _WALL·_FACADE — ADR-0019
+ * 5: 버스 정류소 시설 종류와 정류소번호 — ADR-0020
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** 값의 근거 (FR-05-3). 출처 값, 계산·판단으로 정한 추정값, 정보 없음을 구별한다. */
 export type Basis = 'source' | 'estimated' | 'missing';
@@ -62,26 +63,28 @@ export interface BuildingFeatureTable {
   features: BuildingInfo[];
 }
 
-/** 시설 종류. 신호등 (ADR-0014), 가로등·보안등 (ADR-0016) */
-export type FacilityKind = 'trafficLight' | 'streetLight' | 'securityLight';
+/** 시설 종류. 신호등 (ADR-0014), 가로등·보안등 (ADR-0016), 버스 정류소 (ADR-0020) */
+export type FacilityKind = 'trafficLight' | 'streetLight' | 'securityLight' | 'busStop';
 
 /** 도로 시설물 정보 (FR-05, ADR-0014). 타일 GLB 의 'facilities' 노드 extras 에 feature ID 순서대로 들어 있다. */
 export interface FacilityInfo {
-  /** 원자료 ID (예: 정밀도로지도 신호등 ID) */
+  /** 원자료 ID (예: 정밀도로지도 신호등 ID, 버스 정류소아이디) */
   id: string;
   kind: FacilityKind;
-  /** 화면 이름 (예: "차량 신호등") */
+  /** 화면 이름 (예: "차량 신호등", 정류소명) */
   name: Valued<string>;
   /** 원자료 유형 코드와 그 뜻 */
   detail: Valued<string>;
-  /** 지면에서 등기구까지 높이 */
+  /** 지면에서 등기구까지 높이 (버스 정류소는 표지 높이) */
   heightM: Valued<number>;
-  /** 등기구가 바라보는 방위 (북 0°, 시계 방향) */
+  /** 등기구가 바라보는 방위 (북 0°, 시계 방향). 버스 정류소는 표지가 보는 쪽 */
   headingDeg: Valued<number>;
-  /** 달린 지주 ID (가로등·보안등은 자기 등주라 없음) */
+  /** 달린 지주 ID (가로등·보안등·정류소 표지는 자기 지주라 없음) */
   postId: Valued<string>;
   /** 원자료 주소 (가로등·보안등) */
   address?: Valued<string>;
+  /** 정류소번호 — 안내에 쓰는 다섯 자리 번호 (버스 정류소, ADR-0020) */
+  stopNo?: Valued<string>;
 }
 
 export interface FacilityFeatureTable {
