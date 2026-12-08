@@ -7,6 +7,7 @@
   python -m mytown_pipeline release                                           제작 상태의 빌드로 릴리스 조립
   python -m mytown_pipeline index-contours                                    전국 등고선 색인 (한 번)
   python -m mytown_pipeline index-safetydata                                  전국 가로등·보안등 색인 (받은 뒤 한 번)
+  python -m mytown_pipeline build   --region … --bus-stops none             버스 정류소 없이 (기본: 받은 동에 놓음, ADR-0020)
   python -m mytown_pipeline contour-lock                                      제작 상태의 등고선 잠그기 (운영자 승인 뒤에만, ADR-0018)
   python -m mytown_pipeline verify
 """
@@ -105,6 +106,16 @@ def _lights(root: Path, args):
     return src if any(ix.sets() for ix in src.indexes) else None
 
 
+def _bus_stops(root: Path, args):
+    """버스 정류소 (ADR-0020). 받은 자료가 없으면 None — 정류소 없이 제작한다."""
+    from .busstops import BusStopSource
+
+    if getattr(args, "bus_stops", None) == "none":
+        return None
+    src = BusStopSource.from_repo(root)
+    return src if src.manifest_path.exists() else None
+
+
 def cmd_survey(args) -> int:
     root = _repo_root()
     region = load_region(root / args.region)
@@ -133,12 +144,12 @@ _WORKER: dict = {}
 
 
 def _worker_init(root: str, contours, cache: str, landcover, allow_missing_dem: bool, lights=None,
-                 raw: str = "data/raw", road_heights=None, contour_lock=None) -> None:
+                 raw: str = "data/raw", road_heights=None, contour_lock=None, bus_stops=None) -> None:
     r = Path(root)
     opts = argparse.Namespace(contours=contours, cache=cache, landcover=landcover, lights=lights, raw=raw,
-                              road_heights=road_heights, contour_lock=contour_lock)
+                              road_heights=road_heights, contour_lock=contour_lock, bus_stops=bus_stops)
     _WORKER.update(root=r, contour_dem=_contour_dem(r, opts, _log), landcover=_landcover(r, opts),
-                   lights=_lights(r, opts), allow_missing_dem=allow_missing_dem)
+                   lights=_lights(r, opts), bus_stops=_bus_stops(r, opts), allow_missing_dem=allow_missing_dem)
 
 
 def _build_one(region_dir: str, raw: str, out: str):
@@ -147,6 +158,7 @@ def _build_one(region_dir: str, raw: str, out: str):
     t0 = time.monotonic()
     result = build_region(region, repo_root=w["root"], raw_root=w["root"] / raw, out_root=w["root"] / out,
                           contour_dem=w["contour_dem"], landcover=w["landcover"], lights=w["lights"],
+                          bus_stops=w["bus_stops"],
                           allow_missing_dem=w["allow_missing_dem"], log=_log)
     return region.id, result, time.monotonic() - t0, _peak_memory_mb()
 
@@ -188,7 +200,7 @@ def cmd_build(args) -> int:
     targets = _targets(root, args)
     jobs = max(1, min(args.jobs or default_jobs(), len(targets)))
     init = (str(root), args.contours, args.cache, args.landcover, args.allow_missing_dem, args.lights, args.raw,
-            args.road_heights, args.contour_lock)
+            args.road_heights, args.contour_lock, args.bus_stops)
     roads = _road_heights(root, args) if args.contours != "none" else None
     if roads is not None:  # 표고 블록이 함께 읽는 색인 — 작업 프로세스보다 먼저 여기서 맞춘다 (ADR-0017)
         meta = roads.ensure(_log)
@@ -196,13 +208,22 @@ def cmd_build(args) -> int:
               f" (받은 동 {len(meta['source']['files'])}개)", flush=True)
     lights = _lights(root, args)
     if lights is not None:  # 작업 프로세스들이 함께 읽으므로 색인은 먼저 여기서 만든다
+        # 가로등·보안등은 선택 자료: 색인을 만들지 못하거나 쪽 파일이 빠졌으면 알리고 그 자료 없이 제작한다
         lights.ensure(_log)
         for dataset, sm in lights.summary().items():
+            if miss := sm["filesMissing"]:
+                more = f" 외 {len(miss) - 1}개" if len(miss) > 1 else ""
+                print(f"{dataset}: 다 받았다고 적혔지만 쪽 파일이 빠진 묶음 {len(miss)}개({miss[0]}{more})는 쓰지 않습니다"
+                      " — 그 동에는 등을 놓지 않음 (tools/fetch-safetydata.mjs 로 다시 받기)", flush=True)
             if sm["status"] == "incomplete":
                 print(f"{dataset}: 아직 다 받은 묶음이 없어 이번 제작에는 쓰지 않습니다 (tools/fetch-safetydata.mjs 로 이어 받기)")
             elif sm["status"] == "ready":
                 parts = (["전국"] if sm["national"] else []) + ([f"받은 동 {len(sm['emd'])}개"] if sm["emd"] else [])
                 print(f"{dataset}: {' + '.join(parts)} — 받지 않은 동에는 놓지 않음", flush=True)
+    stops = _bus_stops(root, args)
+    if stops is not None:
+        print(f"버스 정류소: 받은 동 {len(stops.fetched_regions())}개 — 받지 않은 동에는 놓지 않음 (tools/fetch-gbis.mjs)",
+              flush=True)
     start = time.monotonic()
     count = {"finished": 0, "built": 0}
 
@@ -327,10 +348,13 @@ def cmd_index_safetydata(args) -> int:
         if st == "missing":
             print(f"{ix.kind.name}: 받은 자료가 없습니다 (node tools/fetch-safetydata.mjs --region <지역>)")
             continue
-        pending = [ps for ps in ix.sets() if not ps.complete]
-        for ps in pending:
-            print(f"{ix.kind.name} {ps.rel or '전국'}: 아직 다 받지 않았습니다 ({len(ps.manifest['files'])}/"
-                  f"{ps.manifest.get('pages')}쪽) — 같은 명령으로 이어 받아 주세요")
+        for ps in ix.sets():
+            if ps.files_missing:
+                print(f"{ix.kind.name} {ps.rel or '전국'}: 다 받았다고 적혔지만 쪽 파일 {len(ps.missing_files)}개가 없어"
+                      " 쓰지 않습니다 — 받기 도구(tools/fetch-safetydata.mjs)로 다시 받아 주세요")
+            elif not ps.complete:
+                print(f"{ix.kind.name} {ps.rel or '전국'}: 아직 다 받지 않았습니다 ({len(ps.manifest['files'])}/"
+                      f"{ps.manifest.get('pages')}쪽) — 같은 명령으로 이어 받아 주세요")
         if st == "incomplete":
             continue
         meta = ix.build(_log) if st == "stale" or args.force else ix.meta()
@@ -413,6 +437,8 @@ def main(argv: list[str] | None = None) -> int:
                        help="정밀도로지도 일반도로 높이로 지형 맞추기 ('none' 이면 등고선만, ADR-0017)")
         p.add_argument("--lights", default=None,
                        help="가로등·보안등 ('none' 이면 쓰지 않음, 기본: data/raw/_shared/safetydata 에 받은 것)")
+        p.add_argument("--bus-stops", default=None,
+                       help="버스 정류소 ('none' 이면 쓰지 않음, 기본: data/raw/_shared/gbis/stations 에 받은 것)")
         p.add_argument("--contour-lock", default=None,
                        help="등고선 잠금 (기본: registers/contour-lock.json 이 있으면 씀). "
                             "'none' 은 운영자가 등고선 변경을 승인했을 때만 (ADR-0018)")
