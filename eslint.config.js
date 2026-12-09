@@ -29,7 +29,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['tools/**/*.mjs', '*.js', '**/vite.config.ts', 'vitest.config.ts'],
+    files: ['tools/**/*.mjs', 'apps/relay/**/*.mjs', '*.js', '**/vite.config.ts', 'vitest.config.ts'],
     languageOptions: { globals: globals.node },
   },
 );

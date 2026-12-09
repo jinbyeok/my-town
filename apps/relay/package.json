@@ -1,0 +1,14 @@
+{
+  "name": "@my-town/relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "실시간 버스 중계: 공공데이터포털 API를 인증키를 가진 서버가 대신 부르고 화면에 나눠 준다 (ADR-0021). 의존성 없음.",
+  "type": "module",
+  "exports": {
+    ".": "./src/relay.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "probe": "node src/probe.mjs"
+  }
+}

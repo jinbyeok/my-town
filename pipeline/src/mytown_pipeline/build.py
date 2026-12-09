@@ -34,6 +34,7 @@ import shapely
 
 from . import GUIDE_VERSION, PIPELINE_VERSION
 from .buildings import FACADE_ALGORITHM, FACADE_STYLES, BuildingReader, buildings_primitive, footprints_union
+from .busstops import SOURCE_ID as STOPS_SOURCE_ID, BusStops, BusStopSource, StopData, stop_assembly
 from .config import Region
 from .crs import HORIZONTAL, VERTICAL, to_local, xy5179_to_lonlat
 from .facilities import TrafficLights, _Mesh, assembly
@@ -51,7 +52,9 @@ from .surface import RoadDirections, SurfaceMarks
 from .terrain import cell_centers, grid_axis, terrain_primitive
 from .underground import Underground
 
-SCHEMA_VERSION = 4  # 2: 시설 표 (ADR-0014), 3: 가로등·보안등 시설 종류와 주소 (ADR-0016), 4: 건물 외관 (ADR-0019)
+# 2: 시설 표 (ADR-0014), 3: 가로등·보안등 시설 종류와 주소 (ADR-0016), 4: 건물 외관 (ADR-0019),
+# 5: 버스 정류소 시설 종류와 정류소번호 (ADR-0020)
+SCHEMA_VERSION = 5
 
 # 노면표시 노드의 근거 (ADR-0011). 웹앱은 kind 로 노면표시를 알아보고(그림자·겹침 처리), 근거는 보고서와 같다.
 MARKINGS_EXTRAS = {
@@ -275,6 +278,7 @@ def build_region(
     reuse: bool = True,
     log=None,
     lights=None,
+    bus_stops=None,
 ) -> BuildResult:
     P = region.params
     T = P.tile_size_m
@@ -339,6 +343,13 @@ def build_region(
                 mine = own.owners(np.array([r.x - ox for r in recs]), np.array([r.y - oy for r in recs])) == region_code
                 lamp_records[ds] = [r for r, m in zip(recs, mine) if m]
         raw_hashes.update(lights.hashes(lamp_records, lamp_coverage))
+    # 버스 정류소 (ADR-0020): 이 동의 칸을 모두 받았을 때만. 이 동에 속한 점과 받은 범위·날만 입력 해시에 넣는다
+    stop_data = bus_stops.read(region_code) if bus_stops is not None else StopData("missing")
+    stop_records = stop_data.records
+    if stop_records:
+        mine = own.owners(np.array([r.x - ox for r in stop_records]), np.array([r.y - oy for r in stop_records]))
+        stop_records = [r for r, o in zip(stop_records, mine) if o == region_code]
+    raw_hashes.update(BusStopSource.hashes(stop_data, stop_records))
     ih = inputs_hash(region, raw_hashes)
     build_id = f"b{ih[:10]}"
     build_dir = out_root / "regions" / region.id / build_id
@@ -446,6 +457,16 @@ def build_region(
         for k, lamp in enumerate(street.lamps):
             lamp_by_tile.setdefault((int(lamp_tiles[k, 0]), int(lamp_tiles[k, 1])), []).append(lamp)
     lamp_in_region = Counter()
+    # 버스 정류소 (ADR-0020): 좌표 검사를 통과한 동의, 건물 안·하천 위가 아닌 점. 그 점이 든 근경 타일에 넣는다
+    stops = BusStops(P).read(
+        stop_records, origin, [shapely.LineString(r.coords) for r in road_model.roads if len(r.coords) >= 2],
+        footprints, carriage, directions, water_all)
+    stop_by_tile: dict[tuple[int, int], list] = {}
+    if stops.stops:
+        stop_tiles = np.floor((np.array([s.xy for s in stops.stops]) + np.array(origin)) / T).astype(np.int64)
+        for k, stop in enumerate(stops.stops):
+            stop_by_tile.setdefault((int(stop_tiles[k, 0]), int(stop_tiles[k, 1])), []).append(stop)
+    stops_in_region = 0
     boundaries = shapely.union_all([g.boundary for g in dong_polys.values()]).intersection(area)
 
     build_dir.mkdir(parents=True, exist_ok=True)
@@ -504,7 +525,8 @@ def build_region(
             terr, st, tex = ground(ext, P.terrain_step_m, P.texture_m_per_px, sample_local)
             fg = fac_by_tile.get((i, j), [])
             lg = lamp_by_tile.get((i, j), [])
-            if terr is None and not tb and not fg and not lg:
+            sg = stop_by_tile.get((i, j), [])
+            if terr is None and not tb and not fg and not lg and not sg:
                 continue
             nodes = []
             if terr is not None:
@@ -522,7 +544,7 @@ def build_region(
                 nodes.append(Node("buildings", [bp], extras={
                     "kind": "buildings", "schemaVersion": SCHEMA_VERSION, "features": [b.info for b in tb]}))
             fac_top = []
-            if fg or lg:
+            if fg or lg or sg:
                 fmesh = _Mesh()
                 feats = [s for _, _, sigs in fg for s in sigs]
                 fids = {s.id: n for n, s in enumerate(feats)}
@@ -532,6 +554,9 @@ def build_region(
                 for lamp in lg:  # 신호등 다음에 가로등·보안등 (종류, 번호 순)
                     fac_top.append(lamp_assembly(fmesh, lens, lamp, len(infos), ground_z))
                     infos.append(street.info(lamp))
+                for stop in sg:  # 그다음 버스 정류소 (정류소 ID 순)
+                    fac_top.append(stop_assembly(fmesh, stop, len(infos), ground_z))
+                    infos.append(stops.info(stop))
                 nodes.append(Node("facilities", [fmesh.primitive(facility_mat, len(infos))], extras={
                     "kind": "facilities", "schemaVersion": SCHEMA_VERSION, "features": infos}))
                 lp = lens_primitive(lens, lamp_mat)
@@ -542,6 +567,7 @@ def build_region(
                     nodes.append(Node("light-pools", [pp], extras=POOLS_EXTRAS))
                 fac_in_region.update(s.style for s in feats)
                 lamp_in_region.update(l.kind.kind for l in lg)
+                stops_in_region += len(sg)
             glb = build_glb(nodes, materials(tex))
             name = f"t/{i}_{j}.glb"
             _write(build_dir / name, glb, files, build_dir)
@@ -671,6 +697,8 @@ def build_region(
         used = {l.kind.dataset for l in street.lamps}
         fetched = sorted(str(v["fetchedOn"]) for k, v in lights_report.items() if k in used and v.get("fetchedOn"))
         sources.append(source_entry(reg[LIGHTS_SOURCE_ID], fetched[-1] if fetched else None))
+    if stops.stops and STOPS_SOURCE_ID in reg:
+        sources.append(source_entry(reg[STOPS_SOURCE_ID], stop_data.fetched_on))
 
     lon, lat = xy5179_to_lonlat(ox + inside.centroid.x, oy + inside.centroid.y)
     rp = inside.representative_point()
@@ -734,6 +762,16 @@ def build_region(
     for k, c in sorted(street.checks.items()):
         if not c.get("passed"):
             estimates.append(f"{'가로등' if k == 'streetlights' else '보안등'}: 좌표 검사를 통과하지 못해 이 동에는 놓지 않음 — {c['reason']}")
+    if stops_in_region:
+        estimates.append(
+            "버스 정류소: 위치·이름·정류소번호·중앙차로 여부는 경기버스정보 정류소 조회 그대로(좌표 검사 통과 자료만, 건물 안과"
+            f" 하천 위에 찍힌 점은 뺌). 지주형 표지(높이 {P.busstop_sign_height_m:g} m)·표지판·노선 안내판의 모양과 치수는 규격"
+            f" 일반값 가정, 보는 쪽은 {P.busstop_road_max_m:g} m 안의 가장 가까운 차도 면 쪽으로 추정. 쉘터(승차대)·의자는"
+            " 시설 형태 자료가 없어 그리지 않음 (ADR-0020)")
+    if stops.check and not stops.check.get("passed"):
+        estimates.append(f"버스 정류소: 좌표 검사를 통과하지 못해 이 동에는 놓지 않음 — {stops.check['reason']}")
+    elif stop_data.status not in ("ready", "missing", "notFetched") and stop_data.note:
+        estimates.append(f"버스 정류소: 받은 자료를 쓰지 못해 이 동에는 놓지 않음 — {stop_data.note}")
     if under:
         estimates.append(
             "지하 도로: 정밀도로지도 도로 유형 2·4를 터널·지하차도로 보고(코드표 확인 전, 높이값을 지형과 비교해 정함) 그 안의"
@@ -818,7 +856,10 @@ def build_region(
                 "p10": post_dz[len(post_dz) // 10], "median": post_dz[len(post_dz) // 2],
                 "p90": post_dz[len(post_dz) * 9 // 10]} if post_dz else {})}},
             "streetLights": {**street.report(), "inRegion": dict(sorted(lamp_in_region.items())),
-                             "data": lights_report or {"status": "없음 (tools/fetch-safetydata.mjs)"}}},
+                             "data": lights_report or {"status": "없음 (tools/fetch-safetydata.mjs)"}},
+            "busStops": {**stops.report(), "inRegion": stops_in_region,
+                         "data": (BusStopSource.report(stop_data) if bus_stops is not None
+                                  else {"status": "없음 (tools/fetch-gbis.mjs)"})}},
         "water": water_b.report(),
         "landcover": lc_report,
         "tiles": {"detail": tile_count, "mid": mid_tiles, "tileSizeM": T, "terrainCells": cells_total},
@@ -895,6 +936,9 @@ def write_report(repo_root: Path, result: BuildResult) -> Path:
         f"- 지표 피복: {json.dumps(r.get('landcover', {}), ensure_ascii=False)}",
         f"- 가로등·보안등: {json.dumps(r.get('facilities', {}).get('streetLights', {}).get('inRegion', {}), ensure_ascii=False)}"
         f" · 좌표 검사 {json.dumps(r.get('facilities', {}).get('streetLights', {}).get('checks', {}), ensure_ascii=False)}",
+        *([f"- 버스 정류소: {bs.get('inRegion', 0)}곳 · 자료 {bs.get('data', {}).get('status')}"
+           f" · 좌표 검사 {json.dumps(bs.get('check', {}), ensure_ascii=False)}"]
+          if (bs := r.get('facilities', {}).get('busStops')) else []),
         f"- 근경 타일 {r['tiles']['detail']}개 ({r['tiles']['tileSizeM']:g} m), 중간 단계 {r['tiles'].get('mid', 0)}개, "
         f"지형 칸 {r['tiles']['terrainCells']}개",
         "",

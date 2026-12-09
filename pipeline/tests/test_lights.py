@@ -273,7 +273,7 @@ def test_build_places_owned_lamps_with_lenses_and_light_pools(repo: Path):
             ex = node.get("extras") or {}
             node_kinds.add(ex.get("kind"))
             if ex.get("kind") == "facilities":
-                assert ex["schemaVersion"] == 4
+                assert ex["schemaVersion"] == 5
                 features += ex["features"]
             if ex.get("kind") == "lightPools":
                 prim = doc["meshes"][node["mesh"]]["primitives"][0]

@@ -31,6 +31,34 @@ function meridianArc(phi: number): number {
 
 const M0 = meridianArc(LAT0 * rad);
 
+/**
+ * [경도, 위도] 도 → EPSG:5179 [x(동), y(북)] 미터. 횡메르카토르 정변환(Snyder 급수식).
+ * 실시간 버스 위치(ADR-0021)를 지도 좌표로 옮길 때 쓴다. 대한민국 범위에서 pyproj 와 cm 안으로 같다.
+ */
+export function lonLatTo5179(lon: number, lat: number): [number, number] {
+  const phi = lat * rad;
+  const sin = Math.sin(phi);
+  const cos = Math.cos(phi);
+  const n = A / Math.sqrt(1 - E2 * sin * sin);
+  const t = Math.tan(phi) ** 2;
+  const c = EP2 * cos * cos;
+  const a = cos * (lon - LON0) * rad;
+  const x = K0 * n * (
+    a
+    + ((1 - t + c) * a ** 3) / 6
+    + ((5 - 18 * t + t * t + 72 * c - 58 * EP2) * a ** 5) / 120
+  );
+  const y = K0 * (
+    meridianArc(phi) - M0
+    + n * Math.tan(phi) * (
+      (a * a) / 2
+      + ((5 - t + 9 * c + 4 * c * c) * a ** 4) / 24
+      + ((61 - 58 * t + t * t + 600 * c - 330 * EP2) * a ** 6) / 720
+    )
+  );
+  return [x + FALSE_EASTING, y + FALSE_NORTHING];
+}
+
 /** EPSG:5179 [x(동), y(북)] 미터 → [경도, 위도] 도 */
 export function xy5179ToLonLat(x: number, y: number): [number, number] {
   const m = M0 + (y - FALSE_NORTHING) / K0;

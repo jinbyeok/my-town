@@ -27,6 +27,8 @@ import type { BuildingInfo, FacilityInfo, RegionEntry, SearchEntry } from '@my-t
 import { applyFacade, createDigitAtlas, createFacadeUniforms, hasFacade, koreaHour, windowLitShare } from './facade';
 import { createLightPoolMaterial } from './lightPool';
 import { buildingAt, facilityAt, FEATURE_ID_ATTRIBUTE, isRoadMarkings } from './picking';
+import { BusTracks, busInfo, type BusInfo, type BusSnapshot } from './buses';
+import { BusLayer } from './busLayer';
 import { LoadPressure, cacheLimits, layerErrorTarget, nearestFirst, relieveCache, type Bounds, type RendererState } from './loading';
 import { qualityPreset, type Quality } from './quality';
 import { loadRelease, type LoadedRelease } from './release';
@@ -42,7 +44,8 @@ export class GraphicsInitError extends Error {
 /** 고른 지물: 건물(FR-05-1) 또는 도로 시설물(ADR-0014) */
 export type Selection =
   | { regionId: string; kind: 'building'; info: BuildingInfo }
-  | { regionId: string; kind: 'facility'; info: FacilityInfo };
+  | { regionId: string; kind: 'facility'; info: FacilityInfo }
+  | { regionId: string; kind: 'bus'; info: BusInfo };
 
 export interface MapStatus {
   loading: boolean;
@@ -148,6 +151,14 @@ export class MapView {
   private lighting: LightingState | null = null;
   private lightingCheckAt = 0;
   private environment: EnvironmentMode;
+  /** 실시간 버스 (ADR-0021): 받은 위치를 따라가는 계산과 그리기 */
+  private readonly busTracks = new BusTracks();
+  private readonly busLayer: BusLayer;
+  private selectedBus: string | null = null;
+  private lastFrame = 0;
+  /** 불러온 지형 메시 (버스 높이를 맞출 때 쓴다) */
+  private readonly terrainMeshes = new Set<Mesh>();
+  private readonly groundRay = new Raycaster();
 
   /** 릴리스를 읽고 화면을 만든다. 그래픽 초기화 실패는 GraphicsInitError (MB-02-2). */
   static async create(container: HTMLElement, options: MapViewOptions): Promise<MapView> {
@@ -179,6 +190,8 @@ export class MapView {
     container.appendChild(this.labelRenderer.domElement);
 
     this.setupScene();
+    this.busLayer = new BusLayer((x, z) => this.groundAt(x, z), () => this.sceneOrigin);
+    this.scene.add(this.busLayer.group);
     this.facadeUniforms.uDigits.value = createDigitAtlas();
     this.controls = this.setupControls();
 
@@ -365,6 +378,7 @@ export class MapView {
     tiles.addEventListener('load-model', ({ scene }) => {
       scene.traverse(node => {
         if (node instanceof Mesh && this.prepareLight(node)) return;
+        if (node instanceof Mesh && node.name.startsWith('terrain')) this.terrainMeshes.add(node);
         if (node instanceof Mesh) {
           const marking = isRoadMarkings(node.userData);
           node.castShadow = !marking;
@@ -385,6 +399,7 @@ export class MapView {
       if (this.highlight && isDescendant(this.highlight.mesh, scene)) this.highlight = null;
       scene.traverse(node => {
         if (!(node instanceof Mesh)) return;
+        this.terrainMeshes.delete(node);
         for (const m of [node.material].flat() as Material[]) {
           this.lampMaterials.delete(m as MeshStandardMaterial);
           if (this.poolMaterials.delete(m as MeshBasicMaterial)) m.dispose();
@@ -485,7 +500,48 @@ export class MapView {
 
   clearSelection(): void {
     this.restoreHighlight();
+    this.selectBus(null);
     this.options.onSelect?.(null);
+  }
+
+  /** 한 노선의 실시간 버스 위치를 받는다 (ADR-0021). 버스는 받은 위치 사이를 이어 움직인다. */
+  setBusRoute(snapshot: BusSnapshot): void {
+    this.busTracks.update(snapshot);
+    this.refreshBusSelection();
+  }
+
+  /** 노선의 버스를 지도에서 지운다 */
+  removeBusRoute(routeId: string): void {
+    this.busTracks.removeRoute(routeId);
+    this.refreshBusSelection();
+  }
+
+  /** 지도에 그린 버스 수 (지형이 있는 곳의 버스만) */
+  get busCount(): number {
+    return this.busLayer.count;
+  }
+
+  private selectBus(key: string | null): void {
+    this.selectedBus = key;
+    this.busLayer.setSelected(key);
+  }
+
+  /** 고른 버스의 정보(지나는 정류소 등)가 바뀌면 다시 알리고, 버스가 사라지면 선택을 푼다 */
+  private refreshBusSelection(): void {
+    if (!this.selectedBus) return;
+    const t = this.busTracks.get(this.selectedBus);
+    if (t) this.options.onSelect?.({ regionId: '', kind: 'bus', info: busInfo(t, this.busTracks.options.lagS) });
+    else this.clearSelection();
+  }
+
+  /** 장면 (x, z) 의 지면 높이: 지금 장면에 붙어 있는 지형 타일에 위에서 쏜다 */
+  private groundAt(x: number, z: number): number | null {
+    const live = [...this.terrainMeshes].filter((m) => isDescendant(m, this.scene));
+    if (!live.length) return null;
+    this.groundRay.set(new Vector3(x, 9000, z), new Vector3(0, -1, 0));
+    this.groundRay.far = 20000;
+    const hit = this.groundRay.intersectObjects(live, false)[0];
+    return hit ? hit.point.y : null;
   }
 
   dispose(): void {
@@ -499,6 +555,7 @@ export class MapView {
     el.removeEventListener('pointerup', this.onPointerUp);
     this.controls.dispose();
     this.facadeUniforms.uDigits.value?.dispose();
+    this.busLayer.dispose();
     for (const l of this.layers) l.tiles.dispose();
     this.renderer.dispose();
     el.remove();
@@ -558,6 +615,13 @@ export class MapView {
       l.tiles.update();
     }
     relieveCache(this.layers.map((l) => l.tiles as unknown as RendererState), this.pressure, time);
+    // 실시간 버스: 받은 위치를 따라 움직이고 지형 위에 놓는다 (ADR-0021)
+    const dt = this.lastFrame ? (time - this.lastFrame) / 1000 : 0;
+    this.lastFrame = time;
+    if (this.busTracks.size || this.busLayer.group.children.length) {
+      this.busTracks.step(dt, Date.now());
+      this.busLayer.sync(this.busTracks.list(), time, this.camera.position);
+    }
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);
   };
@@ -579,6 +643,18 @@ export class MapView {
     const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
     const hits = this.raycaster.intersectObjects(this.layers.map((l) => l.group), true);
+    const bus = this.busLayer.pick(this.raycaster);
+    const nearest = hits.find((h) => h.object.userData.kind !== 'lamps' && h.object.userData.kind !== 'lightPools');
+    if (bus && (!nearest || bus.distance <= nearest.distance + 0.5)) {
+      const t = this.busTracks.get(bus.key);
+      if (t) {
+        this.restoreHighlight();
+        this.selectBus(bus.key);
+        this.options.onSelect?.({ regionId: '', kind: 'bus', info: busInfo(t, this.busTracks.options.lagS) });
+        return;
+      }
+    }
+    this.selectBus(null);
     for (const hit of hits) {
       if (!(hit.object instanceof Mesh) || !hit.face) continue;
       const regionId = () => this.layers.find((l) => isDescendant(hit.object, l.group))?.entry.id ?? '';

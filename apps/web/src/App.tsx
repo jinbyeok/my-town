@@ -2,19 +2,43 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DataLoadError,
   GraphicsInitError,
+  LAG_FACTOR,
   MapView,
   type EnvironmentMode,
   type LightingState,
+  type LiveRoute,
   type MapStatus,
   type Quality,
   type Selection,
 } from '@my-town/engine';
 import { BuildingPanel } from './components/BuildingPanel';
+import { BusPanel } from './components/BusPanel';
+import { BusRoutes } from './components/BusRoutes';
 import { FacilityPanel } from './components/FacilityPanel';
 import { SearchBox } from './components/SearchBox';
 import { SourcesPanel } from './components/SourcesPanel';
+import { fetchRouteVehicles, STATUS_LABEL, type LiveStatus } from './live';
 
 const TILES_BASE = import.meta.env.VITE_TILES_BASE_URL ?? '/tiles';
+
+/** 실시간 버스 (ADR-0021): 한 번에 볼 수 있는 노선 수와 자동으로 멈추는 시간 (하루 조회 한도 보호) */
+const MAX_LIVE_ROUTES = 3;
+const LIVE_AUTO_STOP_MS = 30 * 60000;
+
+interface TrackedRoute {
+  route: LiveRoute;
+  status: LiveStatus | 'loading';
+  count: number;
+  mock: boolean;
+  note?: string;
+}
+
+/** 중계 서버 상태에 따라 다음에 물을 때까지 (ms). 정상이면 중계 서버가 노선을 다시 받을 때에 맞춘다 */
+function nextPollMs(status: LiveStatus, pollS: number, ageMs: number): number {
+  if (status === 'ok' || status === 'empty') return Math.max(5000, pollS * 1000 - ageMs + 500);
+  if (status === 'error') return 30000;
+  return 120000; // 한도·권한·중계 서버 없음: 자주 묻지 않는다
+}
 
 /**
  * 화면 시각. 주소에 ?time=2026-12-06T18:30 처럼 주면 그 시각부터 흐른다(밤 풍경 확인용). 없으면 지금.
@@ -61,7 +85,12 @@ function saveEnvironment(mode: EnvironmentMode): void {
 type Failure = { kind: 'graphics' | 'data'; message: string; detail?: string };
 
 function selectionTitle(s: Selection): string {
-  return s.kind === 'building' ? '건물 정보' : '시설 정보';
+  return s.kind === 'building' ? '건물 정보' : s.kind === 'bus' ? '버스 정보' : '시설 정보';
+}
+
+/** 같은 대상인지 가리는 열쇠 — 고른 버스의 정보는 새 위치를 받을 때마다 다시 오므로, 대상이 바뀔 때만 패널을 편다 */
+function selectionKey(s: Selection): string {
+  return s.kind === 'bus' ? `bus:${s.info.key}` : `${s.kind}:${s.regionId}:${s.info.id}`;
 }
 
 export function App() {
@@ -77,8 +106,16 @@ export function App() {
   const environmentRef = useRef(environment); // 지도를 다시 만들 때(다시 시도) 지금 고른 모드로
   environmentRef.current = environment;
   const [panelOpen, setPanelOpen] = useState(true);
+  const selectedKeyRef = useRef<string | null>(null);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [tracked, setTracked] = useState<TrackedRoute[]>([]);
+  const [liveNotice, setLiveNotice] = useState<string | null>(null);
+  const [liveLagS, setLiveLagS] = useState(30 * LAG_FACTOR); // 중계 서버 조회 간격을 받으면 바뀐다
+  const trackedRef = useRef(tracked);
+  trackedRef.current = tracked;
+  const liveStartRef = useRef(0);
+  const routeKey = tracked.map((t) => t.route.routeId).join(',');
 
   useEffect(() => {
     const el = containerRef.current;
@@ -90,7 +127,9 @@ export function App() {
       baseUrl: TILES_BASE,
       onSelect: (s) => {
         setSelection(s);
-        if (s) setPanelOpen(true);
+        const key = s ? selectionKey(s) : null;
+        if (s && key !== selectedKeyRef.current) setPanelOpen(true);
+        selectedKeyRef.current = key;
       },
       onStatus: setStatus,
       onWeather: setWeather,
@@ -137,6 +176,64 @@ export function App() {
     [view],
   );
 
+  /** 정류소 패널에서 노선을 켜고 끈다 */
+  const toggleRoute = useCallback(
+    (route: LiveRoute, on: boolean) => {
+      setLiveNotice(null);
+      if (on && trackedRef.current.length === 0) liveStartRef.current = Date.now();
+      if (!on) view?.removeBusRoute(route.routeId);
+      setTracked((prev) => {
+        if (!on) return prev.filter((t) => t.route.routeId !== route.routeId);
+        if (prev.some((t) => t.route.routeId === route.routeId) || prev.length >= MAX_LIVE_ROUTES) return prev;
+        return [...prev, { route, status: 'loading', count: 0, mock: false }];
+      });
+    },
+    [view],
+  );
+
+  const stopLive = useCallback(() => {
+    for (const t of trackedRef.current) view?.removeBusRoute(t.route.routeId);
+    setTracked([]);
+  }, [view]);
+
+  // 켠 노선마다 중계 서버에 버스 위치를 묻는다. 화면이 가려져 있으면 묻지 않는다
+  useEffect(() => {
+    if (!view || !routeKey) return;
+    const controller = new AbortController();
+    const timers = new Map<string, number>();
+    const later = (id: string, ms: number): void => {
+      timers.set(id, window.setTimeout(() => void poll(id), ms));
+    };
+    const poll = async (id: string): Promise<void> => {
+      const t = trackedRef.current.find((x) => x.route.routeId === id);
+      if (!t || controller.signal.aborted) return;
+      if (Date.now() - liveStartRef.current > LIVE_AUTO_STOP_MS) {
+        stopLive();
+        setLiveNotice('실시간 버스를 켠 지 30분이 지나 멈췄습니다 (하루 조회 한도 보호) — 정류소에서 노선을 다시 고르면 이어집니다');
+        return;
+      }
+      if (document.hidden) return later(id, 5000);
+      try {
+        const r = await fetchRouteVehicles(t.route, controller.signal);
+        if (controller.signal.aborted) return;
+        if (r.status === 'ok' || r.status === 'empty') {
+          view.setBusRoute({ route: t.route, receivedAt: Date.now() - r.ageMs, vehicles: r.vehicles, pollS: r.pollS, mock: r.mock });
+          setLiveLagS(r.pollS * LAG_FACTOR);
+        }
+        setTracked((prev) => prev.map((x) => (x.route.routeId === id
+          ? { ...x, status: r.status, count: r.vehicles.length, mock: !!r.mock, note: r.note } : x)));
+        later(id, nextPollMs(r.status, r.pollS, r.ageMs));
+      } catch {
+        if (!controller.signal.aborted) later(id, 30000);
+      }
+    };
+    for (const id of routeKey.split(',')) void poll(id);
+    return () => {
+      controller.abort();
+      for (const timer of timers.values()) window.clearTimeout(timer);
+    };
+  }, [view, routeKey, stopLive]);
+
   const release = view?.release.manifest;
   const live = environment === 'live';
 
@@ -162,9 +259,22 @@ export function App() {
               </button>
             </div>
           </div>
-          {panelOpen && (selection.kind === 'building'
-            ? <BuildingPanel info={selection.info} sources={release?.sources ?? []} />
-            : <FacilityPanel info={selection.info} sources={release?.sources ?? []} />)}
+          {panelOpen && selection.kind === 'building' && <BuildingPanel info={selection.info} sources={release?.sources ?? []} />}
+          {panelOpen && selection.kind === 'bus' && <BusPanel info={selection.info} />}
+          {panelOpen && selection.kind === 'facility' && (
+            <>
+              <FacilityPanel info={selection.info} sources={release?.sources ?? []} />
+              {selection.info.kind === 'busStop' && (
+                <BusRoutes
+                  stationId={selection.info.id}
+                  tracked={tracked.map((t) => t.route.routeId)}
+                  max={MAX_LIVE_ROUTES}
+                  lagS={liveLagS}
+                  onToggle={toggleRoute}
+                />
+              )}
+            </>
+          )}
         </aside>
       )}
 
@@ -186,6 +296,19 @@ export function App() {
         {view && live && lighting && (
           <span className="lighting" title="일몰 15분 전에 켜고 일출 15분 뒤에 끕니다">{lightingLabel(lighting)}</span>
         )}
+        {tracked.length > 0 && (
+          <span className="live-buses" role="status" title={`버스 위치는 약 ${Math.round(liveLagS)}초 늦게 보입니다. 받은 위치 사이의 움직임은 추정입니다.`}>
+            실시간 버스{tracked.some((t) => t.mock) ? ' (시험용 가짜 자료)' : ''}:
+            {tracked.map((t) => (
+              <span key={t.route.routeId} className="live-route" title={t.note}>
+                {t.route.routeName} {t.status === 'loading' ? '…' : t.status === 'ok' ? `${t.count}대` : STATUS_LABEL[t.status]}
+              </span>
+            ))}
+            <a href="https://www.data.go.kr/data/15098533/openapi.do" target="_blank" rel="noreferrer">국토교통부 TAGO</a>
+            <button type="button" onClick={stopLive}>끄기</button>
+          </span>
+        )}
+        {liveNotice && <span className="live-buses">{liveNotice}</span>}
         <label className="quality">
           화질
           <select value={quality} onChange={(e) => changeQuality(e.target.value as Quality)} disabled={!view}>
@@ -197,7 +320,7 @@ export function App() {
         <button type="button" onClick={() => setSourcesOpen(true)} disabled={!view}>
           출처·자료 상태
         </button>
-        <span className="hint">끌기: 이동 · 오른쪽 끌기: 회전·기울기 · 휠: 확대 · 건물 누르기: 정보</span>
+        <span className="hint">끌기: 이동 · 오른쪽 끌기: 회전·기울기 · 휠: 확대 · 건물·정류소·버스 누르기: 정보</span>
         <span className="status" role="status" aria-live="polite">
           {view ? (status.loading ? '불러오는 중…' : `타일 ${status.loadedTiles}개`) : failure ? '' : '지도를 여는 중…'}
         </span>

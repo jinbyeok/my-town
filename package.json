@@ -23,7 +23,9 @@
     "fetch:vworld": "node tools/fetch-vworld.mjs",
     "fetch:register": "node tools/fetch-building-register.mjs",
     "fetch:safetydata": "node tools/fetch-safetydata.mjs",
-    "fetch:gbis": "node tools/fetch-gbis.mjs"
+    "fetch:gbis": "node tools/fetch-gbis.mjs",
+    "live:relay": "node apps/relay/src/server.mjs",
+    "live:probe": "node apps/relay/src/probe.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

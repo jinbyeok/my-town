@@ -13,8 +13,7 @@
 // (이미 받은 칸은 다시 부르지 않음). 화면을 열 때 API를 부르지 않습니다(인증키 보호, SE-05).
 //
 // 인증키는 저장소 루트의 .env.local 에 둡니다(저장소에 올라가지 않음).
-//   DATA_GYEONGGI_BUS_STOP_KEY=공공데이터포털에서 '경기도_정류소 조회'를 활용신청해 받은 인증키
-//   (없으면 DATA_GO_KR_KEY 를 씁니다 — 공공데이터포털 일반 인증키는 계정에 하나라 값이 같습니다)
+//   DATA_GO_KR_KEY=공공데이터포털에서 '경기도_정류소 조회'를 활용신청해 받은 인증키
 //
 // 결과: data/raw/_shared/gbis/stations/cells/<i>_<j>.json.gz (응답 본문 그대로), manifest.json (칸별 해시·건수·받은 날,
 //       동별 칸 목록). 제작 파이프라인은 자기 동의 칸을 모두 받은 동에만 정류소를 놓습니다.
@@ -299,7 +298,7 @@ function regionGeometry(root, id) {
  */
 export async function fetchStations({ root = ROOT, regions, key, base = BASE, fetchImpl = fetch, dailyLimit = 950,
   refresh = false, today = localDate(), log = console.log, pauseMs = PAUSE_MS, backoffS = BACKOFF_S }) {
-  if (!key) throw new FatalError('인증키가 없습니다 (.env.local 의 DATA_GYEONGGI_BUS_STOP_KEY 또는 DATA_GO_KR_KEY)');
+  if (!key) throw new FatalError('인증키가 없습니다 (.env.local 의 DATA_GO_KR_KEY)');
   const dir = join(root, OUT_DIR);
   mkdirSync(join(dir, 'cells'), { recursive: true });
   const manifestPath = join(dir, 'manifest.json');
@@ -384,7 +383,7 @@ export function parseArgs(argv) {
   return out;
 }
 
-const KEY_ENVS = ['DATA_GYEONGGI_BUS_STOP_KEY', 'DATA_GO_KR_KEY'];
+const KEY_ENVS = ['DATA_GO_KR_KEY'];
 
 function redactKeys(text) {
   let out = String(text);

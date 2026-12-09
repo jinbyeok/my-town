@@ -111,6 +111,32 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
   border: 1px solid rgba(0,0,0,.08); white-space: nowrap;
 }
 
+/* 실시간 버스 (ADR-0021) */
+.bus-routes { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.bus-routes h3 { margin: 0 0 8px; font-size: 14px; }
+.bus-routes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+.bus-routes label { display: flex; align-items: baseline; gap: 6px; cursor: pointer; }
+.bus-routes label.disabled { opacity: .55; cursor: default; }
+.bus-routes .route-type { font-size: 12px; color: var(--ink-2); }
+.bus-routes .route-dest { font-size: 12px; color: var(--ink-2); margin-left: auto; text-align: right; }
+.bus-msg { margin: 8px 0 0; font-size: 12px; color: var(--ink-2); }
+.live-buses {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px;
+}
+.live-buses .live-route { background: #eef2f6; border-radius: 6px; padding: 1px 6px; }
+.live-buses a { font-size: 12px; color: var(--ink-2); }
+.live-buses button { padding: 2px 8px; font-size: 12px; }
+.map-bus-label {
+  font-size: 11px; font-weight: 700; color: #fff; border-radius: 4px; padding: 0 5px; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25); background: #7b8490;
+}
+.map-bus-label.bus-red { background: #d2382f; }
+.map-bus-label.bus-blue { background: #2a62c9; }
+.map-bus-label.bus-green { background: #2f9a58; }
+.map-bus-label.bus-yellow { background: #c99512; }
+.map-bus-label.bus-purple { background: #7a4fd6; }
+
 /* 모바일 세로: 패널을 아래쪽 시트로 (FR-08-2, MB-01) */
 @media (max-width: 640px) {
   .hint { display: none; }
