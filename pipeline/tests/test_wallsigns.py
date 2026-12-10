@@ -62,6 +62,17 @@ def test_signs_on_short_wall_move_together():
     assert high[0][1] is None and "위로" in high[0][2]
 
 
+def test_wall_split_on_one_line_counts_as_one_wall():
+    """원자료 도형에서 서쪽 끝 벽(12 m)이 한 직선 위의 두 변(6 m + 6 m, 가운데 꼭짓점이 1 cm 비낌)으로 나뉘어도, 꼭짓점 위를
+    짚은 8 m 글자는 옮기지 않고 그대로 선다 (206동 서쪽 끝 벽)."""
+    fp = orient(shapely.Polygon([(0, 0), (30, 0), (30, 12), (0, 12), (0.01, 6)]), sign=1.0)
+    b = Building(key="B1", footprint=fp, info={"id": "B1"}, base_z=9.7, top_z=38.0, color=(200, 200, 200), facade=None)
+    [(obs, ws, why, d)] = place_signs([_obs("무지개마을", (-0.2, 6.0), w=8.0)], b.footprint, (0.0, 0.0), flat, b.top_z)
+    assert why is None and d == 0.0
+    c = np.asarray(ws.corners)
+    assert sorted(c[:2, 1]) == [pytest.approx(2.0, abs=0.01), pytest.approx(10.0, abs=0.01)]
+
+
 def test_apply_replaces_auto_label_and_mesh_uv_rows():
     """글자가 선 건물은 자동 동 번호를 쓰지 않고(_LABEL 없음), 글자 사각형 UV 는 글자 목록 줄 i/n ~ (i+1)/n."""
     b, other = _building(), _building("B2", (100, 0, 130, 10), label=1102)

@@ -30,6 +30,8 @@ WALL_ENTRANCE = 4  # _FACADE 셋째 값: 현관 상자 벽 (넷째 값 1 = 출�
 DOOR_WIDTH_M = 1.8  # 공동현관 양여닫이 유리문 폭 — 화면에서 잴 수 없는 추정값 (엔진 ENTRANCE_SHAPE 와 같은 값)
 DOOR_HEIGHT_M = 2.3
 MAX_GAP_M = 1.0  # 지도 사각형과 건물 벽 사이 틈을 이 거리까지 메운다
+WALL_TIE_M = 0.3  # 상자 가운데에서 벽 변까지 거리가 이만큼 안으로 비슷하면 긴 변을 상자가 붙은 벽으로 본다
+WALL_MERGE_M = 0.05  # 벽 변을 고를 때 이만큼 안에서 한 직선 위에 있는 꼭짓점은 지워 변을 합친다
 TOP_RANGE_M = (2.8, 6.0)  # 잰 상자 높이로 받아들이는 범위 (1층 높이 상자, 하한은 문틀이 지붕 판 띠 아래에 들어가는 높이)
 SINK_M = 0.3  # 상자 바닥을 지면 아래로 (건물과 같게)
 EPS = 1e-6
@@ -127,11 +129,15 @@ def vestibule_of(obs: EntranceObs, footprint, origin: tuple[float, float], sampl
     gap = float(fp.distance(box))
     if gap > MAX_GAP_M:
         return None, f"건물 벽에서 {gap:.1f} m 떨어짐 (현관 상자로 보지 않음)"
-    # 가장 가까운 벽 변과 그 바깥 법선
-    ring = np.asarray(fp.exterior.coords)
+    # 가장 가까운 벽 변과 그 바깥 법선. 거리가 WALL_TIE_M 안으로 비슷한 변이 여럿이면 긴 변 — 계단실 홈 앞 상자는
+    # 홈 모서리가 가장 가까워 짧은 홈 옆벽이 뽑히므로, 홈 양옆으로 이어지는 본 벽을 고른다. 한 직선 위에서 잘게
+    # 나뉜 변은 합쳐서 길이를 잰다 (WALL_MERGE_M)
+    ring = np.asarray(orient(fp.simplify(WALL_MERGE_M), sign=1.0).exterior.coords)
     c = box.centroid
     seg = [shapely.LineString([ring[i], ring[i + 1]]) for i in range(len(ring) - 1)]
-    k = min(range(len(seg)), key=lambda i: (round(seg[i].distance(c), 9), i))
+    dist = [round(s.distance(c), 9) for s in seg]
+    near = [i for i in range(len(seg)) if dist[i] <= min(dist) + WALL_TIE_M]
+    k = min(near, key=lambda i: (-round(seg[i].length, 9), dist[i], i))
     d = ring[k + 1] - ring[k]
     n = np.array([d[1], -d[0]]) / np.hypot(*d)
     # 틈 메우기: 상자를 벽 쪽으로 (틈 + 0.5 m) 민 것과 합친 볼록 껍질에서 건물을 뺀다
