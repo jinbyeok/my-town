@@ -9,7 +9,7 @@
   python -m mytown_pipeline index-safetydata                                  전국 가로등·보안등 색인 (받은 뒤 한 번)
   python -m mytown_pipeline build   --region … --bus-stops none             버스 정류소 없이 (기본: 받은 동에 놓음, ADR-0020)
   python -m mytown_pipeline contour-lock                                      제작 상태의 등고선 잠그기 (운영자 승인 뒤에만, ADR-0018)
-  python -m mytown_pipeline migrate-raw                                       원자료를 data/raw/<시도>/<시군구>/<구>/<동>/ 로 옮기기 (ADR-0024)
+  python -m mytown_pipeline migrate-raw                                       원자료를 data/raw/<시도>/<시군구>/<구>/<동>/ 로 옮기기 (ADR-0025)
   python -m mytown_pipeline verify
 """
 
@@ -129,7 +129,7 @@ def cmd_survey(args) -> int:
 
 
 def cmd_migrate_raw(args) -> int:
-    """예전 구조(data/raw/<지역 ID>/)의 동 폴더를 행정구역 단계 폴더(data/raw/<시도>/<시군구>/<구>/<동>/)로 옮긴다 (ADR-0024).
+    """예전 구조(data/raw/<지역 ID>/)의 동 폴더를 행정구역 단계 폴더(data/raw/<시도>/<시군구>/<구>/<동>/)로 옮긴다 (ADR-0025).
 
     같은 드라이브 안에서 이름만 바꾸므로 파일 내용·시각이 그대로이고, 입력 해시·색인 열쇠는 지역 ID 로 정해진다.
     여러 번 실행해도 된다(이미 옮긴 동은 건너뜀). 옮길 곳에 같은 내용의 파일이 이미 있으면(Git 이 추적하는 manifest.json 을
@@ -545,7 +545,7 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--replace", action="store_true", help="이미 잠근 등고선을 바꿔 다시 잠그기 (운영자 승인 필요)")
     sc.set_defaults(fn=cmd_contour_lock)
 
-    sm = sub.add_parser("migrate-raw", help="예전 구조(data/raw/<지역 ID>/)의 원자료를 행정구역 단계 폴더로 옮긴다 (ADR-0024)")
+    sm = sub.add_parser("migrate-raw", help="예전 구조(data/raw/<지역 ID>/)의 원자료를 행정구역 단계 폴더로 옮긴다 (ADR-0025)")
     sm.add_argument("--raw", default="data/raw")
     sm.set_defaults(fn=cmd_migrate_raw)
 

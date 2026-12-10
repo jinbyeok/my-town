@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { rawPart, regionRawDir } from './region-paths.mjs';
 
-// 파이프라인 pipeline/tests/test_rawlayout.py 와 같은 규칙 (ADR-0024)
+// 파이프라인 pipeline/tests/test_rawlayout.py 와 같은 규칙 (ADR-0025)
 describe('regionRawDir', () => {
   it('시도/시군구/구/동 단계 폴더', () => {
     const region = { id: 'seongnam-bundang-gumi', name: '구미동', parents: ['경기도', '성남시', '분당구'] };

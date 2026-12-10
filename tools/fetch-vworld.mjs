@@ -12,7 +12,7 @@
 //   VWORLD_DOMAIN=http://localhost        # 인증키 발급 때 적은 서비스 URL
 //
 // 결과: data/raw/<시도>/<시군구>/<구>/<동>/vworld/*.geojson, wfs-capabilities.xml, manifest.json
-//       (폴더는 region.json 의 parents·name, ADR-0024. 예: data/raw/경기도/성남시/분당구/구미동/vworld)
+//       (폴더는 region.json 의 parents·name, ADR-0025. 예: data/raw/경기도/성남시/분당구/구미동/vworld)
 //       --city · --national 이면 regions/<지역 ID>/region.json 도 동마다 만들고, data/raw/_batch/<시 ID|national>.json 에 진행 기록
 //       같은 명령을 다시 실행하면 이미 받은 동은 건너뛰고 이어서 받습니다.
 // 인증키는 어떤 파일에도 기록하지 않습니다.

@@ -4,7 +4,7 @@
 그래서 원자료는 사용자 PC에서 받아 `data/raw/` 아래에 둡니다. 받은 파일은 Git에 올라가지 않고, 해시가 담긴 `manifest.json`만 올라갑니다.
 건축물대장 표제부 `title.json`만은 예외로 Git에 올라갑니다(ADR-0026). 다른 PC에서는 pull 하면 받지 않아도 됩니다.
 
-원자료 폴더는 행정구역 단계로 나눕니다(ADR-0024). 받기 도구가 `regions/<지역 ID>/region.json`의 `parents`·`name`으로 폴더를 정하므로 직접 만들 필요는 없습니다.
+원자료 폴더는 행정구역 단계로 나눕니다(ADR-0025). 받기 도구가 `regions/<지역 ID>/region.json`의 `parents`·`name`으로 폴더를 정하므로 직접 만들 필요는 없습니다.
 
 ```
 data/raw/

@@ -129,7 +129,7 @@ class Region:
         return (self.directory / "region.json").read_text(encoding="utf-8")
 
     def raw_dir(self, raw_root: Path) -> Path:
-        """이 동의 원자료 폴더: <raw_root>/<시도>/<시군구>/<구>/<읍면동> — region.json 의 parents·name 그대로 (ADR-0024)."""
+        """이 동의 원자료 폴더: <raw_root>/<시도>/<시군구>/<구>/<읍면동> — region.json 의 parents·name 그대로 (ADR-0025)."""
         return Path(raw_root).joinpath(*(raw_part(p, self.id) for p in (*self.parents, self.name)))
 
 

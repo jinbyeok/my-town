@@ -16,7 +16,7 @@
 ## 결정
 
 1. **원자료.** 사용자 PC에서 `tools/fetch-building-register.mjs`로 동마다 표제부를 받아
-   `data/raw/<동>/building-register/title.json`에 둔다(동 폴더는 ADR-0024의 `data/raw/<시도>/<시군구>/<구>/<동>/`). 조회한 법정동 코드는 `manifest.json`의 `query`에 남는다.
+   `data/raw/<동>/building-register/title.json`에 둔다(동 폴더는 ADR-0025의 `data/raw/<시도>/<시군구>/<구>/<동>/`). 조회한 법정동 코드는 `manifest.json`의 `query`에 남는다.
 2. **필지로 잇기.** 브이월드 건물관리번호(`bd_mgt_sn`) 앞 19자리는 필지 고유번호(PNU)다. 대장의
    `sigunguCd`+`bjdongCd`+필지 구분(대지 0→1, 산 1→2)+`bun`+`ji`로 같은 번호를 만든다. 블록 지번(2)은 잇지 않는다.
    건물이 놓인 필지의 법정동 코드로 대장 폴더를 찾으므로, 이웃 동 쪽 건물도 그 동의 대장으로 잇는다.

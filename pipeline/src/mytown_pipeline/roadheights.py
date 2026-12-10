@@ -62,7 +62,7 @@ class RoadHeights:
     def files(self) -> list[tuple[str, Path, str]]:
         """(동 ID, 파일, 좌표계) — 동 ID 순. manifest 에 링크 역할로 적힌 파일만.
 
-        동 폴더는 행정구역 단계 아래 어디에 있어도 찾고, 동 ID 는 manifest 의 지역 ID 다 (ADR-0024) — 폴더를 옮겨도 색인 열쇠가 같다.
+        동 폴더는 행정구역 단계 아래 어디에 있어도 찾고, 동 ID 는 manifest 의 지역 ID 다 (ADR-0025) — 폴더를 옮겨도 색인 열쇠가 같다.
         """
         out = []
         for rid, vdir in find_raw(self.raw_root, "vworld"):

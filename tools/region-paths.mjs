@@ -1,4 +1,4 @@
-// 동별 원자료 폴더 (ADR-0024): data/raw/<시도>/<시군구>/<구>/<읍면동>/ — region.json 의 parents·name 그대로.
+// 동별 원자료 폴더 (ADR-0025): data/raw/<시도>/<시군구>/<구>/<읍면동>/ — region.json 의 parents·name 그대로.
 // 파이프라인의 Region.raw_dir (pipeline/src/mytown_pipeline/config.py) 과 같은 규칙이다. 한쪽을 바꾸면 다른 쪽도 바꾼다.
 // 맨 위의 '_' 폴더(_shared, _batch)는 여러 동이 함께 쓰는 자료 몫이라 행정구역 이름으로 쓰지 않는다.
 import { readFileSync } from 'node:fs';

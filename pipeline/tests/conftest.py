@@ -13,7 +13,7 @@ from pyproj import Transformer
 from rasterio.transform import from_origin
 
 REPO = Path(__file__).resolve().parents[2]
-# 시험동·이웃동 원자료 폴더 (저장소 기준): data/raw/<시도>/<시군구>/<구>/<동> (ADR-0024). 한글 경로도 함께 시험한다
+# 시험동·이웃동 원자료 폴더 (저장소 기준): data/raw/<시도>/<시군구>/<구>/<동> (ADR-0025). 한글 경로도 함께 시험한다
 TEST_RAW = Path("data", "raw", "경기도", "성남시", "분당구", "시험동")
 NEIGHBOR_RAW = Path("data", "raw", "경기도", "성남시", "분당구", "이웃동")
 TO_LL = Transformer.from_crs("EPSG:5179", "EPSG:4326", always_xy=True)

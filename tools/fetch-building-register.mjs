@@ -13,7 +13,7 @@
 // 인증키는 저장소 루트의 .env.local 에 둡니다(저장소에 올라가지 않음, SE-05).
 //   DATA_GO_KR_KEY=공공데이터포털 일반 인증키 (Decoding 키. Encoding 키를 넣어도 됩니다)
 //
-// 결과: data/raw/<시도>/<시군구>/<구>/<동>/building-register/title.json, manifest.json (폴더는 region.json 의 parents·name, ADR-0024)
+// 결과: data/raw/<시도>/<시군구>/<구>/<동>/building-register/title.json, manifest.json (폴더는 region.json 의 parents·name, ADR-0025)
 // 인증키는 어떤 파일에도 기록하지 않습니다.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
