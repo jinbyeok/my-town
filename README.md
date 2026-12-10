@@ -29,7 +29,7 @@ node tools/fetch-vworld.mjs --city regions/_cities/seongnam.json   # 성남시 �
 node tools/fetch-vworld.mjs --national                              # 전국 법정동 전체 (이어 받기 가능)
 ```
 
-지형은 전국 연속수치지형도 등고선을 한 번 받아 `data/raw/seongnam-bundang-gumi/_national/ngii-contour/`에 둡니다(같은 문서 2절).
+지형은 전국 연속수치지형도 등고선을 한 번 받아 `data/raw/_shared/ngii-contour/`에 둡니다(같은 문서 2절).
 정밀도로지도가 있는 도로는 동마다 받은 주행경로링크의 높이값에 지형을 맞춥니다(ADR-0017, 따로 받을 것 없음).
 가로등·보안등은 재난안전데이터 공유플랫폼에서 전국을 한 번 받습니다(같은 문서 6절, 하루 한도가 있어 며칠에 걸쳐 이어 받기).
 
