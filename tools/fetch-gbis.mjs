@@ -25,6 +25,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FatalError, allRegionIds, localDate, normalizeKey, resolveRegions } from './fetch-safetydata.mjs';
+import { regionRawDirById } from './region-paths.mjs';
 
 export { FatalError };
 
@@ -284,7 +285,7 @@ function emptyManifest() {
 
 /** 동 경계 (브이월드에서 받아 둔 boundary.geojson, EPSG:4326) */
 function regionGeometry(root, id) {
-  const dir = join(root, 'data', 'raw', id, 'vworld');
+  const dir = join(regionRawDirById(root, id), 'vworld');
   const path = join(dir, 'boundary.geojson');
   if (!existsSync(path)) return null;
   const crs = readJson(join(dir, 'manifest.json'), {})?.files?.find((f) => f.name === 'boundary.geojson')?.crs ?? 'EPSG:4326';

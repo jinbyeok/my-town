@@ -13,6 +13,9 @@ from pyproj import Transformer
 from rasterio.transform import from_origin
 
 REPO = Path(__file__).resolve().parents[2]
+# 시험동·이웃동 원자료 폴더 (저장소 기준): data/raw/<시도>/<시군구>/<구>/<동> (ADR-0024). 한글 경로도 함께 시험한다
+TEST_RAW = Path("data", "raw", "경기도", "성남시", "분당구", "시험동")
+NEIGHBOR_RAW = Path("data", "raw", "경기도", "성남시", "분당구", "이웃동")
 TO_LL = Transformer.from_crs("EPSG:5179", "EPSG:4326", always_xy=True)
 X0, Y0 = 965000.0, 1932000.0  # 성남 분당 부근 EPSG:5179
 
@@ -59,7 +62,7 @@ def repo(tmp_path: Path) -> Path:
                         "mid_terrain_steps_m": [32, 64], "mid_texture_m_per_px": [4.0, 8.0]},
     }, ensure_ascii=False), encoding="utf-8")
 
-    raw = root / "data" / "raw" / "test-dong"
+    raw = root / TEST_RAW
     vdir = raw / "vworld"
     vdir.mkdir(parents=True)
     boundary = poly_feature(square(X0, Y0, 400, 300), {"full_nm": "경기도 성남시 분당구 시험동", "emd_cd": "41135999",
@@ -117,10 +120,13 @@ def neighbor(repo: Path) -> Path:
     cfg = json.loads((repo / "regions" / "test-dong" / "region.json").read_text(encoding="utf-8"))
     cfg.update({"id": "neighbor-dong", "name": "이웃동", "code": "41135998"})
     (region_dir / "region.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
-    src = repo / "data" / "raw" / "test-dong"
-    dst = repo / "data" / "raw" / "neighbor-dong"
+    src = repo / TEST_RAW
+    dst = repo / NEIGHBOR_RAW
     shutil.copytree(src, dst)
     boundary = poly_feature(square(X0 + 400, Y0, 300, 300), {"full_nm": "경기도 성남시 분당구 이웃동",
                                                               "emd_cd": "41135998", "emd_kor_nm": "이웃동"})
     (dst / "vworld" / "boundary.geojson").write_text(json.dumps(fc([boundary]), ensure_ascii=False), encoding="utf-8")
+    mp = dst / "vworld" / "manifest.json"
+    mp.write_text(json.dumps({**json.loads(mp.read_text(encoding="utf-8")), "region": "neighbor-dong"}, ensure_ascii=False),
+                  encoding="utf-8")
     return region_dir

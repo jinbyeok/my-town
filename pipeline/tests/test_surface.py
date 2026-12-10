@@ -16,7 +16,7 @@ from mytown_pipeline.roads import MarkingMesh, RoadModel
 from mytown_pipeline.sources import Feature
 from mytown_pipeline.surface import RoadDirections, SurfaceMarks
 
-from .conftest import X0, Y0, fc, line_feature, poly_feature, square
+from .conftest import TEST_RAW, X0, Y0, fc, line_feature, poly_feature, square
 from .test_build import _tiles
 from .test_roads import _add_centerlines, _f
 
@@ -150,7 +150,7 @@ def _nodes(result):
 
 
 def test_build_draws_source_markings_and_bumps(repo: Path):
-    raw = repo / "data" / "raw" / "test-dong"
+    raw = repo / TEST_RAW
     _add_centerlines(raw)
     _add_surface(raw)
     region = load_region(repo / "regions" / "test-dong")

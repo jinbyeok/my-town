@@ -17,7 +17,7 @@ from mytown_pipeline.gltf import read_glb_json
 from mytown_pipeline.roads import MarkingMesh, Road, RoadModel, drape, lane_layout, split_at_grid
 from mytown_pipeline.sources import Feature
 
-from .conftest import X0, Y0, fc, line_feature
+from .conftest import NEIGHBOR_RAW, TEST_RAW, X0, Y0, fc, line_feature
 from .test_build import _tiles
 
 P = BuildParams()
@@ -194,7 +194,7 @@ def _markings_of(result):
 
 
 def test_build_draws_estimated_markings_on_terrain(repo: Path):
-    _add_centerlines(repo / "data" / "raw" / "test-dong")
+    _add_centerlines(repo / TEST_RAW)
     region = load_region(repo / "regions" / "test-dong")
     kw = dict(repo_root=repo, raw_root=repo / "data" / "raw")
     a = build_region(region, out_root=repo / "out_a", **kw)
@@ -215,8 +215,8 @@ def test_build_draws_estimated_markings_on_terrain(repo: Path):
 
 
 def test_neighbouring_regions_draw_each_marking_once(repo: Path, neighbor: Path):
-    for rid in ("test-dong", "neighbor-dong"):
-        _add_centerlines(repo / "data" / "raw" / rid)
+    for raw in (TEST_RAW, NEIGHBOR_RAW):
+        _add_centerlines(repo / raw)
     kw = dict(repo_root=repo, raw_root=repo / "data" / "raw", out_root=repo / "out")
     a = build_region(load_region(repo / "regions" / "test-dong"), **kw)
     b = build_region(load_region(repo / "regions" / "neighbor-dong"), **kw)

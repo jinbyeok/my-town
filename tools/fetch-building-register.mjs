@@ -13,13 +13,14 @@
 // 인증키는 저장소 루트의 .env.local 에 둡니다(저장소에 올라가지 않음, SE-05).
 //   DATA_GO_KR_KEY=공공데이터포털 일반 인증키 (Decoding 키. Encoding 키를 넣어도 됩니다)
 //
-// 결과: data/raw/<지역 ID>/building-register/title.json, manifest.json
+// 결과: data/raw/<시도>/<시군구>/<구>/<동>/building-register/title.json, manifest.json (폴더는 region.json 의 parents·name, ADR-0024)
 // 인증키는 어떤 파일에도 기록하지 않습니다.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { regionRawDir } from './region-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // BLDRGST_API_BASE는 시험용 모의 서버를 가리킬 때만 씁니다.
@@ -171,7 +172,7 @@ function readJson(path) {
 /** 법정동 코드: 지역 설정 → 받아 둔 경계(emd_cd) → 제작 상태 순으로 찾는다. */
 function regionCode(region) {
   if (region.code) return String(region.code);
-  const boundary = readJson(join(ROOT, 'data', 'raw', region.id, 'vworld', 'boundary.geojson'));
+  const boundary = readJson(join(regionRawDir(ROOT, region), 'vworld', 'boundary.geojson'));
   const emd = boundary?.features?.[0]?.properties?.emd_cd;
   if (emd) return String(emd);
   const status = readJson(join(ROOT, 'registers', 'production-status.json'));
@@ -180,15 +181,16 @@ function regionCode(region) {
 
 /** 이미 오류 없이 새 형식으로 받은 동인지. */
 function isComplete(region) {
-  const m = readJson(join(ROOT, 'data', 'raw', region.id, 'building-register', 'manifest.json'));
-  return Boolean(m && m.format === FORMAT && !(m.errors ?? []).length && existsSync(join(ROOT, 'data', 'raw', region.id, 'building-register', 'title.json')));
+  const dir = join(regionRawDir(ROOT, region), 'building-register');
+  const m = readJson(join(dir, 'manifest.json'));
+  return Boolean(m && m.format === FORMAT && !(m.errors ?? []).length && existsSync(join(dir, 'title.json')));
 }
 
 async function fetchRegion(region, key) {
   const code = regionCode(region);
   if (!code) throw new Error(`${region.id}: 법정동 코드를 찾지 못했습니다. region.json 에 "code"를 적거나 브이월드 원자료를 먼저 받아 주세요.`);
   const query = codeParts(code);
-  const outDir = join(ROOT, 'data', 'raw', region.id, 'building-register');
+  const outDir = join(regionRawDir(ROOT, region), 'building-register');
   mkdirSync(outDir, { recursive: true });
   const { items, totalCount, requests } = await fetchTitle(query, key);
   const text = JSON.stringify({ items });

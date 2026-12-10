@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 from pyproj import Transformer
 
+from .config import find_raw
 from .contours import _densify
 from .crs import EPSG_5179
 from .sources import sha256_file
@@ -59,19 +60,17 @@ class RoadHeights:
                 "densifyM": DENSIFY_M}
 
     def files(self) -> list[tuple[str, Path, str]]:
-        """(동 ID, 파일, 좌표계) — 동 ID 순. manifest 에 링크 역할로 적힌 파일만."""
+        """(동 ID, 파일, 좌표계) — 동 ID 순. manifest 에 링크 역할로 적힌 파일만.
+
+        동 폴더는 행정구역 단계 아래 어디에 있어도 찾고, 동 ID 는 manifest 의 지역 ID 다 (ADR-0024) — 폴더를 옮겨도 색인 열쇠가 같다.
+        """
         out = []
-        if not self.raw_root.exists():
-            return out
-        for d in sorted(p for p in self.raw_root.iterdir() if p.is_dir()):
-            mp = d / "vworld" / "manifest.json"
-            if not mp.exists():
-                continue
-            manifest = json.loads(mp.read_text(encoding="utf-8"))
+        for rid, vdir in find_raw(self.raw_root, "vworld"):
+            manifest = json.loads((vdir / "manifest.json").read_text(encoding="utf-8"))
             for e in sorted(manifest.get("files", []), key=lambda e: e["name"]):
-                path = d / "vworld" / e["name"]
+                path = vdir / e["name"]
                 if e.get("role") == LAYER_ROLE and path.exists():
-                    out.append((d.name, path, e.get("crs", "EPSG:4326")))
+                    out.append((rid, path, e.get("crs", "EPSG:4326")))
         return out
 
     def _wanted(self) -> dict:

@@ -16,7 +16,7 @@ from mytown_pipeline.gltf import read_glb_json
 from mytown_pipeline.sources import Feature
 from mytown_pipeline.surface import RoadDirections
 
-from .conftest import TO_LL, X0, Y0, fc, line_feature, poly_feature, square
+from .conftest import TEST_RAW, TO_LL, X0, Y0, fc, line_feature, poly_feature, square
 from .test_build import _tiles
 
 P = BuildParams()
@@ -147,7 +147,7 @@ def _add_signals(raw: Path):
 
 
 def test_build_puts_owned_signals_in_a_facility_table(repo: Path):
-    raw = repo / "data" / "raw" / "test-dong"
+    raw = repo / TEST_RAW
     _add_signals(raw)
     region = load_region(repo / "regions" / "test-dong")
     kw = dict(repo_root=repo, raw_root=repo / "data" / "raw")

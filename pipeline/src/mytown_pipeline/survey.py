@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import rasterio
 
+from .config import Region
 from .registers import load_sources
 from .sources import sha256_file
 
@@ -22,9 +23,10 @@ def _attr_missing(features: list[dict]) -> dict[str, float]:
     return out
 
 
-def survey_region(repo_root: Path, raw_dir: Path) -> dict:
+def survey_region(repo_root: Path, raw_root: Path, region: Region) -> dict:
     reg = load_sources(repo_root)
-    result = {"region": raw_dir.name, "items": []}
+    raw_dir = region.raw_dir(raw_root)
+    result = {"region": region.id, "items": []}
     vdir = raw_dir / "vworld"
     manifest = json.loads((vdir / "manifest.json").read_text(encoding="utf-8")) if (vdir / "manifest.json").exists() else None
     if manifest:
@@ -79,7 +81,7 @@ def survey_region(repo_root: Path, raw_dir: Path) -> dict:
                 "license": src.get("license", "확인 필요"),
                 "licenseStatus": src.get("licenseStatus", "확인 필요"),
             })
-    lc_dir = raw_dir.parent / "_shared" / "me-landcover"
+    lc_dir = raw_root / "_shared" / "me-landcover"
     if lc_dir.exists():
         result["items"].extend(_survey_landcover(lc_dir, reg.get("me-landcover", {})))
     return result

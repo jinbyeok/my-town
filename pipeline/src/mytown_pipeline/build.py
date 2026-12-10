@@ -305,7 +305,10 @@ def build_region(
 ) -> BuildResult:
     P = region.params
     T = P.tile_size_m
-    raw_dir = raw_root / region.id
+    raw_dir = region.raw_dir(raw_root)  # data/raw/<시도>/<시군구>/<구>/<동> (ADR-0024)
+    if not raw_dir.exists() and (raw_root / region.id).is_dir():
+        raise FileNotFoundError(f"{region.id}: 원자료가 예전 위치({raw_root / region.id})에 있습니다. "
+                                "python -m mytown_pipeline migrate-raw 로 행정구역 단계 폴더로 옮겨 주세요.")
     vw = load_vworld(raw_dir)
     dem, raster = choose_dem(raw_dir, contour_dem, allow_missing_dem)
     dem_ok = not isinstance(dem, FlatDem)

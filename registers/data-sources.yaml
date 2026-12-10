@@ -85,7 +85,7 @@ sources:
     crs: 해당 없음 (도형 없음 — 필지 코드와 동 명칭으로 건물 도형에 연결, ADR-0009)
     units: m (높이), 층
     updateCycle: 확인 필요
-    localPath: data/raw/<지역 ID>/building-register (tools/fetch-building-register.mjs)
+    localPath: data/raw/<시도>/<시군구>/<구>/<동>/building-register (tools/fetch-building-register.mjs, 폴더는 region.json 의 parents·name, ADR-0024)
     uses:
       photoReference: 해당 없음
       viewer: 해당 없음
