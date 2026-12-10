@@ -1,7 +1,7 @@
 1. 준비 (한 번)
 저장소를 받고 pipeline/requirements.lock대로 설치한 뒤, .env.local에 인증키를 적습니다.
 원자료 data/raw/를 이 PC에서 통째로 복사합니다. 다시 받으면 자료가 갱신돼 결과가 달라질 수 있습니다.
-등고선을 받아 data/raw/seongnam-bundang-gumi/_national/ngii-contour/에 풉니다.
+등고선을 받아 data/raw/_shared/ngii-contour/에 풉니다.
 전체를 제작하고 검사합니다.
 python -m mytown_pipeline build --all
 python -m mytown_pipeline verify

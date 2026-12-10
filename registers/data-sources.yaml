@@ -51,7 +51,7 @@ sources:
     units: m
     verticalDatum: 정표고 (인천만 평균해수면, 국가 기본도 기준으로 가정)
     updateCycle: 연 1회
-    localPath: data/raw/seongnam-bundang-gumi/_national/ngii-contour (전국 19개 파일, 시도 구분 없음 — 시도별_등고선_파일_목록.xlsx 참조)
+    localPath: data/raw/_shared/ngii-contour (전국 19개 파일, 시도 구분 없음 — 시도별_등고선_파일_목록.xlsx 참조)
     uses:
       photoReference: 해당 없음
       viewer: 해당 없음

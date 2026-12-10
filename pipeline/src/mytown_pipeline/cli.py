@@ -30,8 +30,8 @@ from .registers import load_status, update_status
 from .release import assemble_release
 from .survey import survey_region
 
-# 전국 등고선 원본 위치 (저장소 기준). 다른 곳을 쓰려면 --contours
-CONTOUR_DIR = "data/raw/seongnam-bundang-gumi/_national/ngii-contour"
+# 전국 등고선 원본 위치 (저장소 기준, 여러 동이 함께 쓰는 자료라 _shared 아래). 다른 곳을 쓰려면 --contours
+CONTOUR_DIR = "data/raw/_shared/ngii-contour"
 
 
 def _repo_root() -> Path:

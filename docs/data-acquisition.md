@@ -53,8 +53,10 @@
 
 1. [브이월드](https://www.vworld.kr) → 공간정보 다운로드에서 **국토지리정보원 연속수치지형도 등고선**을 찾습니다.
 2. 파일 전부(`(연속수치지형도)등고선_001` ~ `_019`, 약 22 GB)와 `연속수치지형도_데이터_설명서.pdf`를 받아
-   `data/raw/seongnam-bundang-gumi/_national/ngii-contour/` 아래에 압축을 풉니다. 이 폴더는 Git에 올라가지 않습니다(`data/raw`).
-   전국 자료이지만 처음 받은 위치를 그대로 씁니다. 다른 곳에 두려면 제작 명령에 `--contours <폴더>`를 줍니다.
+   `data/raw/_shared/ngii-contour/` 아래에 압축을 풉니다. 이 폴더는 Git에 올라가지 않습니다(`data/raw`).
+   모든 동이 함께 쓰는 전국 자료라 동 폴더가 아니라 `_shared` 아래에 둡니다. 다른 곳에 두려면 제작 명령에 `--contours <폴더>`를 줍니다.
+   예전 위치(`data/raw/seongnam-bundang-gumi/_national/ngii-contour/`)에 받아 두었다면 폴더째 옮기면 됩니다.
+   같은 드라이브 안에서 옮기면 파일 시각이 그대로라 등고선 색인을 다시 만들지 않고, 폴더 이름(`ngii-contour`)이 같으면 지형도 그대로입니다.
 3. 색인은 처음 제작할 때 자동으로 만들어집니다. 미리 만들려면:
 
    ```
