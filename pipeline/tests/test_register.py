@@ -9,6 +9,7 @@ from mytown_pipeline.register import (
     RegisterIndex,
     _records,
     norm_dong,
+    norm_name,
     pnu_of_building_id,
     pnu_of_record,
 )
@@ -21,9 +22,10 @@ P1 = "4113599900101230004"  # 시험동(41135-99900) 123-4번지
 P2 = "4113599900101250000"
 
 
-def rec(bun="0123", ji="0004", dong=" ", heit=0, floors=0, area=0, purpose="공동주택", gb="0", main="0"):
+def rec(bun="0123", ji="0004", dong=" ", heit=0, floors=0, area=0, purpose="공동주택", gb="0", main="0", name=""):
     return {"sigunguCd": "41135", "bjdongCd": "99900", "platGbCd": gb, "bun": bun, "ji": ji, "dongNm": dong,
-            "heit": heit, "grndFlrCnt": floors, "archArea": area, "mainPurpsCdNm": purpose, "mainAtchGbCd": main}
+            "heit": heit, "grndFlrCnt": floors, "archArea": area, "mainPurpsCdNm": purpose, "mainAtchGbCd": main,
+            "bldNm": name}
 
 
 def index(items) -> RegisterIndex:
@@ -63,6 +65,53 @@ def test_match_by_dong_name_then_one_to_one_then_area():
     assert got["d"].method == "parcel-1to1"
     assert "e" not in got
     assert idx.counts["noParcel"] == 1
+
+
+def test_match_by_building_name_when_unique_on_both_sides():
+    """탄천종합운동장처럼 도형이 경기장 전체를 덮어 면적 대조가 이웃 건물 대장과 잇던 경우를 이름으로 바로잡는다."""
+    items = [rec(heit=29.76, floors=3, area=18422.43, name="주경기장"),
+             rec(heit=9.0, floors=1, area=846.93, name="보조경기장"),
+             rec(heit=35.0, floors=8, area=10214.96, name="체육회관")]
+    feats = [("main", P1, "", 32883.5, "주경기장"), ("ball", P1, "", 16917.5, "보조경기장 "),
+             ("hall", P1, "", 9844.9, "체육회관(본관)")]
+    old = index(items).match([f[:4] for f in feats])  # 이름 없이: 야구장이 주경기장 대장과 이어지던 v1 결과
+    assert old["ball"].record.name == "주경기장" and old["ball"].method == "area"
+    idx = index(items)
+    got = idx.match(feats)
+    assert got["main"].record.height == 29.76 and got["main"].method == "building-name" and got["main"].exact
+    assert got["hall"].record.name == "체육회관"
+    # 야구장 도형(그라운드 전체)은 대장 건축면적(관람석)과 20배 달라 이름이 같아도 잇지 않는다 → 원자료 층수로
+    assert "ball" not in got
+    assert idx.counts["building-name"] == 2
+    assert got["main"].describe() == "건축물대장 표제부 — 같은 필지에서 이름이 같은 건물로 연결"
+    assert norm_name("주경기장 (관람석)") == norm_name("주경기장")
+
+
+def test_building_name_needs_one_on_each_side_and_yields_to_dong_name():
+    # 단지 이름을 함께 쓰는 도형 둘 → 이름으로 잇지 않고 면적 대조로
+    idx = index([rec(heit=8, floors=2, area=500, name="무지개마을"), rec(heit=40, floors=15, area=900)])
+    got = idx.match([("a", P1, "", 510.0, "무지개마을"), ("b", P1, "", 880.0, "무지개마을")])
+    assert got["a"].method == got["b"].method == "area"
+    # 대장 쪽 같은 이름 둘 → 잇지 않음
+    idx = index([rec(heit=8, floors=2, area=500, name="상가"), rec(heit=9, floors=3, area=100, name="상가")])
+    got = idx.match([("a", P1, "", 120.0, "상가"), ("b", P1, "", 9000.0, "")])
+    assert got["a"].method == "area" and got["a"].record.height == 9
+    # 대장 동 명칭이 다른 이름이면 건물명은 단지 이름(부속 건물 대장) → 잇지 않음
+    idx = index([rec(dong="경비실", heit=0, floors=1, area=15.75, name="하이츠빌리지 101동"),
+                 rec(dong="하이츠빌리지 101동", heit=18.57, floors=4, area=330.57)])
+    got = idx.match([("a", P1, "", 392.0, "하이츠빌리지 101동")])
+    assert got["a"].method != "building-name" and got["a"].record.height == 18.57
+    # 동 명칭이 이름과 같으면 이음
+    idx = index([rec(dong="그린하우스", heit=11.79, floors=2, area=137.46, name="그린하우스"), rec(heit=3, floors=1, area=200)])
+    got = idx.match([("a", P1, "", 202.0, "그린하우스")])
+    assert got["a"].method == "building-name" and got["a"].record.height == 11.79
+    # 면적이 3배 넘게 다르면 잇지 않음 (유치원 235 m² ↔ 대장 7,621 m²)
+    idx = index([rec(heit=0, floors=2, area=7621.49, name="유치원")])
+    assert "a" not in idx.match([("a", P1, "", 235.0, "유치원")])
+    # 동 명칭이 먼저
+    idx = index([rec(dong="101동", heit=45, floors=15, area=600, name="별관"), rec(heit=7, floors=2, area=600, name="가동")])
+    got = idx.match([("a", P1, "101동", 600.0, "가동")])
+    assert got["a"].method == "dong-name" and got["a"].record.height == 45
 
 
 def test_area_match_is_estimated_and_bounded():

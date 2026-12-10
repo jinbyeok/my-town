@@ -268,12 +268,12 @@ def test_build_places_owned_lamps_with_lenses_and_light_pools(repo: Path):
     features, node_kinds = [], set()
     for path in _tiles(a):
         doc = read_glb_json(path.read_bytes())
-        assert [m["name"] for m in doc["materials"]][4:] == ["lamps", "light-pools"]
+        assert [m["name"] for m in doc["materials"]][4:] == ["lamps", "light-pools", "wall-signs"]
         for node in doc["nodes"]:
             ex = node.get("extras") or {}
             node_kinds.add(ex.get("kind"))
             if ex.get("kind") == "facilities":
-                assert ex["schemaVersion"] == 5
+                assert ex["schemaVersion"] == 8
                 features += ex["features"]
             if ex.get("kind") == "lightPools":
                 prim = doc["meshes"][node["mesh"]]["primitives"][0]

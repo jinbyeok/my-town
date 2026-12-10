@@ -5,4 +5,4 @@
 
 PIPELINE_VERSION = "0.1.0"
 # 제작 지침 버전 (docs/production-guide). 지침을 고치면 함께 올린다 (AG-02).
-GUIDE_VERSION = "0.1"
+GUIDE_VERSION = "0.2"  # v0.2: 대지·건물 상세 보정 (2026-12-10 운영자 채택)

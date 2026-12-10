@@ -130,6 +130,67 @@ sources:
       viewer: 해당 없음
       redistribution: 확인 필요 — 위치를 등주 모형으로 가공해 배포
 
+  - id: vworld-3d-lod4-viewer
+    name: 브이월드 지도보기 3차원 입체모형(LoD4) — 화면 열람
+    provider: 국토교통부 국가공간정보센터 (브이월드)
+    layers:
+      3차원 입체모형(LoD4): 지도보기 3D 화면에서 건물 지붕 종류를 보고, 높이 도구의 시설물 상대고도를 손으로 읽음 (ADR-0023)
+      외관: 같은 화면에서 복도식 여부·외벽/지붕 색을 관찰 (ADR-0023). 단지 바닥은 2D 화면(vworld-2d-base-viewer·vworld-2d-ortho-viewer)으로 옮김
+      창 배열: 같은 화면에서 면마다 계단식 뒷면(작은 창)·발코니 세대 벽기둥·현관 위 계단실 기둥을 관찰 (ADR-0023)
+      벽 글자: 같은 화면에서 끝 벽 글자(단지 이름·동 번호·시공사 이름)를 읽고, 글자 상자 모서리를 짚어 자리·높이·크기를 잼. 상표 그림은 적지 않음 (ADR-0023)
+      출입구 횡단보도: 같은 화면을 위에서 내려다봐(지형에 입힌 영상) 단지 차량 출입구를 가로지르는 줄무늬 띠의 네 모서리를 짚음 (ADR-0023)
+      놀이터·운동장: 같은 화면을 위에서 내려다봐 놀이터·학교 운동장·경기장 트랙의 모서리·끝점을 짚고 바닥 대표색을 고름. 트랙·필드 크기는 경기장 규격 일반값 (ADR-0023 7장)
+      뚫린 마당: 같은 화면에서 경기장 관람석 안쪽 선을 재고, 위에서 짚은 높이로 바닥이 지면 높이인지 확인 (ADR-0023 7장)
+      현관: 2D 일반 지도에서 찾은 현관 상자 자리에 계단실 앞 1층 상자가 있는지 보고, 위에서 상자 지붕 9점을 짚어 지형과의 높이 차를 잼 (ADR-0023)
+    license: 확인 필요 — 지도보기 화면 하단 표기 "3D 가시화는 참고용". 3D 모형 자료의 이용허락범위는 찾지 못함
+    licenseStatus: 확인 필요   # TBD-10. 열람해 관찰한 지붕 형태를 보정 자료로 쓰는 것이 허용되는지 운영자(법무) 확인 뒤 '확인 완료'로. 허용되지 않으면 regions/*/corrections/building-forms.json·site-features.json·building-entrances.json·wall-signs.json 을 지운다
+    licenseEvidence: https://map.vworld.kr/map/dtkmap.do
+    attribution: 브이월드(국토교통부) 3차원 입체모형 — 열람 관찰
+    crs: 지붕은 해당 없음(건물은 정보 창의 지번으로 건물 ID 에 이음). 단지 바닥 윤곽은 화면에서 짚은 점의 경위도를 EPSG:5179 로 바꿔 적음 (ADR-0023)
+    units: m (높이 도구)
+    updateCycle: 확인 필요. 관찰일은 보정 자료의 observedAt
+    localPath: 저장하지 않음 (영상·모델 없음). 관찰 기록만 regions/<동>/corrections/building-forms.json·site-features.json·building-entrances.json·wall-signs.json
+    uses:
+      photoReference: 저장 없이 화면 열람만 (PR-08)
+      viewer: 지붕 형태 관찰 — 운영자 판단으로 원자료와 분리한 보정 자료에만 씀 (DR-03-2, ADR-0023). 웹앱 화면에는 따로 표시하지 않음(운영자 결정)
+      redistribution: 해당 없음 — 3D 모형·영상을 배포하지 않음. 관찰한 지붕 종류·치수, 현관 상자 높이, 끝 벽 글자열·자리(추정값)만 건물 메시·근경 벽 글자 노드와 건물 정보 form·entrances·wallSigns 에 들어감
+
+  - id: vworld-2d-ortho-viewer
+    name: 브이월드 지도보기 2D 영상지도(항공영상) — 화면 열람
+    provider: 국토교통부 국가공간정보센터 (브이월드)
+    layers:
+      영상지도: 지도보기 2D 화면(배경 '영상')을 단지 축 좌표로 맞춰 보며, 면(vworld-2d-base-viewer) 위에 얹는 주차 열(칸 수)·퍼걸러·포장 마당·화분대의 위치를 잼 (ADR-0023 2장)
+    license: 확인 필요 — 지도보기 화면 하단 표기 "연속지적도 등 모든 주제도와 3D 가시화 및 분석결과는 참고용". 영상지도의 이용허락범위는 찾지 못함
+    licenseStatus: 확인 필요   # TBD-10. 열람해 관찰한 바닥 윤곽을 보정 자료로 쓰는 것이 허용되는지 운영자(법무) 확인 뒤 '확인 완료'로. 허용되지 않으면 regions/*/corrections/site-features.json 을 지운다
+    licenseEvidence: https://map.vworld.kr/map/dtkmap.do
+    attribution: 브이월드(국토교통부) 영상지도 — 열람 관찰
+    crs: 화면은 EPSG:3857. 짚은 점의 경위도(EPSG:4326)를 EPSG:5179 로 바꿔 0.1 m 로 적음
+    units: m
+    updateCycle: 확인 필요 (촬영 시점 표기를 찾지 못함). 관찰일은 보정 자료의 observedAt
+    localPath: 저장하지 않음 (영상 없음). 관찰 기록만 regions/<동>/corrections/site-features.json
+    uses:
+      photoReference: 저장 없이 화면 열람만 (PR-08)
+      viewer: 단지 바닥 세부 관찰 — 원자료와 분리한 보정 자료에만 씀 (DR-03-2, ADR-0023)
+      redistribution: 해당 없음 — 영상을 배포하지 않음. 관찰한 윤곽(추정값)만 지면 그림에 칠해짐
+
+  - id: vworld-2d-base-viewer
+    name: 브이월드 지도보기 2D 일반 지도(배경지도) — 화면 열람
+    provider: 국토교통부 국가공간정보센터 (브이월드)
+    layers:
+      일반 지도: 지도보기 2D 화면(배경 '일반')에 그려진 아파트 단지 안 연석선(차로와 화단·섬의 경계, 1:1,000 수치지형도 계열 도로경계로 보임)·건물·작은 구조물을 브라우저 안에서 색으로 나눠 읽고, 연석선 중심으로 단지 땅·차로·섬 면을 나눔 (ADR-0023 2장). 건물 벽에 붙은 작은 구조물은 현관 상자 자리 후보 (ADR-0023)
+    license: 확인 필요 — 지도보기 화면 하단 표기 "연속지적도 등 모든 주제도와 3D 가시화 및 분석결과는 참고용". 배경지도 그림의 이용허락범위는 찾지 못함
+    licenseStatus: 확인 필요   # TBD-10. 화면에서 읽은 경계선을 보정 자료로 쓰는 것이 허용되는지 운영자(법무) 확인 뒤 '확인 완료'로. 허용되지 않으면 regions/*/corrections/site-features.json 을 지운다. 같은 선의 원자료(국토지리정보원 1:1,000 수치지형도 도로경계)를 받을 수 있으면 그쪽으로 바꾼다
+    licenseEvidence: https://map.vworld.kr/map/dtkmap.do
+    attribution: 브이월드(국토교통부) 배경지도 — 열람 관찰
+    crs: 화면은 EPSG:3857 (확대 20단계, 화소 약 0.12 m). 읽은 선을 EPSG:5179 단지 축 좌표로 바꿔 0.01 m 로 적음
+    units: m
+    updateCycle: 확인 필요. 관찰일은 보정 자료의 observedAt
+    localPath: 저장하지 않음 (화면 그림·색 분류 결과는 작업 중에만 쓰고 지움). 관찰 기록만 regions/<동>/corrections/site-features.json·building-entrances.json(상자 자리)
+    uses:
+      photoReference: 해당 없음 (지도 그림)
+      viewer: 단지 바닥 면 관찰 — 원자료와 분리한 보정 자료에만 씀 (DR-03-2, ADR-0023)
+      redistribution: 해당 없음 — 지도 그림을 배포하지 않음. 읽은 경계로 만든 면(추정값)만 지면 그림에 칠해짐
+
   - id: gg-bus-stations
     name: 경기도_정류소 조회 (경기버스정보 주변정류소 목록조회)
     provider: 경기도 (경기버스정보, 공공데이터포털 15080666)

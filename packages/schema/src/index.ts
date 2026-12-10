@@ -8,8 +8,13 @@
  * 2: 시설 표(FacilityFeatureTable) 추가 — ADR-0014. 3: 가로등·보안등 시설 종류와 주소 — ADR-0016.
  * 4: 건물 외관(창 배열) 정보와 정점 속성 _WALL·_FACADE — ADR-0019
  * 5: 버스 정류소 시설 종류와 정류소번호 — ADR-0020
+ * 6: 건물 지붕 형태(form) — ADR-0023
+ * 7: form 의 복도 쪽(corridor)·관찰 색(colors), 정점 속성 _FACADE 벽 종류 3(복도 띠) — ADR-0023
+ * 8: 건물 정보 entrances 에 관찰한 현관 출입문 위치, 정점 속성 _FACADE 벽 종류 4(현관 상자, 넷째 값 1 = 출입문 면) — ADR-0023.
+ *    같은 버전(배포 전)에 form 의 rear·balconyPiers, _FACADE 벽 종류 5(계단실 기둥)와 창 벽 넷째 값 2 이상(세대 벽기둥) — ADR-0023,
+ *    건물 정보 wallSigns 와 근경 타일의 벽 글자 노드(kind 'wallSigns', WallSignsExtras) — ADR-0023
  */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 8;
 
 /** 값의 근거 (FR-05-3). 출처 값, 계산·판단으로 정한 추정값, 정보 없음을 구별한다. */
 export type Basis = 'source' | 'estimated' | 'missing';
@@ -33,10 +38,50 @@ export interface BuildingInfo {
   heightM: Valued<number>;
   tenants: Valued<string[]>;
   address: Valued<string>;
-  /** 출입구 위치(지역 좌표, m). 1차에는 자료가 없으면 null (IN-09) */
+  /**
+   * 출입구 위치 (IN-09): 출입문 가운데의 지역 좌표 [x 동, y 북, z 문 앞 지면 높이] (m). 지역 보정 자료에 관찰한 현관이 있는
+   * 건물만 추정값(estimated, ADR-0023)으로 채우고, 없으면 null(missing)
+   */
   entrances: Valued<[number, number, number][]>;
   /** 창 배열 (ADR-0019). 층수·용도로 계산한 추정값. 형식 버전 3 이하 타일에는 없다 */
   facade?: Valued<FacadeInfo>;
+  /**
+   * 관찰한 끝 벽 글자 (ADR-0023): 단지 이름·동 번호·시공사 이름 등 그린 글자열. 지역 보정 자료에 관찰 기록이 있는 건물만
+   * 추정값(estimated). 이 값이 있는 건물은 측벽 자동 동 번호(facade.sideLabel)를 쓰지 않는다. 형식 버전 7 이하 타일에는 없다
+   */
+  wallSigns?: Valued<string[]>;
+  /**
+   * 지붕 형태 (ADR-0023). 지역 보정 자료에 관찰 기록이 있는 건물만 — 늘 추정값(estimated)이고 source 는 관찰한 자료,
+   * note 에 관찰일. 없으면 평지붕으로 그린 것(형태 미확인). 형식 버전 5 이하 타일에는 없다
+   */
+  form?: Valued<BuildingFormInfo>;
+}
+
+/** 지붕 종류 (ADR-0023): 평지붕, 모임지붕, 맞배지붕, 가운데가 평평한 모임지붕, 평지붕 둘레의 경사 장식 띠 */
+export type RoofShape = 'flat' | 'hip' | 'gable' | 'hip-flat-top' | 'pitched-band';
+
+/** 건물 지붕 형태 추정값 (ADR-0023). 건물 최고점 = heightM, 처마 = heightM − riseM */
+export interface BuildingFormInfo {
+  roof: RoofShape;
+  /** 처마에서 마루(띠 꼭대기)까지 높이 (m). 평지붕은 0 */
+  riseM: number;
+  /** 경사면 수평 폭 (m) — hip-flat-top, pitched-band */
+  runM?: number;
+  /** 띠 꼭대기에서 안쪽 평지붕까지 (m) — pitched-band */
+  dropM?: number;
+  /** 맞배지붕 마루 방향: 긴 축과 나란함(long) 또는 짧은 축과 나란함(short) */
+  ridge?: 'long' | 'short';
+  /**
+   * 복도식 공동주택의 복도 쪽 방위 (ADR-0023). 바깥 법선이 이 방위와 60° 안쪽인 긴 벽을 층마다 복도 띠로 그린다.
+   * 형식 버전 6 이하 타일에는 없다
+   */
+  corridor?: 'north' | 'south' | 'east' | 'west';
+  /** 관찰한 외벽·경사 지붕면·평평한 지붕면 색 (#rrggbb, ADR-0023). 없는 항목은 용도별 기본색 */
+  colors?: { wall?: string; roof?: string; roofTop?: string };
+  /** 계단식 공동주택의 뒷면 방위 (ADR-0023). 바깥 법선이 이 방위와 60° 안쪽인 창 벽은 작은 창으로 그린다 */
+  rear?: 'north' | 'south' | 'east' | 'west';
+  /** 발코니 면을 세대(대장 세대수로 계산한 세대 폭)마다 벽기둥으로 나눠 그린다 (ADR-0023) */
+  balconyPiers?: boolean;
 }
 
 /** 창 배열 양식 (ADR-0019). 정점 속성 _FACADE 의 양식 번호 1~5 순서 */
@@ -155,4 +200,24 @@ export interface SearchEntry {
 export interface SearchIndex {
   schemaVersion: number;
   entries: SearchEntry[];
+}
+
+/** 벽 글자 하나 (ADR-0023). 색은 #rrggbb, 글꼴은 갈래만 (sans = 굵은 고딕, serif = 명조) */
+export interface WallSignText {
+  text: string;
+  color: string;
+  font: 'sans' | 'serif';
+}
+
+/**
+ * 근경 타일의 벽 글자 노드 extras (ADR-0023). 노드 메시는 글자마다 벽 앞에 뜬 사각형 하나(정점 4개: 왼쪽 아래, 오른쪽 아래,
+ * 오른쪽 위, 왼쪽 위)이고, UV 는 u 왼쪽 0 → 오른쪽 1, v 는 signs 의 i 번째 줄 위 i/n → 아래 (i+1)/n (그림 위쪽이 v = 0).
+ * 웹앱이 signs 로 글자 그림을 그려 붙인다. 고를 수 있는 정보는 건물 정보 wallSigns 에 있다
+ */
+export interface WallSignsExtras {
+  kind: 'wallSigns';
+  basis: Basis;
+  source: string;
+  note?: string;
+  signs: WallSignText[];
 }

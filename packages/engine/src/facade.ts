@@ -5,7 +5,12 @@ import type { BufferGeometry, Material, MeshStandardMaterial, Texture, WebGLProg
  * 건물 창 (ADR-0019). 파이프라인이 벽 정점에 넣은 값으로 셰이더가 창을 그린다. glTF 응용 속성 이름은 three 에서 소문자가 된다.
  *
  * - _WALL: 창 벽은 (칸, 층), 측벽은 (가운데 0 기준 층고 단위, 층)
- * - _FACADE: (양식, 창을 그린 층 수, 벽 종류 0 민 벽·1 창·2 측벽, 1층 상점 유리면 0·1)
+ * - _FACADE: (양식, 창을 그린 층 수, 벽 종류 0 민 벽·1 창·2 측벽·3 복도 띠·4 현관 상자·5 계단실 기둥, 넷째 값)
+ *   넷째 값: 1 = 1층 상점 유리면, 2 이상 = 세대 벽기둥(ADR-0023, 값 − 1 = 세대당 칸 수 — 세대 경계에 벽기둥, 세대 안 유리는 이어짐)
+ *   계단실 기둥(ADR-0023): 현관 위 세로 띠. _WALL 은 (띠 가운데 기준 가로 m, 층), 층마다 작은 계단 창
+ *   복도 띠(ADR-0023): 복도식 공동주택의 복도 쪽 벽. 층마다 난간 벽 위로 그늘진 복도와 현관문·작은 창을 칸마다 그린다
+ *   현관 상자(ADR-0023): 계단실 앞 1층 현관 상자의 벽. _WALL 은 (면 가운데 기준 가로 m, 문 앞 지면 기준 높이 m),
+ *   둘째 값은 상자 높이 × 10, 넷째 값 1 이면 그 면 가운데에 출입문을 그린다
  *   양식 번호는 파이프라인 buildings.FACADE_STYLES 순서 + 1: 1 apartment, 2 house, 3 shop, 4 office, 5 generic
  * - _LABEL: 측벽에 쓸 동 번호 (건물 동 명칭, 출처 값)
  *
@@ -85,6 +90,34 @@ export const WINDOW_SHAPES: Record<number, WindowShape> = {
   // 그 밖: 2짝 창
   5: { glass: [0.22, 0.34, 0.78, 0.82], frame: 0.025, panes: 2, mullion: 0.06, rail: [0, 0], metal: 0, reflect: 0.5 },
 };
+/**
+ * 복도식 공동주택의 복도 띠 (층 안 세로 좌표 0~1): rail = 난간 벽 윗선, open = 트인 복도 위 끝(슬래브 아래),
+ * door·window = 칸 안 현관문·복도 쪽 창 (x0, y0, x1, y1), lamp = 복도 천장 등
+ */
+export const CORRIDOR_SHAPE = {
+  rail: 0.42, open: 0.9,
+  door: [0.12, 0.42, 0.4, 0.86] as [number, number, number, number],
+  window: [0.56, 0.58, 0.9, 0.84] as [number, number, number, number],
+  lamp: [0.46, 0.82, 0.54, 0.88] as [number, number, number, number],
+};
+
+/**
+ * 현관 상자 (m): door = 출입문 유리 (x0, y0, x1, y1, 면 가운데·문 앞 지면 기준), frame = 문틀 폭, mullion = 가운데 문짝
+ * 사이 틀 폭, cap = 상자 위 지붕 판 끝 띠 높이. 문 폭·높이는 화면에서 잴 수 없는 추정값 (파이프라인 entrances.DOOR_* 와 같은 값)
+ */
+export const ENTRANCE_SHAPE = {
+  door: [-0.9, 0.0, 0.9, 2.3] as [number, number, number, number],
+  frame: 0.08,
+  mullion: 0.06,
+  cap: 0.28,
+};
+
+/** 세대 벽기둥 폭: 세대 폭에 대한 한쪽 비율 (연출값, ADR-0023) */
+export const PIER_UNIT_FRACTION = 0.08;
+
+/** 계단실 기둥의 층마다 작은 창: x0·x1 = 띠 가운데 기준 m, y0·y1 = 층 안 세로 좌표 (연출값, ADR-0023) */
+export const CORE_WINDOW = [-0.45, 0.38, 0.45, 0.76] as [number, number, number, number];
+
 /** 1층 상점 유리면 */
 export const STOREFRONT_SHAPE: WindowShape = {
   glass: [0.03, 0.04, 0.97, 0.78], frame: 0.02, panes: 3, mullion: 0.03, rail: [0, 0], metal: 1, reflect: 0.6,
@@ -136,6 +169,12 @@ float facadePulse(float x, float a, float b, float w) {
   return (facadePulseInt(x + 0.5 * w, a, b) - facadePulseInt(x - 0.5 * w, a, b)) / w;
 }
 float facadeRect(vec2 p, vec4 r, vec2 w) { return facadePulse(p.x, r.x, r.z, w.x) * facadePulse(p.y, r.y, r.w, w.y); }
+// 되풀이하지 않는 구간 [a, b] 를 픽셀 폭 w 로 거른 값 (현관 상자처럼 m 단위 좌표)
+float facadeSpan(float x, float a, float b, float w) {
+  w = max(w, 1e-4);
+  return clamp((min(x + 0.5 * w, b) - max(x - 0.5 * w, a)) / w, 0.0, 1.0);
+}
+float facadeBox(vec2 p, vec4 r, vec2 w) { return facadeSpan(p.x, r.x, r.z, w.x) * facadeSpan(p.y, r.y, r.w, w.y); }
 `;
 
 const shapeSelect = Object.entries(WINDOW_SHAPES)
@@ -169,8 +208,16 @@ const FRAGMENT_BODY = /* glsl */ `
     vec4 gr; float frameW; float panes; float mullW; vec2 rail; float metal; float reflectK;
     ${shapeGlsl(WINDOW_SHAPES[5]!)}
     ${shapeSelect}
-    bool shop = level < 0.5 && vFacade.w > 0.5;
+    bool shop = level < 0.5 && vFacade.w > 0.5 && vFacade.w < 1.5;
     if (shop) { ${shapeGlsl(STOREFRONT_SHAPE)} }
+    if (vFacade.w > 1.5) {
+      // 세대 벽기둥 (ADR-0023): 세대 첫 칸 왼쪽·끝 칸 오른쪽에 벽기둥, 세대 안 칸 사이는 유리가 이어진다
+      float unitCells = floor(vFacade.w + 0.5) - 1.0;
+      float cellInUnit = mod(floor(vWall.x), unitCells);
+      float pierW = ${f(PIER_UNIT_FRACTION)} * unitCells;
+      gr.x = cellInUnit < 0.5 ? pierW : 0.0;
+      gr.z = cellInUnit > unitCells - 1.5 ? 1.0 - pierW : 1.0;
+    }
     vec2 c = vWall;
     float glass = facadeRect(c, gr, fw);
     float opening = facadeRect(c, gr + vec4(-frameW, -frameW, frameW, frameW), fw);
@@ -225,6 +272,52 @@ const FRAGMENT_BODY = /* glsl */ `
     float reflectAmount = reflectK * fresnel * mix(0.8, 1.2, yl) * (1.0 - 0.8 * lit * uWindowLights);
     totalEmissiveRadiance += uSkyColor * reflectAmount * glassVis;
   }
+  if (kind > 2.5 && kind < 3.5 && vWall.y >= 0.0 && vWall.y < vFacade.y) {
+    // 복도식 복도 띠 (ADR-0023): 난간 벽 위 트인 복도는 그늘, 안쪽 현관문·작은 창은 가까이서만
+    float corOpen = facadePulse(vWall.y, ${f(CORRIDOR_SHAPE.rail)}, ${f(CORRIDOR_SHAPE.open)}, fw.y);
+    float corDoor = facadeRect(vWall, ${vec4(CORRIDOR_SHAPE.door)}, fw) * (1.0 - far);
+    float corPane = facadeRect(vWall, ${vec4(CORRIDOR_SHAPE.window)}, fw) * (1.0 - far);
+    vec3 corInner = wallColor * 0.3;
+    corInner = mix(corInner, vec3(0.2, 0.18, 0.17), corDoor * 0.55);
+    corInner = mix(corInner, vec3(0.04, 0.06, 0.07), corPane * 0.65);
+    float corCap = facadePulse(vWall.y, ${f(CORRIDOR_SHAPE.rail - 0.03)}, ${f(CORRIDOR_SHAPE.rail)}, fw.y);
+    diffuseColor.rgb = mix(diffuseColor.rgb, wallColor * 1.06, corCap * 0.5);
+    diffuseColor.rgb = mix(diffuseColor.rgb, corInner, corOpen);
+    roughnessFactor = mix(roughnessFactor, 0.95, corOpen);
+    // 밤: 복도 등은 대부분 켜져 있다
+    float corLamp = facadeRect(vWall, ${vec4(CORRIDOR_SHAPE.lamp)}, fw);
+    vec3 corLampColor = vec3(1.0, 0.93, 0.78);
+    totalEmissiveRadiance += mix(corLamp * corLampColor * 1.6, corLampColor * 0.06, far) * uWindowLights;
+  }
+  if (kind > 4.5 && kind < 5.5 && vWall.y >= 0.0 && vWall.y < vFacade.y) {
+    // 계단실 기둥 (ADR-0023): 발코니·복도 없이 민 벽, 층마다 가운데 작은 계단 창 (밤엔 계단 등이 켜진 연출)
+    float stair = facadeSpan(vWall.x, ${f(CORE_WINDOW[0])}, ${f(CORE_WINDOW[2])}, fw.x) *
+      facadePulse(vWall.y, ${f(CORE_WINDOW[1])}, ${f(CORE_WINDOW[3])}, fw.y);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.06, 0.065), stair);
+    roughnessFactor = mix(roughnessFactor, 0.2, stair);
+    totalEmissiveRadiance += vec3(1.0, 0.93, 0.78) * 0.8 * stair * uWindowLights;
+  }
+  if (kind > 3.5 && kind < 4.5) {
+    // 현관 상자 (ADR-0023): 위 끝 지붕 판 띠, 출입문 면에는 가운데에 양여닫이 유리문 (안쪽 로비는 어둡고 밤엔 불이 켜진 연출)
+    float boxTop = vFacade.y * 0.1;
+    float cap = facadeSpan(vWall.y, boxTop - ${f(ENTRANCE_SHAPE.cap)}, boxTop + 1.0, fw.y);
+    diffuseColor.rgb = mix(diffuseColor.rgb, wallColor * 0.8, cap);
+    if (vFacade.w > 0.5) {
+      vec4 door = ${vec4(ENTRANCE_SHAPE.door)};
+      float fr = ${f(ENTRANCE_SHAPE.frame)};
+      float opening = facadeBox(vWall, door + vec4(-fr, 0.0, fr, fr), fw);
+      float glass = facadeBox(vWall, door, fw);
+      float mull = facadeSpan(vWall.x, -0.5 * ${f(ENTRANCE_SHAPE.mullion)}, 0.5 * ${f(ENTRANCE_SHAPE.mullion)}, fw.x);
+      float doorGlass = glass * (1.0 - mull);
+      float doorFrame = clamp(opening - glass, 0.0, 1.0) + glass * mull;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.075, 0.08), doorFrame);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.04, 0.05, 0.055), doorGlass);
+      roughnessFactor = mix(roughnessFactor, 0.12, doorGlass);
+      float doorNdv = clamp(abs(dot(normal, normalize(-vViewPosition))), 0.0, 1.0);
+      totalEmissiveRadiance += uSkyColor * 0.5 * (0.12 + 0.88 * pow(1.0 - doorNdv, 4.0)) * doorGlass * (1.0 - uWindowLights);
+      totalEmissiveRadiance += vec3(1.0, 0.88, 0.7) * 0.9 * doorGlass * uWindowLights;
+    }
+  }
   // 측벽 동 번호 (출처 이름의 번호)
   float nd = vLabel >= 999.5 ? 4.0 : vLabel >= 99.5 ? 3.0 : vLabel >= 9.5 ? 2.0 : 1.0;
   float labelW = ${f(LABEL_HEIGHT_FLOORS * LABEL_DIGIT_ASPECT)};
@@ -268,7 +361,7 @@ export function applyFacade(material: Material, uniforms: FacadeUniforms): void 
   if (!m.isMeshStandardMaterial || m.userData.facade) return;
   m.userData.facade = true;
   m.onBeforeCompile = (shader) => patchFacadeShader(shader, uniforms);
-  m.customProgramCacheKey = () => 'facade-v2';
+  m.customProgramCacheKey = () => 'facade-v5';
   m.needsUpdate = true;
 }
 

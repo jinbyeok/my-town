@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { BufferAttribute, BufferGeometry, MeshBasicMaterial, MeshStandardMaterial, ShaderLib } from 'three';
 import {
   applyFacade,
+  CORE_WINDOW,
+  CORRIDOR_SHAPE,
   createDigitAtlas,
+  ENTRANCE_SHAPE,
   createFacadeUniforms,
   hasFacade,
   koreaHour,
   patchFacadeShader,
+  PIER_UNIT_FRACTION,
   STOREFRONT_SHAPE,
   WINDOW_SHAPES,
   windowLitShare,
@@ -44,6 +48,58 @@ describe('건물 창 셰이더 (ADR-0019)', () => {
     }
   });
 
+  it('복도식 복도 띠(벽 종류 3, ADR-0023)는 층 안에서 난간 위 트인 복도에 문·창·등이 들어간다', () => {
+    const { rail, open, door, window: pane, lamp } = CORRIDOR_SHAPE;
+    expect(0 < rail && rail < open && open <= 1).toBe(true);
+    for (const [x0, y0, x1, y1] of [door, pane, lamp]) {
+      expect(0 <= x0 && x0 < x1 && x1 <= 1 && rail <= y0 && y0 < y1 && y1 <= open).toBe(true);
+    }
+    expect(door[2]).toBeLessThan(pane[0]); // 문과 창이 겹치지 않는다
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: ShaderLib.physical.vertexShader,
+      fragmentShader: ShaderLib.physical.fragmentShader,
+    };
+    patchFacadeShader(shader, createFacadeUniforms());
+    expect(shader.fragmentShader).toContain('kind > 2.5 && kind < 3.5');
+  });
+
+  it('현관 상자(벽 종류 4, ADR-0023)의 출입문은 면 가운데, 지면에서 시작하고 지붕 판 띠 아래에 들어간다', () => {
+    const [x0, y0, x1, y1] = ENTRANCE_SHAPE.door;
+    expect(x0).toBeCloseTo(-x1); // 면 가운데
+    expect(y0).toBe(0);
+    expect(x1 - x0).toBeCloseTo(1.8); // 파이프라인 entrances.DOOR_WIDTH_M
+    expect(y1).toBeCloseTo(2.3); // 파이프라인 entrances.DOOR_HEIGHT_M
+    // 잰 상자 높이의 하한(2.8 m, entrances.TOP_RANGE_M)에서도 문틀이 지붕 판 띠에 닿지 않는다
+    expect(y1 + ENTRANCE_SHAPE.frame).toBeLessThan(2.8 - ENTRANCE_SHAPE.cap);
+    expect(ENTRANCE_SHAPE.mullion).toBeLessThan(ENTRANCE_SHAPE.frame);
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: ShaderLib.physical.vertexShader,
+      fragmentShader: ShaderLib.physical.fragmentShader,
+    };
+    patchFacadeShader(shader, createFacadeUniforms());
+    expect(shader.fragmentShader).toContain('kind > 3.5 && kind < 4.5');
+    expect(shader.fragmentShader).toContain('float boxTop = vFacade.y * 0.1;');
+  });
+
+  it('세대 벽기둥·계단실 기둥(ADR-0023): 상점 유리면과 넷째 값이 겹치지 않고, 계단 창은 층 안에 든다', () => {
+    // 세대당 1칸이어도 양쪽 벽기둥 사이에 유리가 남는다
+    expect(2 * PIER_UNIT_FRACTION).toBeLessThan(0.5);
+    const [x0, y0, x1, y1] = CORE_WINDOW;
+    expect(x0).toBeCloseTo(-x1);
+    expect(0 < y0 && y0 < y1 && y1 < 1).toBe(true);
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: ShaderLib.physical.vertexShader,
+      fragmentShader: ShaderLib.physical.fragmentShader,
+    };
+    patchFacadeShader(shader, createFacadeUniforms());
+    expect(shader.fragmentShader).toContain('vFacade.w > 0.5 && vFacade.w < 1.5'); // 1 만 상점 유리면
+    expect(shader.fragmentShader).toContain('float unitCells = floor(vFacade.w + 0.5) - 1.0;');
+    expect(shader.fragmentShader).toContain('kind > 4.5 && kind < 5.5');
+  });
+
   it('켜진 창 비율은 저녁에 많고 새벽에 적으며 자정에 이어진다', () => {
     expect(windowLitShare(20)).toBeGreaterThan(windowLitShare(23.5));
     expect(windowLitShare(23.5)).toBeGreaterThan(windowLitShare(3));
@@ -65,7 +121,7 @@ describe('건물 창 셰이더 (ADR-0019)', () => {
     const hook = m.onBeforeCompile;
     applyFacade(m, uniforms);
     expect(m.onBeforeCompile).toBe(hook);
-    expect(m.customProgramCacheKey()).toBe('facade-v2');
+    expect(m.customProgramCacheKey()).toBe('facade-v5');
     const basic = new MeshBasicMaterial();
     applyFacade(basic, uniforms);
     expect(basic.userData.facade).toBeUndefined();

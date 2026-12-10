@@ -10,7 +10,10 @@
   정류소를 하나도 놓지 않는다(CN-05). 건물 윤곽 가장자리에 걸린 점(건물에 붙은 길가 정류소)은 판정에 넣지 않는다.
   통과해도 건물 안에 찍힌 점은 깊이와 상관없이 놓지 않는다.
 - 원자료에 시설 형태(쉘터·지주형)와 치수가 없다. 근거 없이 쉘터를 만들지 않고(CN-05), 정류소마다 지주형 표지 하나를
-  규격 일반값으로 세운다(가정). 표지는 가장 가까운 차도 면 쪽을 본다(추정).
+  세운다(가정). 표지는 가장 가까운 차도 면 쪽을 본다(추정).
+- 표지는 지도 기호로 그린다: 지도에서 정류소로 알아보도록 청색 표지판 양면에 흰 버스 그림(앞모습)을 넣고, 지주·판을
+  실제 일반 치수보다 조금 크게 그린다(과장 — 치수는 모두 가정값, 시설 정보에 estimated). 버스 그림은 실제 표지 도안이
+  아니다(ADR-0020 결정 5).
 """
 
 from __future__ import annotations
@@ -40,14 +43,27 @@ CHECK_MIN_POINTS = 5
 # 차도 면 안쪽에 찍혔지만 가장자리에서 이 거리 안이면 길가 정류소로 보고 차도 안쪽을 향하게 한다 (차도 폭은 대부분 추정값)
 INSIDE_EDGE_MAX_M = 5.0
 
-POLE_R = 0.045
-SIGN = (0.6, 0.6, 0.06)  # 표지판 (가로, 세로, 두께) m — 규격 일반 형태로 가정
-SIGN_MARK = (0.34, 0.34)  # 표지판 가운데 흰 바탕
-BOARD = (0.5, 0.9, 0.04)  # 노선 안내판
-BOARD_CENTER_M = 1.45  # 안내판 가운데 높이
+# 표지 모양·치수는 원자료에 없어 가정한 값이다. 지도에서 알아보기 쉽게 실제 일반 치수보다 조금 크게 그린다 (과장, ADR-0020 결정 5).
+# 2026-12-09 이전: 지주 반지름 4.5 cm, 표지판 0.6 × 0.6 m(가운데 흰 네모), 안내판 0.5 × 0.9 m, 높이 2.7 m — 지도에서 잘 안 보였다.
+POLE_R = 0.06  # 지주 반지름 (지름 12 cm)
+SIGN = (0.9, 0.9, 0.08)  # 표지판 (가로, 세로, 두께) m
+BOARD = (0.6, 1.1, 0.05)  # 노선 안내판
+BOARD_CENTER_M = 1.5  # 안내판 가운데 높이
+BOARD_BAND_M = 0.16  # 안내판 위 청색 띠 높이
+# 표지판 양면의 버스 그림 (앞모습, 지도 기호): (가로 위치, 세로 위치, 가로, 세로, 색) — 표지판 가운데 기준 m.
+# 앞뒤가 대칭인 앞모습이라 뒷면에서 보아도 같은 모양이다. 겹친 판은 한 겹마다 두께를 LAYER_M씩 더해 앞뒤로 내민다.
+LAYER_M = 0.015
 SIGN_COLOR = (25, 105, 200, 255)
 MARK_COLOR = (245, 247, 250, 255)
 BOARD_COLOR = (228, 232, 236, 255)
+BUS_GLYPH = (  # (u, v, 가로, 세로, 색, 겹)
+    (0.0, 0.04, 0.52, 0.46, MARK_COLOR, 1),  # 차체
+    (-0.17, -0.23, 0.11, 0.09, MARK_COLOR, 1),  # 바퀴
+    (0.17, -0.23, 0.11, 0.09, MARK_COLOR, 1),
+    (0.0, 0.13, 0.42, 0.18, SIGN_COLOR, 2),  # 앞 유리
+    (-0.16, -0.09, 0.08, 0.06, SIGN_COLOR, 2),  # 전조등
+    (0.16, -0.09, 0.08, 0.06, SIGN_COLOR, 2),
+)
 
 
 def _num(v) -> float:
@@ -361,8 +377,9 @@ class BusStops:
             "stopNo": ({"value": stop.number, "basis": "source", "source": SOURCE} if stop.number else
                        {"value": None, "basis": "missing", "note": "원자료에 정류소번호가 없음"}),
             "heightM": {"value": stop.height, "basis": "estimated", "source": SOURCE,
-                        "note": f"원자료에 시설 형태·치수가 없어 지주형 정류소 표지의 일반 높이 {stop.height:g} m를 가정"
-                                " — 쉘터(승차대)가 있는지는 자료가 없어 그리지 않음"},
+                        "note": f"원자료에 시설 형태·치수가 없어 지주형 정류소 표지 높이 {stop.height:g} m를 가정 — 지도에서"
+                                f" 알아보기 쉽게 표지판({SIGN[0]:g} × {SIGN[1]:g} m)·지주를 일반 치수보다 조금 크게 그림."
+                                " 판의 버스 그림은 지도 기호(실제 표지 도안 아님). 쉘터(승차대)가 있는지는 자료가 없어 그리지 않음"},
             "headingDeg": {"value": heading_deg(stop.facing) if stop.heading_basis != "missing" else None,
                            "basis": stop.heading_basis, "note": stop.heading_note},
             "postId": {"value": None, "basis": "missing", "note": "정류소 표지는 자기 지주에 달려 있음 — 따로 지주 자료가 없음"},
@@ -373,14 +390,16 @@ class BusStops:
         return {
             "check": self.check,
             "counts": dict(sorted(self.counts.items())),
-            "assumed": {"signHeightM": P.busstop_sign_height_m, "roadMaxM": P.busstop_road_max_m,
+            "assumed": {"signHeightM": P.busstop_sign_height_m, "signM": list(SIGN[:2]), "poleRadiusM": POLE_R,
+                        "boardM": list(BOARD[:2]), "roadMaxM": P.busstop_road_max_m,
                         "insideEdgeMaxM": INSIDE_EDGE_MAX_M, "buildingEdgeM": P.busstop_building_edge_m},
-            "model": "지주형 정류소 표지 (지주·표지판·노선 안내판) — 쉘터·의자 등 시설 형태 자료 없음",
+            "model": "지주형 정류소 표지 (지주·버스 그림 표지판·노선 안내판) — 지도에서 알아보기 쉽게 일반 치수보다 조금 크게"
+                     " 그림(과장), 버스 그림은 지도 기호. 쉘터·의자 등 시설 형태 자료 없음",
         }
 
 
 def stop_assembly(mesh: _Mesh, stop: Stop, fid: int, ground) -> float:
-    """지주·표지판·노선 안내판을 mesh 에 더하고 가장 높은 z 를 돌려준다. ground(x, y) → 지면 높이."""
+    """지주·버스 그림 표지판·노선 안내판을 mesh 에 더하고 가장 높은 z 를 돌려준다. ground(x, y) → 지면 높이."""
     g = float(ground(*stop.xy))
     top = g + stop.height
     f = np.array([stop.facing[0], stop.facing[1], 0.0])
@@ -389,7 +408,11 @@ def stop_assembly(mesh: _Mesh, stop: Stop, fid: int, ground) -> float:
     # 판은 지주의 차도 쪽 면에 붙인다. 판 면이 차도 쪽(f)을 본다 — 가로축 side, 세로축 UP, 두께축 f
     sign_c = np.array([*(stop.xy + stop.facing * (POLE_R + SIGN[2] / 2)), top - SIGN[1] / 2])
     mesh.box(sign_c, side, UP, f, SIGN, SIGN_COLOR, fid)
-    mesh.box(sign_c, side, UP, f, (*SIGN_MARK, SIGN[2] + 0.02), MARK_COLOR, fid)
+    # 버스 그림: 표지판보다 조금 두꺼운 판을 겹쳐 앞뒤 두 면에 함께 보인다
+    for u, v, w, h, color, layer in BUS_GLYPH:
+        mesh.box(sign_c + side * u + UP * v, side, UP, f, (w, h, SIGN[2] + 2 * LAYER_M * layer), color, fid)
     board_c = np.array([*(stop.xy + stop.facing * (POLE_R + BOARD[2] / 2)), g + BOARD_CENTER_M])
     mesh.box(board_c, side, UP, f, BOARD, BOARD_COLOR, fid)
+    band_c = board_c + UP * ((BOARD[1] - BOARD_BAND_M) / 2)
+    mesh.box(band_c, side, UP, f, (BOARD[0], BOARD_BAND_M, BOARD[2] + 2 * LAYER_M), SIGN_COLOR, fid)
     return top + 0.05

@@ -346,3 +346,25 @@ def test_underground_only_buildings_are_not_drawn():
     out = r.read(feats, lambda g: g, lambda x, y: np.zeros(np.shape(x)))
     assert [b.key for b in out] == ["H", "V", "T", "Q"] and r.counts["skipped_underground"] == 3
     assert [u["id"] for u in r.underground] == ["S", "M", "P"]
+
+
+def test_cli_region_names(repo: Path, monkeypatch):
+    """--region: 폴더 경로, 지역 ID, ID 끝 이름, 동 이름 모두 같은 지역. 여러 개·없음은 후보를 알리고 멈춘다."""
+    from mytown_pipeline.cli import resolve_region
+
+    for other, name in (("seoul-gangnam-test", "강남시험동"), ("busan-haeundae-dong", "해운대동"),
+                        ("daegu-suseong-dong", "수성동")):
+        d = repo / "regions" / other
+        d.mkdir()
+        (d / "region.json").write_text(json.dumps({"id": other, "name": name}), encoding="utf-8")
+    want = repo / "regions" / "test-dong"
+    monkeypatch.chdir(repo / "regions")  # 저장소 하위 폴더에서 실행해도
+    for arg in ("regions/test-dong", "test-dong", "시험동", "test-dong/"):
+        assert resolve_region(repo, arg) == want, arg
+    assert resolve_region(repo, "test") == repo / "regions" / "seoul-gangnam-test", "ID 끝 이름"
+    with pytest.raises(SystemExit, match="여러 개.*busan-haeundae-dong, daegu-suseong-dong"):
+        resolve_region(repo, "dong")
+    with pytest.raises(SystemExit, match="맞는 지역이 없습니다. 비슷한 지역: busan-haeundae-dong\(해운대동\)"):
+        resolve_region(repo, "haeun")
+    with pytest.raises(SystemExit, match="맞는 지역이 없습니다"):
+        main(["build", "--region", "nowhere", "--contours", "none"])

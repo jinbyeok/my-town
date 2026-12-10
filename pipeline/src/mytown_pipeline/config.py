@@ -85,7 +85,9 @@ class BuildParams:
     light_inventory_merge_m: float = 10.0
     light_cross_duplicate_m: float = 1.5  # 보안등이 가로등과 이 거리 안이면 같은 등으로 보고 가로등만
     # 버스 정류소 (ADR-0020). 위치·이름은 경기버스정보 정류소 조회, 아래 값은 원자료에 없어 가정한 값이다.
-    busstop_sign_height_m: float = 2.7  # 지주형 정류소 표지 높이 (쉘터 유무는 자료가 없어 표지만 세운다)
+    # 지주형 정류소 표지 높이(표지판 윗변). 쉘터 유무는 자료가 없어 표지만 세운다. 지도에서 알아보기 쉽게 일반값(2.7 m)보다
+    # 조금 높게 잡는다 (2026-12-09, 표지판도 0.9 m로 키움 — busstops.py)
+    busstop_sign_height_m: float = 3.0
     # 좌표 검사: 건물 안쪽 깊이(가장자리에서 busstop_building_edge_m 넘게) 찍힌 점이 이보다 많으면 그 동에 놓지 않는다
     busstop_max_inside_building_ratio: float = 0.1
     # 건물 윤곽 가장자리에서 이 거리 안쪽까지는 '가장자리에 걸린 점'으로 보고 동 단위 판정에 넣지 않는다 (놓지도 않는다).

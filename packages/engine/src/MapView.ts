@@ -29,9 +29,11 @@ import { createLightPoolMaterial } from './lightPool';
 import { buildingAt, facilityAt, FEATURE_ID_ATTRIBUTE, isRoadMarkings } from './picking';
 import { BusTracks, busInfo, type BusInfo, type BusSnapshot } from './buses';
 import { BusLayer } from './busLayer';
+import { BusStopMarkers } from './busStopMarkers';
 import { LoadPressure, cacheLimits, layerErrorTarget, nearestFirst, relieveCache, type Bounds, type RendererState } from './loading';
 import { qualityPreset, type Quality } from './quality';
 import { loadRelease, type LoadedRelease } from './release';
+import { applyWallSigns, disposeWallSigns } from './wallSigns';
 
 export class GraphicsInitError extends Error {
   constructor(cause?: unknown) {
@@ -159,6 +161,10 @@ export class MapView {
   /** 불러온 지형 메시 (버스 높이를 맞출 때 쓴다) */
   private readonly terrainMeshes = new Set<Mesh>();
   private readonly groundRay = new Raycaster();
+  /** 버스 정류소 표지 위의 버스 기호 (ADR-0020 결정 5) */
+  private readonly stopMarkers = new BusStopMarkers();
+  /** 화면 높이 (CSS px, 기호 크기 계산용) */
+  private viewHeight = 1;
 
   /** 릴리스를 읽고 화면을 만든다. 그래픽 초기화 실패는 GraphicsInitError (MB-02-2). */
   static async create(container: HTMLElement, options: MapViewOptions): Promise<MapView> {
@@ -378,6 +384,7 @@ export class MapView {
     tiles.addEventListener('load-model', ({ scene }) => {
       scene.traverse(node => {
         if (node instanceof Mesh && this.prepareLight(node)) return;
+        if (node instanceof Mesh && applyWallSigns(node)) return; // 관찰한 벽 글자 (ADR-0023)
         if (node instanceof Mesh && node.name.startsWith('terrain')) this.terrainMeshes.add(node);
         if (node instanceof Mesh) {
           const marking = isRoadMarkings(node.userData);
@@ -392,17 +399,20 @@ export class MapView {
           if (hasFacade(node.geometry)) for (const m of [node.material].flat()) applyFacade(m, this.facadeUniforms);
         }
       });
+      this.stopMarkers.attach(scene);
       this.status = { ...this.status, loadedTiles: this.status.loadedTiles + 1 };
       this.emitStatus();
     });
     tiles.addEventListener('dispose-model', ({ scene }) => {
       if (this.highlight && isDescendant(this.highlight.mesh, scene)) this.highlight = null;
+      this.stopMarkers.detach(scene);
       scene.traverse(node => {
         if (!(node instanceof Mesh)) return;
         this.terrainMeshes.delete(node);
         for (const m of [node.material].flat() as Material[]) {
           this.lampMaterials.delete(m as MeshStandardMaterial);
           if (this.poolMaterials.delete(m as MeshBasicMaterial)) m.dispose();
+          disposeWallSigns(m);
         }
       });
       this.status = { ...this.status, loadedTiles: Math.max(0, this.status.loadedTiles - 1) };
@@ -556,6 +566,7 @@ export class MapView {
     this.controls.dispose();
     this.facadeUniforms.uDigits.value?.dispose();
     this.busLayer.dispose();
+    this.stopMarkers.dispose();
     for (const l of this.layers) l.tiles.dispose();
     this.renderer.dispose();
     el.remove();
@@ -579,6 +590,7 @@ export class MapView {
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
     this.labelRenderer.setSize(w, h);
+    this.viewHeight = h;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     for (const l of this.layers) l.tiles.setResolutionFromRenderer(this.camera, this.renderer);
@@ -622,6 +634,7 @@ export class MapView {
       this.busTracks.step(dt, Date.now());
       this.busLayer.sync(this.busTracks.list(), time, this.camera.position);
     }
+    this.stopMarkers.update(this.camera, this.viewHeight);
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);
   };
@@ -642,7 +655,8 @@ export class MapView {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
-    const hits = this.raycaster.intersectObjects(this.layers.map((l) => l.group), true);
+    // 숨긴 정류소 기호(너무 멂)는 광선에 맞아도 고르지 않는다
+    const hits = this.raycaster.intersectObjects(this.layers.map((l) => l.group), true).filter((h) => h.object.visible);
     const bus = this.busLayer.pick(this.raycaster);
     const nearest = hits.find((h) => h.object.userData.kind !== 'lamps' && h.object.userData.kind !== 'lightPools');
     if (bus && (!nearest || bus.distance <= nearest.distance + 0.5)) {
@@ -656,8 +670,14 @@ export class MapView {
     }
     this.selectBus(null);
     for (const hit of hits) {
-      if (!(hit.object instanceof Mesh) || !hit.face) continue;
       const regionId = () => this.layers.find((l) => isDescendant(hit.object, l.group))?.entry.id ?? '';
+      const stop = this.stopMarkers.target(hit.object); // 정류소 기호를 누르면 그 정류소 표지를 고른 것과 같다
+      if (stop) {
+        this.setHighlight(stop.mesh, stop.featureId);
+        this.options.onSelect?.({ regionId: regionId(), kind: 'facility', info: stop.info });
+        return;
+      }
+      if (!(hit.object instanceof Mesh) || !hit.face) continue;
       const building = buildingAt(hit.object, hit.face.a);
       if (building) {
         this.setHighlight(hit.object, building.featureId);
@@ -679,6 +699,7 @@ export class MapView {
 
   private setHighlight(mesh: Mesh, featureId: number): void {
     this.restoreHighlight();
+    this.stopMarkers.select(mesh, featureId);
     const color = mesh.geometry.getAttribute('color') as BufferAttribute | undefined;
     const fid = mesh.geometry.getAttribute(FEATURE_ID_ATTRIBUTE) as BufferAttribute | undefined;
     if (!color || !fid) return;
@@ -694,6 +715,7 @@ export class MapView {
   }
 
   private restoreHighlight(): void {
+    this.stopMarkers.select(null);
     const h = this.highlight;
     if (!h) return;
     const color = h.mesh.geometry.getAttribute('color') as BufferAttribute | undefined;

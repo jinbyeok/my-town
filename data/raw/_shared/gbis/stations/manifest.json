@@ -1,0 +1,4491 @@
+{
+  "format": 1,
+  "source": "gg-bus-stations",
+  "name": "경기도_정류소 조회 — 주변정류소 목록조회",
+  "api": "busstationservice/v2/getBusStationAroundListv2",
+  "grid": {
+    "crs": "EPSG:4326",
+    "lonCellsPerDeg": 160,
+    "latCellsPerDeg": 200,
+    "radiusM": 500,
+    "query": "칸 중심에서 한 번 조회"
+  },
+  "fields": [
+    "centerYn",
+    "distance",
+    "mobileNo",
+    "regionName",
+    "stationId",
+    "stationName",
+    "x",
+    "y"
+  ],
+  "cells": {
+    "20324_7474": {
+      "sha256": "43b012a56bef9f6ba37720cc37e90ca839b796681a997de82b95550434f19438",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20324_7475": {
+      "sha256": "a071f3b77b082413b3aa13b8c139793b82db7e44eb45781ddd28c995ca717fb7",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20325_7473": {
+      "sha256": "5cbe345be7aaad24cef6de428d27d4c33824e5cfc0b8f37833f86fd1b013837c",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20325_7474": {
+      "sha256": "c9fee42bebb933d0e6bbe54fa1c74a6997f7adc141e4a68f76245e9c3bfee21b",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20325_7475": {
+      "sha256": "bbfd47a8210ad7d2b8aa6bf79afdd358706f3eb898b92fff9370aae7f00e498f",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20325_7476": {
+      "sha256": "ef2984576bb26831675df68c8138f834e99d5e30ebe93c1a47997f7c75ed40ab",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20325_7477": {
+      "sha256": "380933ada95ba38bf3c91f72325db1d232f066d95fe3016118118afd4569b959",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20325_7478": {
+      "sha256": "7c69844cf62f87f4f7443f7116c2cb2b6ccedf55623e2262951ffa6a0f29ddeb",
+      "count": 3,
+      "maxDistanceM": 375,
+      "fetchedOn": "2026-12-09"
+    },
+    "20325_7479": {
+      "sha256": "22c46d03cf2a21e0cbf067200eeb97b5f5bcd8204658e97af3650afba06cba32",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20325_7480": {
+      "sha256": "ced9f5fda3cd27293ab7501a3dc42c4b8216f644cb1e2fc85c0fade74011f454",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7473": {
+      "sha256": "aee04f7340414a5ba1db85cbbf5e5430dc99063d06489b549a071ea35efca69a",
+      "count": 3,
+      "maxDistanceM": 316,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7474": {
+      "sha256": "872538bf12a43bdd1be723c8952008f5dfc9d81cd03e5990602d77d708e4da33",
+      "count": 3,
+      "maxDistanceM": 440,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7475": {
+      "sha256": "f6d707306fb6faf3490afdbd67da05c34b5aaeebb8ec8dd412a5c659058b174f",
+      "count": 3,
+      "maxDistanceM": 477,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7476": {
+      "sha256": "605c3c710c21cb1e0eac21881c925933ed746245d912005e266fcc64a07b4663",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7477": {
+      "sha256": "34fca83065bfe918482be335fe901fd6985ae1156ef9170bfd3840db780d59ee",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7478": {
+      "sha256": "b86895a0fd25b7d9896e1cfdbaa7fc889eb8af5b874232325f04cb2d1be04f21",
+      "count": 1,
+      "maxDistanceM": 227,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7479": {
+      "sha256": "1f8f56117f5e01acc11e08c5f50b761c1fdbc9e7558ccf580f90e4c37b308d2d",
+      "count": 1,
+      "maxDistanceM": 483,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7480": {
+      "sha256": "5763c8da273136ae9c5d5ab26868da0907255ad173f443a77de305241b68ea0a",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7481": {
+      "sha256": "7ea3360501bacb9eb50d266bfc082e8b63a5bdfba813724a7069b9abed190897",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7482": {
+      "sha256": "380633ec4d6c87b0f1ca369e557c0bff1820121843f121e113b6e085aca261c8",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7483": {
+      "sha256": "bc9540647fae9c2026836957ff2024b1770eebf98c95300f78289ccfe68e07c6",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7484": {
+      "sha256": "f6c404c5a816284d65a4ed8eff1bc324a3d7c14ca671646bc99fbcd14ab7dd05",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20326_7485": {
+      "sha256": "73966aa2d0316b8856b75ca419c5c72524b7d538f86aa8a80af6be6c4fc0b086",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7472": {
+      "sha256": "08ff62799b12a7296dbf8c4f0b64a30fa50b6460072c8fabe037a548456a425a",
+      "count": 14,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7473": {
+      "sha256": "7930d3258505b8da96f9dfd48fd861888749b7d02c05d94c8b75cf2d34252ffb",
+      "count": 15,
+      "maxDistanceM": 439,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7474": {
+      "sha256": "727d3cbddb29869d5316db14912882e0cbe9f732af30ad8c052b6f5c41984ae0",
+      "count": 6,
+      "maxDistanceM": 394,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7475": {
+      "sha256": "12f6e9140824bae334491e986044b084e02f0a1e886c1f154b5b643b7056211d",
+      "count": 7,
+      "maxDistanceM": 484,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7476": {
+      "sha256": "3e5bf6bde6f16a5ae9d445568d9fc7751789ff1f34d827cac97df31c9406a519",
+      "count": 3,
+      "maxDistanceM": 305,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7477": {
+      "sha256": "c3361781487fca5af4540ebe4866937258441fb73e0c2294c7b725eed274029a",
+      "count": 1,
+      "maxDistanceM": 291,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7478": {
+      "sha256": "08cbb4ea5f3ca7358f5a2aeed495a76ebbc015da8e6feb2e21d52f216bbd3bd5",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7479": {
+      "sha256": "c266abadbf30985f2621541d93302af6f793603362ab57c5a7cbf0c51475fe78",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7480": {
+      "sha256": "bfa366ea74d82ed1586d65efaca92e8a40387b7fdea2c917ec1174ecbf0c5192",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7481": {
+      "sha256": "12c349f0d9580f082b6fa2fdc4e9b7223225718d4087c6db22fbab283d75280b",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7482": {
+      "sha256": "ec29157677505dfd2dc8266970b3bb7cc4e1e1a6517488f37c5ce2233b1aacd7",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7483": {
+      "sha256": "bb176fff64079ff3a3df43970eb40076300de5b24ab3c63da0e4bc9c3cd4def7",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7484": {
+      "sha256": "466293b91bd089a9014577dad7a03f473aeb0dd72065f012977f04343fbb6b64",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7485": {
+      "sha256": "30a59ee8e8876386af32fea95676c6968d063c6bef67fe941fa9a8d49868c2ed",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20327_7486": {
+      "sha256": "55651c446d43fe784a61b3a4e9fbde4d8e2739d2808e08aa19864e882d4788a4",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7471": {
+      "sha256": "27b0d37abd44ce539eb4cdd78d71de071285c3e876629cdd72d8b14e21722b37",
+      "count": 23,
+      "maxDistanceM": 480,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7472": {
+      "sha256": "827f5ca309e9342d4111b1d7793a8a193fc3563b4208d2af357074cc4868c2fc",
+      "count": 15,
+      "maxDistanceM": 490,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7473": {
+      "sha256": "0477dab6154ff5f1cbe3b77c97a7cffd8cdeb8921ad0c1eaa780d30234e8f5ef",
+      "count": 12,
+      "maxDistanceM": 479,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7474": {
+      "sha256": "27ae27a3f6917c4bc517a0a2f994a17d6827689fb7d5a5dbf7aa910f3252fc13",
+      "count": 2,
+      "maxDistanceM": 411,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7475": {
+      "sha256": "17538f51091c4142e557477bcfa1702df4b69a477b0683e7d4cd516b9860ffc8",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7476": {
+      "sha256": "c7ce15c09a34f4b9ff89e6b85605ca9162847d0ad1fe022a889897703826b336",
+      "count": 1,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7477": {
+      "sha256": "e7270cd5c5858f1b98255ee198c283bce80b3cdb6d1b6f6afa332d466a732ec0",
+      "count": 1,
+      "maxDistanceM": 125,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7478": {
+      "sha256": "52731b175d206ce036e76195efd2730dc9b3d6f20c2d469f224938dead808969",
+      "count": 5,
+      "maxDistanceM": 460,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7479": {
+      "sha256": "f6ede8331b67bf83e5313501d51beb45ba0b7614efbfc2de9342c5412fc0b7b6",
+      "count": 2,
+      "maxDistanceM": 214,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7480": {
+      "sha256": "233b0b804892094cb7defddde0b6b45a9e1837924a2418af1becaafe83a29594",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7481": {
+      "sha256": "0bd604e6fcaad32db56d3e8deb51d78b6261a13d98b9d52a5f8dbfe1aada29d4",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7482": {
+      "sha256": "55cd52aef9ee55707f7e65db966a69b4ca5d956efdf4e686ab747f83c0719763",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7483": {
+      "sha256": "e46988d8aa0b21b3d51307a2ad6bc53d9515943e79f6f13548cb1a0c8d9e62e4",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7484": {
+      "sha256": "84f0e2cd497925ed5c840783f342c9f5fe995dfc21a8b166e52a81313d8721a2",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7485": {
+      "sha256": "7a7be35b5fd50dbb725384e5901c71a6ba2f339321a00fe9a204f4859b93afb9",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20328_7486": {
+      "sha256": "7bf9df984ca76c22c06e804f309df4b547c4203ee1959fcbc0aff54aaa4831ac",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7471": {
+      "sha256": "59ec5a319a412bd87d591c321568f89c3e6f26563e6b87dda5317c681ee2c7f0",
+      "count": 10,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7472": {
+      "sha256": "9f716527a760cbc06ea67b04405b7bee222cefdfea0934e5bfdda04f60a3510e",
+      "count": 11,
+      "maxDistanceM": 484,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7473": {
+      "sha256": "9c9946e1b65721a3d4a596cd929f7303e5ef7f355e80831e857dcf39ec9d75b0",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7474": {
+      "sha256": "eff0ec585eff8bf610b7639f6c35e2184ddffe1b9936383f5e042eb14812f298",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7475": {
+      "sha256": "a7174142166e95c3caaca8ead843d5c202517ac30d86ee5a29eb759a22031592",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7476": {
+      "sha256": "d8c8ca362d47c524e0eb2921725068b5d1a8143bbada59f2ae9c4f388a5a767c",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7477": {
+      "sha256": "f987ca8c5e22dbb23714e07b9b3429dc2f405a7b388cea4f03b7245f23eab3a3",
+      "count": 4,
+      "maxDistanceM": 460,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7478": {
+      "sha256": "03ca3c150750669e8c0a5ecacdeb679689530e00a5fee303feb918938994ca28",
+      "count": 9,
+      "maxDistanceM": 405,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7479": {
+      "sha256": "5fbb536453bd8bc18a722177c4b49a4dd385973298acae5a700f6dee4d80db5f",
+      "count": 2,
+      "maxDistanceM": 478,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7480": {
+      "sha256": "cb06258c01d0bc1a9ec0eff600aac1974efc1b0357cce8284e2dfef23055962d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7481": {
+      "sha256": "1561503acc3f0f72773b7c15b0396db8ed3db03b27eeacf7b8731c163294ec2c",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7482": {
+      "sha256": "b9f4b46df4acea59900e929085462ce5d25a96ebc8bdf1b51387420d1c92e2c9",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7483": {
+      "sha256": "c1a33c96a357718e9f0fa98e2d8b8f4721a57d43ce2141a60a16deff46baec55",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7484": {
+      "sha256": "644ccbb87708137fdafb444b853a3660ea71e0f7f093893260f2d3ca3c08cf4c",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7485": {
+      "sha256": "e7cfcd5ed3bf7a51c01b96583dc1c258876a14a3980d0f664b4473fd4c1bb731",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20329_7486": {
+      "sha256": "e474d1629e60a50c9697a5ea2975e345d67b9dbdc69a8b72e74d23ba73da2735",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7471": {
+      "sha256": "b8ea12b61b7c4e5954de84feff304e8a2314066bc065fda35238c802f673b162",
+      "count": 11,
+      "maxDistanceM": 462,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7472": {
+      "sha256": "f78835dbb5418dd8eccd3a33169344006f7914a8a12113a9fd9d645fbc18e9cc",
+      "count": 14,
+      "maxDistanceM": 425,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7473": {
+      "sha256": "b2d5810c2a9bccd293b9815f08899e9e898161f4e9a3cb279596acdfdbbebf58",
+      "count": 11,
+      "maxDistanceM": 500,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7474": {
+      "sha256": "0e111018d4f728e80498ae18790570bb211bb076fabdfff3711e345900c0abb8",
+      "count": 8,
+      "maxDistanceM": 477,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7475": {
+      "sha256": "362536c501ce840c3b5a29e2bfd9596a48a20636662db2e740c0a309f2f76292",
+      "count": 2,
+      "maxDistanceM": 476,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7476": {
+      "sha256": "86bb6e69075f1d7d0be4516c49bbe514a770e3de321eff3d6da4abeb55aa34ea",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7477": {
+      "sha256": "77620e658cee30900bf6f70ec7b23dce2af590b2773290e5fb65851916698f86",
+      "count": 10,
+      "maxDistanceM": 480,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7478": {
+      "sha256": "ab8f568f57f0c7376ca98b94988b1a9e7f967141b90f8f1de9a3288d24510b1e",
+      "count": 9,
+      "maxDistanceM": 430,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7479": {
+      "sha256": "f7ed1447737efdd2576eefbd87461cf79dcaa7eff00a2720119128ba97fa7b60",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7480": {
+      "sha256": "adca74c9cd43774d97ae7d0209e477031028bb465bac973789ab97f1418df922",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7481": {
+      "sha256": "071269beac2b7ae88ee8adf23bd5c08ffd97f34aa5b4a8508c3a5caa4adf65bb",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7482": {
+      "sha256": "92732b9e4f55b6be0a19c5a4fde9440e475771953616cbb06da198a8d48d01fb",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7483": {
+      "sha256": "2206ae52a1ee4683ac8664ccae615c9ff08f4d65e702cdcaee18a7821c8d2236",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7484": {
+      "sha256": "49e38e536f3d8c835b6f4c283342158591b49577aea9fcd775e043b243bc7696",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7485": {
+      "sha256": "d22debaf24af826c9b296357e031aff70a49049af17e92c12e8ff7396bfdd918",
+      "count": 1,
+      "maxDistanceM": 490,
+      "fetchedOn": "2026-12-09"
+    },
+    "20330_7486": {
+      "sha256": "d01283a78f3a6532ffdae1da8d0465002ac77e54f3ab71b65de76a6186d5ab8d",
+      "count": 6,
+      "maxDistanceM": 486,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7470": {
+      "sha256": "edfac48f17e4e68eb746c64379758348c088716ee4c0f0662df19af031e0a4ec",
+      "count": 11,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7471": {
+      "sha256": "9e123b8ce29bb036be51f67290d3b614ed1c24a0e85fe61382db842f50f9fa5b",
+      "count": 10,
+      "maxDistanceM": 476,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7472": {
+      "sha256": "ac32ab9abfc892c3d954000170fec70d9bf7855af3a007046e321c2c13fd22e3",
+      "count": 5,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7473": {
+      "sha256": "e907de902b93678e118d25c7e67735fcd142d62cf435ef6e6729d1231e23a77b",
+      "count": 8,
+      "maxDistanceM": 409,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7474": {
+      "sha256": "3e610618d29d107eb9d3510e9cb1707cd4044573331a1ef8b83ee68476e3d424",
+      "count": 8,
+      "maxDistanceM": 384,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7475": {
+      "sha256": "e6a733993806ebd39d0d58c2387b4613bebaad46dab78ad4d85f0a58d7c548cf",
+      "count": 1,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7476": {
+      "sha256": "7eb687d978e7624db86084b61d637a11d4452ed59f4263174d5bfa8c33a86211",
+      "count": 3,
+      "maxDistanceM": 490,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7477": {
+      "sha256": "e0e6e9f549039114b2e50656af7a3dafabee5257128490d2e3474471d42ae099",
+      "count": 19,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7478": {
+      "sha256": "39df0c93f1c79b81ae7806ae079f1039d127977c643845624cb0bd69695aa2a2",
+      "count": 15,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7479": {
+      "sha256": "3a4a5273c0202b8f2128a262bda00c37a4eca596d6d6485105b87b62b4d06d8c",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7480": {
+      "sha256": "c067a4d372de6554bb6a2c6bdd856b385459d2076e38a616b58f2c22043872c0",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7481": {
+      "sha256": "0449d0adf09e45a6813833c0490b4b9518bae96fb3f26519ab13b009d71702ef",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7482": {
+      "sha256": "fd3280dc68b5232d1cd7dca753614b7a6ae90c4cb8638ae60b0e9f1e1cd8acd6",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7483": {
+      "sha256": "a91f42f54f925606f278f726d76009ce6d63d59642a860b42a9bd364e604b5e1",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7484": {
+      "sha256": "119dd01c9358ebaf546dbf52aa3525f29cb8e1e762cfd7071296d2da2e5b9f2c",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7485": {
+      "sha256": "4b482de430213b8f9e005c5858b84ae24770b30df320ebb00480648bf3732492",
+      "count": 6,
+      "maxDistanceM": 378,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7486": {
+      "sha256": "fcbe173ce8496eb6c4b9654d169096dad926bf27e07f2b60963f3caca1d1ab2a",
+      "count": 6,
+      "maxDistanceM": 460,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7487": {
+      "sha256": "58657fbcd7aec2a54edec4a1aaf83e390baf17fdb54b3bbcb5a41de6b1ce542e",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20331_7488": {
+      "sha256": "8cfd2d86c7a097d35436688c69a49420872a07a89fb682a992ad96e1bf7c092a",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7469": {
+      "sha256": "5ff49b845275253a378f9185736c87450911d3fe583ae653b43e12159b06cef2",
+      "count": 1,
+      "maxDistanceM": 484,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7470": {
+      "sha256": "577d9288160a17fb8505294ab363e02d64083b7ad5c593323e4a948471b2f040",
+      "count": 13,
+      "maxDistanceM": 454,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7471": {
+      "sha256": "560a269770884a7908a4782c0d5cb7c7533a13ab9dc6f0cc19a06c8ac54d3365",
+      "count": 4,
+      "maxDistanceM": 448,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7472": {
+      "sha256": "539193cba19112b3c33d87d7e7ad1d07030bd21bd3909bc45ed9c2a1a523fbc8",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7473": {
+      "sha256": "fe6e95f340b3ad36c1b7eefa8458eea1041856805310b26e4ad5dee556e7ddd7",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7474": {
+      "sha256": "aa491cd9f016b3b1aa8aaac39d540e51feae342e1e8be9e39d0c665c5f4f4165",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7475": {
+      "sha256": "36f04f65831eabf568692dbd47510f9f35967a1bb9444608160dff1197340b29",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7476": {
+      "sha256": "945e15f1eb7d83e1fa8cf3ad5a4085720e4587e74190a5146b7286d1212f38e4",
+      "count": 2,
+      "maxDistanceM": 430,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7477": {
+      "sha256": "b0cac379e6835f29557e2afd0b0203bcc1c1eab1bbb284d259ed1cd03254947b",
+      "count": 9,
+      "maxDistanceM": 485,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7478": {
+      "sha256": "e658a74ef8d700f4edac78aa1e713c15e6438e4537daddb5aec77b6e768b4eff",
+      "count": 14,
+      "maxDistanceM": 481,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7479": {
+      "sha256": "c06ad24bc2e7fa1527b0cf070cdfa6212e47d5dc6b2d1e1433183d8bb2bcbf50",
+      "count": 2,
+      "maxDistanceM": 339,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7480": {
+      "sha256": "93b5d51ac9deb3a6bd51262a5a333635151f088cdaadba0847a5fcd36e468605",
+      "count": 2,
+      "maxDistanceM": 237,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7481": {
+      "sha256": "eae05ab359f6eed5f3587426bd5e925d7f33c9371f3a8b4494f2ae8ffd1bc426",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7482": {
+      "sha256": "c91c383572f56c821ed70c3a91cf5da1335b966eb154103a2b55dc1efb56f560",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7483": {
+      "sha256": "3e45116edc1aa023e62ebfa5230cb346cebdf0d52a8ad1ff70c401f462c05d95",
+      "count": 4,
+      "maxDistanceM": 253,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7484": {
+      "sha256": "4d32d7818de7bf4c189b96b13e4f73fac7e698d2817457d01296b4ef0e3ae12f",
+      "count": 2,
+      "maxDistanceM": 308,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7485": {
+      "sha256": "e0cf3b1a4c70b6e0b6e416281a9c8d0cc236e969a5324615f38f08b26fadf56c",
+      "count": 2,
+      "maxDistanceM": 342,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7486": {
+      "sha256": "0a9beca44cb67b1f612fb4f0ed73a7f2f100c34649edb91f949d9f01c345a999",
+      "count": 4,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7487": {
+      "sha256": "1134f3a2a6048e51a5043376081dffae061b19644616821df49da901d3b8bc4d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20332_7488": {
+      "sha256": "7a694cf4cd46b796186b397edee54da567ef9df1f1dd72b85052219cc08ae778",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7469": {
+      "sha256": "8e1fac42aebb0777edab643325c311da29e8d4cc915676e8e7211fa2f9eff063",
+      "count": 9,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7470": {
+      "sha256": "d6e7a61b03c4730926f16d819c207775dd529a35f2836f61a6a22347ae01c6f8",
+      "count": 12,
+      "maxDistanceM": 358,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7471": {
+      "sha256": "6fadf22b670cbca40b3ec6a8b72540e3e8ff2a80880fc8560eb7fb91554ae4e4",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7472": {
+      "sha256": "562730718a4280e0f74bd434afe6ccd273a465f1b45fabaf57882ebd780e1775",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7473": {
+      "sha256": "b71ee6cfb2b940e1f24b6041a04fff9c00bfe5d5f146c24036f2615fb117d650",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7474": {
+      "sha256": "453f95da4c44307e6fd845e942b161cf535a4bef7f95a887583b60b2697b5175",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7475": {
+      "sha256": "4e1345361ac9a968429ffb9c6e36090678e81dcdcc3948cb175bf029e0bf9dbc",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7476": {
+      "sha256": "c4e7ee079623b947258c5870075c7367b9cd8d83b64b05b070b56d6afbac92be",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7477": {
+      "sha256": "8d6933d63528e2492ba39e77cded832d1b7d0452b4dfb61eb7ff6235ff526411",
+      "count": 5,
+      "maxDistanceM": 492,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7478": {
+      "sha256": "32b87605caeffab2f43d7e7df601b61a9c536b6d407ff3ce4b1c470054917b4c",
+      "count": 5,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7479": {
+      "sha256": "82739f445d5a013a01d8901769015cc3f1d067d912063c633ce8a4e47962ef26",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7480": {
+      "sha256": "9995aed65af532807286c9304382d18c7613c0b16a7fa6916abbe8a8103f3ba8",
+      "count": 3,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7481": {
+      "sha256": "27d66f88e84ecb9ca19c8efbc085fc8c9c28f937865d254afa34e97c5e1ca05f",
+      "count": 12,
+      "maxDistanceM": 492,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7482": {
+      "sha256": "82f4d316c5e48f40de7d2c05a72d7c64ebccde743e45758c6380fcd7fab70ed7",
+      "count": 8,
+      "maxDistanceM": 482,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7483": {
+      "sha256": "961cc8288e1e076068eb9c4d2a209dd2779b6ca436a975ef21ba7b1c7cf3598c",
+      "count": 5,
+      "maxDistanceM": 482,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7484": {
+      "sha256": "5d82a1b8d918ef66da6a6e459773e86cad1942099209c3c4a318db8ccde48f6d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7485": {
+      "sha256": "09446189acc8f016ac081e0b87b9515479593e432c2fbeaaeb11df1cb9f89281",
+      "count": 1,
+      "maxDistanceM": 420,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7486": {
+      "sha256": "edbbc16b426491cb5b918746defa1421dc9a3a369146832503c45ee17f1c0c3d",
+      "count": 3,
+      "maxDistanceM": 181,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7487": {
+      "sha256": "29b79cb1a7d91f1d1a455c96fdd19711f5bf7273c74b2b0a8f65a243eba1a93c",
+      "count": 2,
+      "maxDistanceM": 450,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7488": {
+      "sha256": "dacc482617287cb5d3e9607346dbd068c14f5b5c24bfd3b0c455254c172c0c31",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20333_7489": {
+      "sha256": "cdf81f274af849dedc44ddf00c8b8e760474ea2767a60be07820777eabee895e",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7469": {
+      "sha256": "2b41e2515eb377091e142d11980f7682897421bbdbff33b14279f2167b8731b2",
+      "count": 12,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7470": {
+      "sha256": "3d8a75094c31a43b5405cdeadd105ab5333cda614cce755dfb7c8dfc9ab0eba7",
+      "count": 5,
+      "maxDistanceM": 466,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7471": {
+      "sha256": "8e2baf21fe42207b01666c36af020d2a92e64c9da24372a131eb5eb867ee647d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7472": {
+      "sha256": "bef02ffc176ad96a751c06d0f6c2149ef2ef804b78cb8b020c65f5d9f457d484",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7473": {
+      "sha256": "f6ca7392b1a740a18323ebce9802952eacdff7cf8c7e68242ee9f211ceb66ce5",
+      "count": 1,
+      "maxDistanceM": 423,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7474": {
+      "sha256": "98926139f14c95480456d3a996d1fa8c2c97b2ec62e0acd3194ccc7461e84110",
+      "count": 1,
+      "maxDistanceM": 376,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7475": {
+      "sha256": "240020f437b7eb4d950ae0e06940a4244f4f5583eac17858599eb90c407c9ce9",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7476": {
+      "sha256": "cff779fc3c0bcf9bf036dcdcf89a4b562a01c0b5098204e50609cdc3970a5d30",
+      "count": 4,
+      "maxDistanceM": 486,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7477": {
+      "sha256": "a310a02c143995174d91430dc3156aa7ecc139fd07b0b0fc77bf39d9c8201bac",
+      "count": 7,
+      "maxDistanceM": 482,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7478": {
+      "sha256": "35be2fba659ad76eed07d047709033cb3f2cf42124565fb60388b6b2d3209561",
+      "count": 4,
+      "maxDistanceM": 401,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7479": {
+      "sha256": "4120bc358846f58d11d7447ef61f063585aeedbad9201ae7775e06ce3ca66add",
+      "count": 4,
+      "maxDistanceM": 460,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7480": {
+      "sha256": "8e330eccfaf7af9fa86c3b044a36d258b85cf5ffd3c9b742d855aed0b6f89df0",
+      "count": 7,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7481": {
+      "sha256": "35b97fc4efca9d9849fccff7912b59d7e1dcd2a176c7eb7b8093d75ee1a4e20f",
+      "count": 18,
+      "maxDistanceM": 485,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7482": {
+      "sha256": "81dfcb465bf3d6dca958611eca9f524a01d4f64311a45135f3dce6ac0bc9799e",
+      "count": 8,
+      "maxDistanceM": 474,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7483": {
+      "sha256": "517d0c74ceef5fccbe6c3a56c6a6c3a259c23d77e45e7592d3a698d0f29e3e45",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7484": {
+      "sha256": "649d36134394827301285d713f2e2ac611876586a395553ffbf54cf79b1f377e",
+      "count": 2,
+      "maxDistanceM": 384,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7485": {
+      "sha256": "34dee564f20bf5d008227de5c04e9679de26352472ec71e499954567005109bc",
+      "count": 5,
+      "maxDistanceM": 305,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7486": {
+      "sha256": "fa7cc12dcbaef6e23de857f8e97c74c3d4716a379bdca9cd1fd0f927d65d9cc8",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7487": {
+      "sha256": "0c12ee487375aa2692c6997bfa1ef79fdc04a635706e20567a0f5e3280186e49",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7488": {
+      "sha256": "586a78d7c44b33a0a3683a5a37af96aced93c666c97445066e5ce5823203c1e8",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7489": {
+      "sha256": "669e88a4fcd05e5a6448d4d94b0797694d65fb974d841545591f95802afb757b",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7490": {
+      "sha256": "e184a2fd14dfc9dc26a1fb8128978f231ed386fc1d71572764754377de33ad00",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20334_7491": {
+      "sha256": "230d05dc018cfdbcbf3937be6814c19f510647898dfcdac6f3c27d57981829f1",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7468": {
+      "sha256": "f33a731b038cba69eaffcfba327d8178270d6c8393d52f6737ede596926b8a3d",
+      "count": 27,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7469": {
+      "sha256": "612279ef9139ae9e96df1001d8b4f070466c5cb6a7273c9ba45eebe2da9d82f1",
+      "count": 7,
+      "maxDistanceM": 468,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7470": {
+      "sha256": "7050abb34a080f297ef5b1ea39c0965371e8b1216cc24734e4fc41fd47bc97ec",
+      "count": 4,
+      "maxDistanceM": 455,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7471": {
+      "sha256": "97738b795a313774d8075225024ef29e10f50c02ab6f1f883aa8a3d0c36d1cc3",
+      "count": 4,
+      "maxDistanceM": 432,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7472": {
+      "sha256": "e7f4cce33f1eb998f98324bebf6419d9fdff5512150cc9fdb5f3d70a30fbeeba",
+      "count": 7,
+      "maxDistanceM": 480,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7473": {
+      "sha256": "ab2c71d55136cabb8ba4a8d66d750b1c24751b8b473c38754a6b2ce8a3afea31",
+      "count": 7,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7474": {
+      "sha256": "998066b0d430b8f85c2e1b04863a454517d57700301bbabeb822d7bcabffba46",
+      "count": 7,
+      "maxDistanceM": 476,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7475": {
+      "sha256": "7c68828aad870ea79d7f5d52bcfe0d2ae84e7177cc0e685936d8616bbd1a1d7e",
+      "count": 3,
+      "maxDistanceM": 461,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7476": {
+      "sha256": "5d83e2854ca2843822b2c534980d638f9754b45ecbb75b7bccc9075bb39f6ca4",
+      "count": 8,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7477": {
+      "sha256": "24b0606ecb813892727dc970cf13e2f2e64afe13248a852953edf431d56f6c68",
+      "count": 9,
+      "maxDistanceM": 483,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7478": {
+      "sha256": "c336ff8eab0d82f6a891f6aa32c28de53f07f23761d618adc52d2424cf30570a",
+      "count": 10,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7479": {
+      "sha256": "1a2e5ce623595e5bfe0ee5587f1fb9f8b2cc1c1616950c4429a2bdda73d1fcf2",
+      "count": 13,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7480": {
+      "sha256": "e741b8872e55ba258f3e85e8175cf4afbf6f424b6f660899300a1261fba96ca6",
+      "count": 15,
+      "maxDistanceM": 486,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7481": {
+      "sha256": "1e48e870dfea0a13b4580c9961a29b40be8d7a4976240f66afae65755ff9a7e7",
+      "count": 12,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7482": {
+      "sha256": "dcc7d0019bf34e5edd638f932755ac9902144cd10e734c4d6cbb5b520bb2caee",
+      "count": 10,
+      "maxDistanceM": 476,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7483": {
+      "sha256": "b21ff3c6e8377cc63c54dde158cf38f303088dab5d88fdef0c504ddbb902657b",
+      "count": 2,
+      "maxDistanceM": 454,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7484": {
+      "sha256": "98248f93feb000887bfb8a17ed1218701d792597577ac607e3ddeac7e620ddda",
+      "count": 6,
+      "maxDistanceM": 490,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7485": {
+      "sha256": "22abae6afd53bb4f4b46ea162b0691d8efd23be50fd84482c149547a7df8791a",
+      "count": 10,
+      "maxDistanceM": 453,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7486": {
+      "sha256": "cc68da238d25e9f280f83c5d0054e762cb656a6383726d6d6d2f4131650b1104",
+      "count": 5,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7487": {
+      "sha256": "84e5dc4c1ed77b38dc1f51e10a70b5f8c69a18caf407bd4fe815d3f21b113dd3",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7488": {
+      "sha256": "d409b9fce0906f2732d8efe2e9e71aa3a00c769c6b3b61a4185ad2271b6540bb",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7489": {
+      "sha256": "ab1cb8cc4c1a1f9716deac90c68ee2ecf8fbcff81517b80fe7087a3d7919a925",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7490": {
+      "sha256": "333a781d52f9894f22c6cec27c0d69932c38d376863b4411d882411755a26119",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20335_7491": {
+      "sha256": "7f2457fd85cfc45063e9d7191e80623ec3d104a8898805fdf54fadbb1cd9bf67",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7467": {
+      "sha256": "39848249e9343bfa73f28d1261a4cfb1a2ccaefd23411d3b79da4b9224dec857",
+      "count": 24,
+      "maxDistanceM": 481,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7468": {
+      "sha256": "e1f4d9664d068df86e4ca17f118caa67edb505372347b6b968d3837adf14b637",
+      "count": 22,
+      "maxDistanceM": 482,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7469": {
+      "sha256": "c7f43d9b501405fb3b0aee8baaba496de42fe6bb0d15de64696bf6b5e426f6b9",
+      "count": 10,
+      "maxDistanceM": 473,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7470": {
+      "sha256": "ae680d6033e9399242fe6a25b363394afd7d694b5c909a18db02aa2eed1b892d",
+      "count": 11,
+      "maxDistanceM": 458,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7471": {
+      "sha256": "0a12f361786cea203b3d6b90fbb3112cde2388a4ad38728dab5dbbcd5978bb60",
+      "count": 17,
+      "maxDistanceM": 492,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7472": {
+      "sha256": "46b024a9c68441249746c474644c47221388d432040562cdfdfc0e5af8de4575",
+      "count": 15,
+      "maxDistanceM": 476,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7473": {
+      "sha256": "845475f60e135de9e568333947ab9f59dc4ee2c6c800b661b095f609a28ca522",
+      "count": 15,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7474": {
+      "sha256": "b3bbe09b45fd46b709c810be6919159b036598ae980eb560e6e37a74c2050238",
+      "count": 13,
+      "maxDistanceM": 492,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7475": {
+      "sha256": "aa9cd759e54988f02991ecede6d1cde0e8b0795414491f5746e6a405f90217ac",
+      "count": 9,
+      "maxDistanceM": 482,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7476": {
+      "sha256": "ff6c27616a1810d6089a952a069ae50da3bbd9953f39687299df993c65e7e46f",
+      "count": 5,
+      "maxDistanceM": 395,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7477": {
+      "sha256": "a7333e7b40c8dda8ef134cc5e3879bb28858e4eaedab2902734d991577157405",
+      "count": 8,
+      "maxDistanceM": 500,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7478": {
+      "sha256": "87cdf0231ab596cd511d6966e4bdd9297ea297528094694b8e96944e69de8f6f",
+      "count": 12,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7479": {
+      "sha256": "7296bc4d8bd9a60376d9137d963397422d81eb73aed79c99e5c92babd06e88dd",
+      "count": 19,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7480": {
+      "sha256": "0ac4e01c3fc2fdd043311dfe7ac6ba6ab60f30355a95e74ca7c5847110ed4b14",
+      "count": 20,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7481": {
+      "sha256": "f88f4dc23ee8ec5e4c038a88c3951694bfcb741523a211b7123a0031b7df8525",
+      "count": 8,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7482": {
+      "sha256": "557a2ca3c09818135b096d5ac9f230f4b62ab56a0a9ba43942fad4b8ed2c76a5",
+      "count": 8,
+      "maxDistanceM": 388,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7483": {
+      "sha256": "4c6b809882455ec7d37aab09a64bb7b0683c74adc946e70f01dde860725a412c",
+      "count": 4,
+      "maxDistanceM": 413,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7484": {
+      "sha256": "93ac829fa0ef651af61e4fe6bd9ed95c9f2bbd7b8cc163f3f412de420e3062ab",
+      "count": 12,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7485": {
+      "sha256": "af2681377844dd5e76926fcdd0b0a9ed9a48fcaf1d5f17b8ca69e6b035ea5281",
+      "count": 9,
+      "maxDistanceM": 452,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7486": {
+      "sha256": "125273f77e16d9ffd28a655608457c9773804ee620b3aecd287d3d465a671817",
+      "count": 8,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7487": {
+      "sha256": "d0bd110873fdf3494267eaf02c4cd6018a629abf420a753cce9f75854a3a172d",
+      "count": 4,
+      "maxDistanceM": 324,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7488": {
+      "sha256": "085011b261e1ae1e4ccbcb371fc0b65f76366082e3713fe12b2e94de96aa630b",
+      "count": 4,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7489": {
+      "sha256": "72cc419b205521d5cfc2ff5ab3b52acba1f774730d74437bebd53394ec8b908e",
+      "count": 4,
+      "maxDistanceM": 344,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7490": {
+      "sha256": "a9b49d0800d0cc4aaa2d1d42c5d29cad05d00a10cce3bdc13a2397f5a5f46b85",
+      "count": 4,
+      "maxDistanceM": 460,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7491": {
+      "sha256": "cef259706579b92b5590a0055aeb7ba866f9f297abe3efd61a2dfcdb9ed839e1",
+      "count": 4,
+      "maxDistanceM": 472,
+      "fetchedOn": "2026-12-09"
+    },
+    "20336_7492": {
+      "sha256": "55270c75a416bae6f84682e96afd4e62f275d4b68530d499dff71756fa124e71",
+      "count": 8,
+      "maxDistanceM": 492,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7466": {
+      "sha256": "fecc49d4915eb8512680f44112108ddaa30b87c0a7abc1c062f78ff0a809afde",
+      "count": 26,
+      "maxDistanceM": 430,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7467": {
+      "sha256": "9eb8d13c222da8e2cb16f9b20c194bbecdfed245dea4633c5069cc5eb4c310ca",
+      "count": 31,
+      "maxDistanceM": 483,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7468": {
+      "sha256": "d7588ddaf6d0095557aac736481fd316b242b325d10b4ef2c83169c522b60f48",
+      "count": 22,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7469": {
+      "sha256": "96ecb57451ae140bfafcd2ac0d9906649cb9382c9cf0487c3f06b539b337d6c5",
+      "count": 18,
+      "maxDistanceM": 423,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7470": {
+      "sha256": "229ccc025aca919bbd3eef28ff1430c58cb7006d0ace453637f9e73b7844b7c1",
+      "count": 14,
+      "maxDistanceM": 414,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7471": {
+      "sha256": "bb3ca5fcca48566489c4f09304b64093d4b2f2b02663460079fdebb381652bc0",
+      "count": 16,
+      "maxDistanceM": 482,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7472": {
+      "sha256": "5356251a86498d8c6b06b728911f2283e9213e3a1ed059e5214c380f0e4b6808",
+      "count": 23,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7473": {
+      "sha256": "74041f7beeed3818e40af8656440857f5fbae251bad0de61256808a85402952d",
+      "count": 14,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7474": {
+      "sha256": "eafd6b05687bf5b3079a2621f5cc36975370059ad05223d587e7888d6cf25c48",
+      "count": 14,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7475": {
+      "sha256": "847f856c3bbbc05eee25f2700d01c188b165f261c3fa8f6659e035681593523e",
+      "count": 10,
+      "maxDistanceM": 456,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7476": {
+      "sha256": "9935158a35872798f0025fcf36d502d2b14ef777c225cdd87cc9a4d781b165c7",
+      "count": 6,
+      "maxDistanceM": 442,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7477": {
+      "sha256": "d2e51e89cb93bb965674fe00c95dd691eda005cf4740e7c032b3becfb2dc1c38",
+      "count": 18,
+      "maxDistanceM": 487,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7478": {
+      "sha256": "2bfcd22fc4ab0e7cbc0f91e402a8121f1e9c81e3224f1288779ef2e864f4a3af",
+      "count": 26,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7479": {
+      "sha256": "25cccb98b1b80056314b96db9b914252ecd98c7656a907ef7fb903d6075b51db",
+      "count": 25,
+      "maxDistanceM": 485,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7480": {
+      "sha256": "6575840fa538e88dea19c81e3e9b65d399236ea9bae8f4e4121c6cb7979e0471",
+      "count": 17,
+      "maxDistanceM": 459,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7481": {
+      "sha256": "9d6c0a34341058786c792a8acf6d354b036fef94b1d12ec3b9869f8b69508cd9",
+      "count": 3,
+      "maxDistanceM": 490,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7482": {
+      "sha256": "0cae8b4d59bfc31782c81593935b879f8fc480cf8ebb70623055114f9d19acc8",
+      "count": 8,
+      "maxDistanceM": 453,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7483": {
+      "sha256": "4c7dc5f46e4a7574059d90fd7c84193d03915b6409bd8f434025a5ae125dbd8c",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7484": {
+      "sha256": "c44c33e44041667513efc2c2612d61d70a323517e241746502303917f7c5c3c1",
+      "count": 6,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7485": {
+      "sha256": "65c5c2538c9dbf83c2943fabe5332aeebbc95e8c69f9ee6232fe247a3b95ebc8",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7486": {
+      "sha256": "f3bb7389063c2bfe803fd14fb9457095cda8c349ea6f21f0feb03e46e00aa78d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7487": {
+      "sha256": "71124f8a8a0864b9de68f0fd6cf668bf32e6bac5cac50722d83bded55834780e",
+      "count": 1,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7488": {
+      "sha256": "68f9d170a85bbaa196afa29cf3f598d4caf1e8d447a2b40d8ee6aa98af3a7382",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7489": {
+      "sha256": "6c521b3b6e62a618251c041c5592bbe3a677dcabb8b12e379d3556c3dc8fe292",
+      "count": 3,
+      "maxDistanceM": 472,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7490": {
+      "sha256": "1fd1266822dc2f2cd5192e9bdedd45e7dee476c27cb01c3504124ac766270b44",
+      "count": 3,
+      "maxDistanceM": 442,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7491": {
+      "sha256": "3d4bd352788f16f226802131315f040e5a0eac7963631298515dd06ac7c2dcb8",
+      "count": 4,
+      "maxDistanceM": 432,
+      "fetchedOn": "2026-12-09"
+    },
+    "20337_7492": {
+      "sha256": "91e1e754ff9fd033bb5237580ee1d4f7405b13a7f38b8776f2919ebb44c447d5",
+      "count": 11,
+      "maxDistanceM": 444,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7466": {
+      "sha256": "cfc42eea684e68227e0e43fb54d179e0056dc257294634043f0fa159db291e6c",
+      "count": 23,
+      "maxDistanceM": 475,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7467": {
+      "sha256": "4929ea4182ce613ea871312abfd1cd86bb87c9f7e214715e2daba4344c95ef1d",
+      "count": 22,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7468": {
+      "sha256": "234ab3278cda2ec7dc4a81b9a2fede1fabd4fef98d392c58ec74b46afbca6f44",
+      "count": 18,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7469": {
+      "sha256": "afd7ec2a27e4e0a15a434afddc99c1a38f4585e4f66782d4095585b66844fa9b",
+      "count": 19,
+      "maxDistanceM": 487,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7470": {
+      "sha256": "d181d8484c0f1b2e95748b5c6882e0a2d9978b87326a8fc3f1805ffae22003e2",
+      "count": 10,
+      "maxDistanceM": 435,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7471": {
+      "sha256": "a63907f909b4cebd58ac974943775210b1e289d977f07f34702f60a10d0597c6",
+      "count": 15,
+      "maxDistanceM": 459,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7472": {
+      "sha256": "6662d46045a10b63d85aa02ad6fb092e68c893027b75a4289cdaf9ca8655f852",
+      "count": 29,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7473": {
+      "sha256": "55de9cef1ab03a56255483dac45a45e9cd21a2983c5216b465e0403555ad2bc4",
+      "count": 15,
+      "maxDistanceM": 480,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7474": {
+      "sha256": "e91edd66664e29bc410cd1bbea666b4ed54cfca496d26f854205180370044359",
+      "count": 18,
+      "maxDistanceM": 477,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7475": {
+      "sha256": "a334268391dbb65fc6a6e05ea8497235c5ccf565d1693e014c5e458ca1d6a480",
+      "count": 17,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7476": {
+      "sha256": "de04776dc8a4d4e8bc7b4f91ff20b073d7a4c359192332685cc9c44a6fbbb80b",
+      "count": 9,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7477": {
+      "sha256": "229dc011192e484533f9eb9941cd258151c9b4ea5f725fcead9728252c77bd32",
+      "count": 13,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7478": {
+      "sha256": "d4b372a7e56d167e08d650859dd401b1c5cd0c4e5ea553538a5f1498b3b1d480",
+      "count": 23,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7479": {
+      "sha256": "62618d512acda338ff5f33d02530464057be5804caa5301a7a7e87ea08996dc0",
+      "count": 15,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7480": {
+      "sha256": "1502a6a969c8937221391919840d89cd7b95d0e5573a42e785a20f33df3f6ed6",
+      "count": 20,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7481": {
+      "sha256": "bdcf9bb7f318d33019afa8ef31a3294d03a07334b8327f070a5055b03201b7cf",
+      "count": 15,
+      "maxDistanceM": 441,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7482": {
+      "sha256": "6913446dcdbe4dc78e5ca390454ccd0a3215c66ff23056aa40827ad628395ee0",
+      "count": 12,
+      "maxDistanceM": 448,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7483": {
+      "sha256": "4df79ece2960b4519cfa0c70e335356e211df8d701ef0108f856c490bee67c1e",
+      "count": 13,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7484": {
+      "sha256": "093fbd23e948cebd96f6ac7971361bd789dae9e061f329cfe489d0de8b8cd1f1",
+      "count": 9,
+      "maxDistanceM": 434,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7485": {
+      "sha256": "d33f8601ce6442bc2d6012362736454563619b2392fad004b6d7ab9e8ffb9a66",
+      "count": 2,
+      "maxDistanceM": 483,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7486": {
+      "sha256": "6fc14648200ab2e8d1e31686e18d700bc4fac46dc8866e59e617889bc772cb4e",
+      "count": 2,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7487": {
+      "sha256": "5ea87f19238e877d8eb6c09cf56680ce10b8885799093125647946d973d5acee",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7488": {
+      "sha256": "6eb4968bed21470baf7edec1cd33635efff0899ce1beb66119912cb475d08903",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7489": {
+      "sha256": "61d9623e4bf9e545131e592cc461cd797d2eae108492eaff8d1da87dc1f6d5f3",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7490": {
+      "sha256": "b3b83ffe752418b6816d421317d3cbcf3f36864b3d26ed84307f415eefae105c",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7491": {
+      "sha256": "ef0b510fa40d591654c5a226e4820ab843b59841fa30be9e8a9aa8168953852e",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20338_7492": {
+      "sha256": "93f733662468e8a6acfad1e3af75dadf29c79c62edd6ca89f7a27cf47a48f368",
+      "count": 2,
+      "maxDistanceM": 428,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7466": {
+      "sha256": "e7be0930ffbc8d41b0a0912527baee4a9d0c3d713aa741ef102fe21da3c314a5",
+      "count": 20,
+      "maxDistanceM": 485,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7467": {
+      "sha256": "029d144736213043e87d509a1779fe96ae14cd423dde6d3eef2cfca0e5d4a07c",
+      "count": 23,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7468": {
+      "sha256": "b02275fe0ab376407819a44ace86c8bfa971d260b4440a688d8677c57409b04b",
+      "count": 16,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7469": {
+      "sha256": "1cfc9cc463ac891852e293c6d999f3ccca787c653292f523e04911a4c7b4504a",
+      "count": 16,
+      "maxDistanceM": 460,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7470": {
+      "sha256": "ecd455051bcafb9b61bf4d0753e21283a49cd30605b11a4a88c961360d8f8450",
+      "count": 8,
+      "maxDistanceM": 431,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7471": {
+      "sha256": "0520b2f4e9c800c7d2a3a08054c512c0b99a7d0cc3e8bf1aaaa5ecb122aacde3",
+      "count": 12,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7472": {
+      "sha256": "6b28df4170ec88f31deecfd37a6ee828ada5bd36cb43eb174371a78b488e83ba",
+      "count": 24,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7473": {
+      "sha256": "b999d055c9166ab596b5b6c306abf728d4334818cac79149e2a4808a9c8a6adf",
+      "count": 24,
+      "maxDistanceM": 469,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7474": {
+      "sha256": "a97142423433e160d419cd0845d482cba6a117cf7ba23a2afa4f539edd5c8b44",
+      "count": 24,
+      "maxDistanceM": 482,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7475": {
+      "sha256": "4cc10b29dc52dbdbfc5d265b6f2e81051b53a4aa70182a49616d105756dc3ca6",
+      "count": 17,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7476": {
+      "sha256": "bad3942d91c6516e80d7288fd3c784671506ac2cbbc96f787a936e88a3f5a15b",
+      "count": 23,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7477": {
+      "sha256": "2013b502207942df8bb73fc907c7840b752dc94aa50c8c524020aaaeecda47b6",
+      "count": 21,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7478": {
+      "sha256": "ebdbcc90a92a352081a4aee2c23bd8efd0c30fd9eed50d256f7b71a79be65bc0",
+      "count": 16,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7479": {
+      "sha256": "0a09a4c5653d8b07eced1f6617fced948869b892dce0218f8ee59e43aba6c97a",
+      "count": 16,
+      "maxDistanceM": 500,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7480": {
+      "sha256": "60c97a2ce5876eeabdb216762bf26fc7af764c9ae6dd17aa9678b82ee7db9d7e",
+      "count": 21,
+      "maxDistanceM": 481,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7481": {
+      "sha256": "399857ba0d5a22f7c2914fd86c8124edd1a22b035082948521f2a5aa571acb6f",
+      "count": 20,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7482": {
+      "sha256": "7898c8869539b4c03fa678f03812d75b4189ca703b5331d6750439d6cefb6629",
+      "count": 7,
+      "maxDistanceM": 500,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7483": {
+      "sha256": "412d96d5e55afc9c89f75bd93577eb2da0eca5d6704febe474945947ba067877",
+      "count": 6,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7484": {
+      "sha256": "b1c240669ca302f3ddda3dbbdc41d5fe537f2fc9cdff70258f641d7fda7f9e76",
+      "count": 5,
+      "maxDistanceM": 483,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7485": {
+      "sha256": "05123d0655e75166a389cb3ef12d2c3d3816fd1fe563df5540fb08ffd9449bfc",
+      "count": 6,
+      "maxDistanceM": 415,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7486": {
+      "sha256": "4aa48140b3934eb23363e539459d9acd947a2b50a972cce3a47201b0a46e735d",
+      "count": 11,
+      "maxDistanceM": 471,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7487": {
+      "sha256": "b23c729643967cc66332cd47e858098789109005cf912226695f01d234f4a785",
+      "count": 8,
+      "maxDistanceM": 470,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7488": {
+      "sha256": "91025ded5e5710b4020cad41b7a4febbbb5662a20a3eb002158a53fbb9622a72",
+      "count": 6,
+      "maxDistanceM": 481,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7489": {
+      "sha256": "6c546843a22032a27ad6b19e899ad9e1504465f798cd1f442e5120d4d4b909fd",
+      "count": 4,
+      "maxDistanceM": 490,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7490": {
+      "sha256": "b68bca5f35951bcc9c7db0cde816e02bf8f275fda77a6d97c78cf927a19ae756",
+      "count": 6,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7491": {
+      "sha256": "eb6a0f3973b85bba0634dc0b25c12bd85b644b2d4389d7ac81b9dca150b7cf90",
+      "count": 6,
+      "maxDistanceM": 465,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7492": {
+      "sha256": "6d4e382d97433ee1d7efcffc0106dca8879d60155502392f795d5f18a4b3f26b",
+      "count": 4,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20339_7493": {
+      "sha256": "0c171f0d135b62ff6d73785f2b6bd6152e6b03d1846ce6dcfc711af79ee58bf3",
+      "count": 12,
+      "maxDistanceM": 467,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7467": {
+      "sha256": "ebf1d252ed22d2b3b9d66d0b95a96e4737691c0327585a72212117ab0449810a",
+      "count": 6,
+      "maxDistanceM": 487,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7468": {
+      "sha256": "86e30b96096d723686262cbf706d38023935b33a78087ed2cb0177c7e23a6f02",
+      "count": 7,
+      "maxDistanceM": 473,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7469": {
+      "sha256": "743342959fe816f2d52b6b0851f7972adebf575ae60963142a914a31cb16e0a7",
+      "count": 6,
+      "maxDistanceM": 431,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7470": {
+      "sha256": "b7f71073ceb5480d779a76fbe291bb9ea279d83f071d40c57faae487fadcdae8",
+      "count": 1,
+      "maxDistanceM": 420,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7471": {
+      "sha256": "eb3f6591b4b2ca8816036c044327c6a7643555efdd36c5dde6b05737239dec69",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7472": {
+      "sha256": "c8a9c2f16ee258b7e36e0a9bdac3c53fc79f675eda1891a05f3b075475a8a2f8",
+      "count": 12,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7473": {
+      "sha256": "0f3ffd3306c7f1494bb161d23527871b389218c3cbf6826f2f3d0412bb8fe804",
+      "count": 20,
+      "maxDistanceM": 472,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7474": {
+      "sha256": "36f5ca93f5b85eeb4cb0003f3f377e9a824b7b01491067b5bd9f0a3237be5dc8",
+      "count": 23,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7475": {
+      "sha256": "d83d130aced8b893cd3f3d4572ad5b2a84ebfcaa041e2a2bfc184fe5efe20bf1",
+      "count": 19,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7476": {
+      "sha256": "bb3df3cdc45e03e7702d337b4b1511f47ef8fd7f38a68435c3a1b529f34adc78",
+      "count": 24,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7477": {
+      "sha256": "e29836c1cec034fd20245c713d4fd87604336fcd6e33431cb150c63abf85011f",
+      "count": 14,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7478": {
+      "sha256": "8f2a7e16c88014b44c1add6b9ccfc4e97fff0d370864863f8e33caefcc5acccd",
+      "count": 17,
+      "maxDistanceM": 471,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7479": {
+      "sha256": "dfc24a5808826568c0ca88e34e93d10c0a6478a4964d3291ca398b7b71ad8584",
+      "count": 19,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7480": {
+      "sha256": "151b6ff716f6398567c7ec36c5c1014cacc41a4e423993ee17a42390a2a65824",
+      "count": 18,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7481": {
+      "sha256": "bf5745879d3829d3f896c4cd75d63c4ae903924129e5f29c18e6bec74af0349a",
+      "count": 21,
+      "maxDistanceM": 481,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7482": {
+      "sha256": "68a3cf24b55b96407d2309b52f1e5e44de05a6c63c71150b4fd73186324b0ab2",
+      "count": 19,
+      "maxDistanceM": 487,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7483": {
+      "sha256": "93e11455220213cefd724d9f1b8cc05de2751a5fca213a0121f178ea62d84047",
+      "count": 18,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7484": {
+      "sha256": "28b54c5db71ffa61d28fe625ce0ad1a5ffed0792d6a4ad9a0cdd69ad26ff5f9d",
+      "count": 11,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7485": {
+      "sha256": "33e8f15501df85487f7309f9f37b02845a35d845b937a512252b18b8784385ac",
+      "count": 15,
+      "maxDistanceM": 481,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7486": {
+      "sha256": "0d88e0965f3c5e7943aab877c810e32ad4e1bd6ab1691cdde15d2133d3ae5fa0",
+      "count": 21,
+      "maxDistanceM": 500,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7487": {
+      "sha256": "30a61a112df278acbf4a92d085d252253bf587366d514d13c2bafdd45545b036",
+      "count": 22,
+      "maxDistanceM": 486,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7488": {
+      "sha256": "461a73730f08acda1d02d0e5a865fa83ff4be48f29b437cae4d760647cdf6845",
+      "count": 29,
+      "maxDistanceM": 490,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7489": {
+      "sha256": "519651d39c04aab3dcd6183e7ba5e89a14dda86cfb57eda2bd2851ffdf7323d5",
+      "count": 22,
+      "maxDistanceM": 477,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7490": {
+      "sha256": "07553095077480706602026ec595567dc856c48d9d3e960e900761825ffda72e",
+      "count": 9,
+      "maxDistanceM": 412,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7491": {
+      "sha256": "0538227f70d359b94429d33d1f97bc52264bb7304757002854f6d4654bd9c16b",
+      "count": 8,
+      "maxDistanceM": 479,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7492": {
+      "sha256": "1dee487a9f44ce65913ab6a756ea6851d9013e9c79659f887338b6b07d0fcb22",
+      "count": 7,
+      "maxDistanceM": 447,
+      "fetchedOn": "2026-12-09"
+    },
+    "20340_7493": {
+      "sha256": "f900cc699a873c0dd56d0451e6fe3b93c91982ffa2d689670de89925245cb013",
+      "count": 17,
+      "maxDistanceM": 473,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7467": {
+      "sha256": "6a78b3b92a27a800d25a2561c4d717389e0ebc4ce83fb7c6e18210736f422012",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7468": {
+      "sha256": "6c73f82fd5cc638a75bd92ba7e29e116d9ae9f271276c392a87d749433fd8c71",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7469": {
+      "sha256": "6a5055a357d8e1c2782c8fd769e0af897c0cc3685352d94a8b2bd3c3abd46d53",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7470": {
+      "sha256": "8c379ee90c3a39313d622b273469f7150c4b6f7a571f084ce3130ee6bb413124",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7471": {
+      "sha256": "0b3197a8e261b7c2438a4091028ab2c05d5fbc519529f6de942007c4d818d297",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7472": {
+      "sha256": "87ad0dbe958ce3b6812c9d5f4696314f65bf73663476f3af8ebdf2915d766f2d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7473": {
+      "sha256": "84d33758cb60a9c989e73830a6ed3a6d04185ce7f76a9a777cea7e250f731e43",
+      "count": 12,
+      "maxDistanceM": 472,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7474": {
+      "sha256": "3f3e22fe721fee87aab352bfca9e6fcc7ac1f75fba58637867086b7aa800a0df",
+      "count": 28,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7475": {
+      "sha256": "4a333355f79cbf028b54bb38bf97b3062670ffaeec73e0431e4116bd02f1ed2a",
+      "count": 22,
+      "maxDistanceM": 486,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7476": {
+      "sha256": "b682aeeb8e9938e45f2ff80f69bc24a98829f4ec4d87178fdfe35bc39f950662",
+      "count": 14,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7477": {
+      "sha256": "00b6e645e143e3123186b3424cb29e65af695e5212d1c1f7b6d0cec094ac7962",
+      "count": 9,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7478": {
+      "sha256": "f1156b6b41b272951217501e5cffaace0861ed2d60305a484a2a8752a6db7470",
+      "count": 10,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7479": {
+      "sha256": "e1a50e0d6be4a2b261d64c5097dfc9274cc42d79ced3234c83e6fd51e0a4b497",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7480": {
+      "sha256": "2c68201e413eaa3da7e2ddbcc88f94683eb6b30a593e98ed15ef234024de660e",
+      "count": 1,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7481": {
+      "sha256": "2ec5eecc3fc406b9c9ed28744c244cf0905c862e0ff61613954b2a12c4c591bd",
+      "count": 19,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7482": {
+      "sha256": "2ea2e373c227ce54b8e728cc12db7404d54e1eb5215dbd842b5249ec4dde5863",
+      "count": 37,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7483": {
+      "sha256": "6c377768e4f8dd1c270603e01bade3fc47d4f434335c99959307cb0548c2d432",
+      "count": 26,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7484": {
+      "sha256": "c14e33d9717513952040166faeee0c0493642420aa352199f0b1302b2ec179c0",
+      "count": 7,
+      "maxDistanceM": 487,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7485": {
+      "sha256": "38cfead746d86caf125b6194aeeba41105e3971f155bd0b5042f1671a5607320",
+      "count": 7,
+      "maxDistanceM": 465,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7486": {
+      "sha256": "c7f7117b784a519a8f3c6ca7b95be81c3c878f5020bdb069df4534f58ae45cc0",
+      "count": 25,
+      "maxDistanceM": 472,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7487": {
+      "sha256": "8f840ac994501b20e8d2b917061b50ca24a1fd86288eb3203af34c0920bcc97d",
+      "count": 21,
+      "maxDistanceM": 472,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7488": {
+      "sha256": "54705936c4fac2c6e009a4b867d29c06b178401fc961ed392e38bc5a437e3678",
+      "count": 30,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7489": {
+      "sha256": "ab45588ea426b5b7ac7c46c3f326f3660d9d4a108a4be061bc2d677a72b87e5b",
+      "count": 21,
+      "maxDistanceM": 500,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7490": {
+      "sha256": "09ae019cec4b2c3e906592f420148ee0f40d37092c451e0a30006ad08ea1cec4",
+      "count": 4,
+      "maxDistanceM": 458,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7491": {
+      "sha256": "d6eed2e417eecd539c2130d9d4a89d807d4b92bde2d928956ef945af6ea6587b",
+      "count": 4,
+      "maxDistanceM": 414,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7492": {
+      "sha256": "4597b2e867ef270eb12b844f6f5c72f32a687efc19d8b71f7eebb512003f4fd8",
+      "count": 9,
+      "maxDistanceM": 484,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7493": {
+      "sha256": "f2fb3417834e115a9d8596e15b6697259da23d080507a812cbcc1f5edb60ea9c",
+      "count": 13,
+      "maxDistanceM": 431,
+      "fetchedOn": "2026-12-09"
+    },
+    "20341_7494": {
+      "sha256": "d6e525bcfd87a5639d7a4172e61c6d57ed0a501a582b1b59143f9dbb8add0e45",
+      "count": 12,
+      "maxDistanceM": 470,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7467": {
+      "sha256": "f121b758eef6ecde20f7eb2045563e50d280c61ab41991ee05b57de9a5012272",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7468": {
+      "sha256": "10e37c82f4c1d1bcc841431f12b2fe298fa083b269a58f7b49c959b56507f59b",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7471": {
+      "sha256": "195781580f4295d15cffd0be88dc78edd1fc952fc5db2871af086ece41500803",
+      "count": 7,
+      "maxDistanceM": 481,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7472": {
+      "sha256": "33aec52553f3a30778a020c3c3a7f4b0ed5bea4fff59bed52da627f4641709db",
+      "count": 2,
+      "maxDistanceM": 458,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7473": {
+      "sha256": "bff607c632f9d626b988ded3a4cc5cbf3ec4d03a0ac9a754eeb660d18358d8b8",
+      "count": 20,
+      "maxDistanceM": 487,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7474": {
+      "sha256": "c6838717d6e45d361d2ad6730e8c3b716f8bb964e99e7d37662f23e92b08fa01",
+      "count": 29,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7475": {
+      "sha256": "3c2343f26a2682e6d11c58dd8cd1ae6b2b11aeb2aa92a60e0de21c603b84c04a",
+      "count": 9,
+      "maxDistanceM": 500,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7476": {
+      "sha256": "7a7a4a10225a5f6ac94b7472587530799e32760dd810a218c446f2147a5f90c8",
+      "count": 6,
+      "maxDistanceM": 398,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7477": {
+      "sha256": "d912a9ede64b95fdfe7fef9e410de34aaf909fa4590bcbd3968975a496161aee",
+      "count": 3,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7478": {
+      "sha256": "2dfb65a0a5859d53f1ed7ff23e302bd266188f5be7f4e66e78c3912c667d569f",
+      "count": 4,
+      "maxDistanceM": 479,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7479": {
+      "sha256": "3b69a33307ec6ca67a2c755a3fd28d3475f14a6bd0a1ccad9ed926b555a0409e",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7480": {
+      "sha256": "d5757fe9013ed2e28766ab2de4a87daa684424af7d80ddca3c556ee5146200a4",
+      "count": 2,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7481": {
+      "sha256": "5342f3f0eb86ac222109a10e402f239f24666d34a0ee393f6d59e987c9cff210",
+      "count": 22,
+      "maxDistanceM": 482,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7482": {
+      "sha256": "472a407570b87b0fa5eb37dcef0ec86296219301092f8827855eb2911ccd7b5c",
+      "count": 28,
+      "maxDistanceM": 473,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7483": {
+      "sha256": "dc78703083264d07a04404e4d6e72a9e977fe274ece9a608b6b96e1e4155c0aa",
+      "count": 12,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7484": {
+      "sha256": "479f83206fb386ba150d0fafcf83b86bdaa3652bcde746297c13d0080cb4287f",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7485": {
+      "sha256": "464510e63d6178362d57bd9d1d188b4b8253cfddf8f8abfd276c021cb79b039c",
+      "count": 7,
+      "maxDistanceM": 460,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7486": {
+      "sha256": "91819465b9d770c67afc25b5de2d4c295a8ec81d85ffb4e0f04fbb57bf562afe",
+      "count": 11,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7487": {
+      "sha256": "1a8005c96b7cc52d4bb5f2b8833ee69002ec46c615b9885d79b484b0412c5287",
+      "count": 16,
+      "maxDistanceM": 447,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7488": {
+      "sha256": "2216596101d842b0d1700fc7aa711c776179fde8a8efeaf276028bd47fc13838",
+      "count": 20,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7489": {
+      "sha256": "22774f73a36c389bb6ada51bfcfb1ee3baa50188971ffa6b431647030a40ef76",
+      "count": 20,
+      "maxDistanceM": 468,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7490": {
+      "sha256": "bb1b62eec786cc32d8f59b69c88042efa7357bb0001df2b18c07392b6889dcac",
+      "count": 9,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7491": {
+      "sha256": "006d602810456f065acebae40a207b5117e548abea801a9e5c9c5fba859f166a",
+      "count": 9,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7492": {
+      "sha256": "3f1db38a3b0226c2c8f0da20b6a4b0a53047417f474bab2f4c80bc82cf5e7444",
+      "count": 16,
+      "maxDistanceM": 395,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7493": {
+      "sha256": "77a39b576e9d585f6b0b07928c92149c756fff1431c250cfd690e13f794e5995",
+      "count": 27,
+      "maxDistanceM": 500,
+      "fetchedOn": "2026-12-09"
+    },
+    "20342_7494": {
+      "sha256": "cbdfbec6b24417e710fe17372947ca8780b5e993afe5c55d01072aa1181cd838",
+      "count": 20,
+      "maxDistanceM": 456,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7471": {
+      "sha256": "6542a32d9c95239b8a70371e5a152452d54d7dd3105dbba0bfcb36103b21ef98",
+      "count": 11,
+      "maxDistanceM": 405,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7472": {
+      "sha256": "9b83cc84ee35ce07db683435d172b1ab95b15fd25ff220b86356995d91ade283",
+      "count": 5,
+      "maxDistanceM": 449,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7473": {
+      "sha256": "cc94c82a69ffacdcfbbbed7026f222ac088913befc0172b34f43060c4183fea6",
+      "count": 15,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7474": {
+      "sha256": "98e3ecd43bd7c8a29b085953b0c17e1f371f8bbb14cc82989670401d44e2f21d",
+      "count": 17,
+      "maxDistanceM": 474,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7475": {
+      "sha256": "b8c9759fee92bb19ba4f32971027d81e88489be4217a3b8ef75793b8f679507a",
+      "count": 3,
+      "maxDistanceM": 478,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7476": {
+      "sha256": "fb831488d1406f0cbbac267e315bbb4de4953fd26bf0fa042b19878ba05a021d",
+      "count": 4,
+      "maxDistanceM": 392,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7477": {
+      "sha256": "32ee3058ea1fbce5f7c9b0219e9064204a7821c020e6f4ffc6397596393134b7",
+      "count": 6,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7478": {
+      "sha256": "8d2991df5389b2db162fb16dd9fda04162eadff5e3a11963baa7eebc4e24b1d2",
+      "count": 5,
+      "maxDistanceM": 466,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7479": {
+      "sha256": "8d7f4503bafc8597026f53878e4a2c14a5b118eafb97d4ff55f563a45a2a1668",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7480": {
+      "sha256": "de245d7c102153eee0cfc093f16e8ceb52c995956ba24afb0b2cbba8fb47d68b",
+      "count": 10,
+      "maxDistanceM": 477,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7481": {
+      "sha256": "bf8efc873f96c7c6e0995b77040da65f3d40adaeaa83c495a96bcaaaa6ec8156",
+      "count": 18,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7482": {
+      "sha256": "23fe82c7d1513e1b2a1840cd94cfb92fc00fed157e959b31115bfafbb473f711",
+      "count": 13,
+      "maxDistanceM": 490,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7483": {
+      "sha256": "c95da9f960ed2879472a588bc0ab895b3ea2372df9f9958761a663b81e9d0610",
+      "count": 10,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7484": {
+      "sha256": "5272c9ac7783ce9616ca5def227af6e970067519a6d8ec76864295d6ad1d2a80",
+      "count": 2,
+      "maxDistanceM": 448,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7485": {
+      "sha256": "5ba289bee31ea9299da0d19f99170f22acb1c834d987deadf2b79998eecb0593",
+      "count": 5,
+      "maxDistanceM": 381,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7486": {
+      "sha256": "2575aa119819a87eab7095a48a3aa8354328c45aae45efc4f21a71575b47cb25",
+      "count": 17,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7487": {
+      "sha256": "77df23ac1f51c917bcb2b26e0f30d971b16696aa7c91457cb2ecda63c257b731",
+      "count": 24,
+      "maxDistanceM": 450,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7488": {
+      "sha256": "792b342647cd95a0f71860b4b2187ed4d667ecb10573faf21ab27d9ad972d7e0",
+      "count": 25,
+      "maxDistanceM": 458,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7489": {
+      "sha256": "ac14ba97a579e2e3d9cade1adbc4adc82b9aa609e4f1d2588bbe663ef4ed3d63",
+      "count": 14,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7490": {
+      "sha256": "568c1ecf2c0efbd16a966d66051739c44783ce3d48a61d354e6eaa1f99d97956",
+      "count": 8,
+      "maxDistanceM": 364,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7491": {
+      "sha256": "e5d34d2f3c9e433c0610ec03bdc51fe7fe6ad7695b8c2b6e995a363a69086c63",
+      "count": 8,
+      "maxDistanceM": 464,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7492": {
+      "sha256": "9a6769aa6df01ca1df1f1d23c8afea115b89d6e997c1dba25996d310c3119aaf",
+      "count": 7,
+      "maxDistanceM": 487,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7493": {
+      "sha256": "f4fa9fa491f264b30c8f15a0d34984bca4804ef48ac725a849f0519ba7e1ef46",
+      "count": 17,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20343_7494": {
+      "sha256": "6605de5fc1bfe11d9879d444a0df1bc2928053a4e5a1c84bd2d5247310701d4d",
+      "count": 20,
+      "maxDistanceM": 485,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7472": {
+      "sha256": "21fb4ff52d388a9c18784fad7417380ab6fb3f9e36c8f0d5590fcdc53e3bda00",
+      "count": 15,
+      "maxDistanceM": 492,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7473": {
+      "sha256": "7dae83ab1604818c45881ecb3636785c77839e49ddb957f881a191af059471f9",
+      "count": 4,
+      "maxDistanceM": 447,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7474": {
+      "sha256": "62f5c4f6373d1eec53784a525392dd4b2c30ccec7f02a4cd467f0879b99e2da5",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7475": {
+      "sha256": "41c648dd7cf0a5337df121fd7e11eaac0b6281b99c225aaacefecee3244f9ffe",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7476": {
+      "sha256": "a1a6502c582dd51bb763a69ecf67088aa1fe74d95389600acee246582a4232e5",
+      "count": 2,
+      "maxDistanceM": 322,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7477": {
+      "sha256": "8fafb6ee26354640301abaf91b23816736222288e186ff34f482158eed1ff750",
+      "count": 6,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7478": {
+      "sha256": "f500aef1274db0a1588f2ea065dfd95e0182c10a922a4fad2916085069f453ee",
+      "count": 5,
+      "maxDistanceM": 442,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7479": {
+      "sha256": "3a9bbce55d731bb47ec7ef965f2d916543db88ded77af9a4c271e39a50869388",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7480": {
+      "sha256": "acaa9a8fd458f9cc8e64cecabdfd5ec94004bf081d13caa840bb3f0426e4b6ad",
+      "count": 7,
+      "maxDistanceM": 472,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7481": {
+      "sha256": "15ad5d5f6e9b4b87f2d462041354fe8da0a009aa183e1016c971085a222b9526",
+      "count": 12,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7482": {
+      "sha256": "72307d78e3448b8f092a72da8dbaff17327c22a4fe93045fe9900366af9ded03",
+      "count": 10,
+      "maxDistanceM": 476,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7483": {
+      "sha256": "ce8c9fdc13ed666946315bc85ea5809da30fd75d88b40fe152b02c0bd33a5160",
+      "count": 16,
+      "maxDistanceM": 454,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7484": {
+      "sha256": "cd18f48ca404e23a2f2acbd39ff046bd95fcdbebe99f174a78b2fdae404a91ec",
+      "count": 8,
+      "maxDistanceM": 492,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7485": {
+      "sha256": "f1839607a7bb1b53815fa319fe39e41655051c6d27ed3d069949dab546a0a8b0",
+      "count": 8,
+      "maxDistanceM": 464,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7486": {
+      "sha256": "4eee75fbc876d2d431f4b2dd6a25b78e092849db390ef53482f9d1b76ce06819",
+      "count": 14,
+      "maxDistanceM": 484,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7487": {
+      "sha256": "1a5489b71ed04c8f54a9d15d268969f178591ffd066c581f66338b791ad369c0",
+      "count": 7,
+      "maxDistanceM": 478,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7488": {
+      "sha256": "4412e8a1386d00ccdff2ca29439e68c3d0b7c059217295ae2289314ce1468ae0",
+      "count": 19,
+      "maxDistanceM": 485,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7489": {
+      "sha256": "2b9cfc223b1e20db2c612b7f0e7ce824e555942e1ece7d860b88e3cce16ae1bd",
+      "count": 13,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7490": {
+      "sha256": "9e9082c541b77e45bc1cc4cb369ed74ae94dfcffc0bc48456e1eb0cf17e0c9f9",
+      "count": 10,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7491": {
+      "sha256": "eca06ff07016e48379bff2b0c01c31e19b7145c65ada3ab1980c4a8d46530585",
+      "count": 12,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7492": {
+      "sha256": "bdb593bea4135454bf2766de33b7fcaebe566c73fcc425cc6553bb56c6046df3",
+      "count": 9,
+      "maxDistanceM": 489,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7493": {
+      "sha256": "b83a8424ee0a2695fd5e68b186d1bc64ff519e86a67547388d06623da1c2845d",
+      "count": 10,
+      "maxDistanceM": 499,
+      "fetchedOn": "2026-12-09"
+    },
+    "20344_7494": {
+      "sha256": "0b7e944b44bd27591d09e4fc18f02eb226134356481c9769eefbe3d200ffa1c3",
+      "count": 16,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7473": {
+      "sha256": "dea8dfbd706a73cf2c8aa57b9586aaabdc16318e8b6172b17f08fa2e58ddf201",
+      "count": 14,
+      "maxDistanceM": 369,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7474": {
+      "sha256": "27f8526903304a4cae7e9683876ec61a792a4e876eeea26d04b818755cb6b435",
+      "count": 8,
+      "maxDistanceM": 485,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7475": {
+      "sha256": "aaadf601f04d542bb3cd1a9cfde96d173e39e1d4fa0b0bfda86ef9fc49f30838",
+      "count": 2,
+      "maxDistanceM": 452,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7476": {
+      "sha256": "35e1ec716db1f13fe06fe77a94d11f6218496fa9362f05aafa8d4a7b0e34c71f",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7477": {
+      "sha256": "5e87a877e02303cf7d49ebf85e691fb062eac6d11116002c277320ba35ff9a07",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7478": {
+      "sha256": "84faf0879772d9ceacbdd5fffa6223a0240d4d814caa73a711a126f2b9cc436d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7479": {
+      "sha256": "d029fcf9c978357d689a2cebf070874eedf651ed4684fb435caffef7a6b33d11",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7480": {
+      "sha256": "9730f59a37e6aa76de0bbb0d0c75a2c264623ba866fc053cae66d92895088a09",
+      "count": 3,
+      "maxDistanceM": 478,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7481": {
+      "sha256": "ba4f959a31a074c0984d5af819a1c5ae2ca3f0a5efcf2f3a8264e6834281039a",
+      "count": 8,
+      "maxDistanceM": 483,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7482": {
+      "sha256": "59c88328caefc52fdb8a99945981868fc200e6be467f0779bffedcc06c36fcf1",
+      "count": 9,
+      "maxDistanceM": 411,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7483": {
+      "sha256": "40cbb9b0384cdba919d372feacdd7dc3ee9699d4f7ed5237ec6448ddc6fd74d4",
+      "count": 17,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7484": {
+      "sha256": "6204f9e8338aed553681dbd019bd8a9729c03e7af66fb54a5e209cfbf65d3e5b",
+      "count": 9,
+      "maxDistanceM": 379,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7485": {
+      "sha256": "000c3dd50e529068b55b57449fbbb5a2afa5b73f1ea27aeea525bc03571fca07",
+      "count": 1,
+      "maxDistanceM": 277,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7486": {
+      "sha256": "e59a685d4bd0909c3be91ddd091afe7b523b78a54f30f7a4e6b3aad33223d52e",
+      "count": 13,
+      "maxDistanceM": 480,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7487": {
+      "sha256": "e705955b4c30286a15bb29706a43150e61217e98d72ebfb0984ba2c397b13296",
+      "count": 15,
+      "maxDistanceM": 474,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7488": {
+      "sha256": "30c4312658effd68f7172bace60704c700159c4d6bdd6745c43fa1d4c780ccd9",
+      "count": 24,
+      "maxDistanceM": 487,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7489": {
+      "sha256": "b236fc03a09eddbdaba0427eb948358c4378ec052e5fe7bef333a14698de8d50",
+      "count": 19,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7490": {
+      "sha256": "03c2c507aa771912a8247e5714bd039387476143ba7eaa6a0d9e827c355f7fe5",
+      "count": 15,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7491": {
+      "sha256": "b30e0feecac41c770d4cfc0a307bd3a7ebebdaf4bafd9048616e25aa3c618226",
+      "count": 12,
+      "maxDistanceM": 448,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7492": {
+      "sha256": "94f652049fbcf161c51a64a72edcac3a1851699e9f41d388dc59d8eeb25b9cf1",
+      "count": 12,
+      "maxDistanceM": 426,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7493": {
+      "sha256": "0cb0a5f83d6ae9b25075f7ee5483cb5387a8bbd9048b085d68075eeb9bb54f6a",
+      "count": 2,
+      "maxDistanceM": 274,
+      "fetchedOn": "2026-12-09"
+    },
+    "20345_7494": {
+      "sha256": "85f3fdad509d476a70616716b45af1947dd01085e818910c34cfe97b53761c8b",
+      "count": 2,
+      "maxDistanceM": 472,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7475": {
+      "sha256": "a30c196a3c44b7c2667c8d86d80f626565c91a1382061f1e07e45525b57ffe04",
+      "count": 6,
+      "maxDistanceM": 320,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7476": {
+      "sha256": "7ffbc72a83be28ce550a496179443645a2ea2b284b5b1e170aa312b377efa5b9",
+      "count": 1,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7477": {
+      "sha256": "d97343998011f2f69fa3adb75586632213324cf77d840e5a0f2ea237a9af02df",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7478": {
+      "sha256": "70d1d5ce28de42e872a1076ee1f373a10018b5cd2676da0c855b13cb7da76024",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7479": {
+      "sha256": "daf7048fd21cec878094cb3c84c9fe445af163368345fe34a42ced866d0ad80d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7480": {
+      "sha256": "5be8afdc471868d041f3636f4287e62033a6619894df47a12f6bb648101e32d2",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7481": {
+      "sha256": "8dced9d9943c0800edf1448798ddf2b3e71bf11a975b00097b2e2d6e2c503d5f",
+      "count": 2,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7482": {
+      "sha256": "1af43f102e0280ecb9e002e6d3fe907a5d28e80aeec272ea0f595521764081ab",
+      "count": 6,
+      "maxDistanceM": 374,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7483": {
+      "sha256": "cda9b7f315d9f741717b49ae1875f7dab5ba209a558dd445106e9f6db2907a01",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7484": {
+      "sha256": "5a12b29a34cc92334d8d6e203f8ef1c2d01afc29b7a791d1decc23b779c1c91d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7485": {
+      "sha256": "d0affcae2c10ef9fb05255b5af250b1a74fc6b578502d8ef8d8044398c5d372f",
+      "count": 1,
+      "maxDistanceM": 438,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7486": {
+      "sha256": "03adfb092cfa90a489f1a27da088409126dae1b15bafdbe864ced2b9b991be8b",
+      "count": 22,
+      "maxDistanceM": 466,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7487": {
+      "sha256": "1458dd45cfa3440d2a8bf9763eae6ad89868c33782fd8608c6ac49ceed904cd0",
+      "count": 26,
+      "maxDistanceM": 484,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7488": {
+      "sha256": "aee8139ed14c81df3d445bbd6f9888fd00ddf1bea14bb2b5982bd4e01190b25a",
+      "count": 28,
+      "maxDistanceM": 454,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7489": {
+      "sha256": "ba8899a7f6192836973ce98c01ac7a7eb6b1cd4f60302337960336f1270df960",
+      "count": 27,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7490": {
+      "sha256": "fcc4ede9bf111bc8bbc77edec61d24c9d5f9a98639b8f1d4d3c214be7e2d1659",
+      "count": 26,
+      "maxDistanceM": 494,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7491": {
+      "sha256": "2184d0aaf812b2928a79c7d12e34d16c323825d3ec845550f3ec126d6f265221",
+      "count": 25,
+      "maxDistanceM": 481,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7492": {
+      "sha256": "891b3e0675aef3ed328d1bc4c59b336e0e5cd6da00c608f1ce65f5d306ea4a6d",
+      "count": 10,
+      "maxDistanceM": 445,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7493": {
+      "sha256": "1072bf997820509348941ea02632f9a60c0fafb55aa4577636b0cb2b1b01092b",
+      "count": 4,
+      "maxDistanceM": 495,
+      "fetchedOn": "2026-12-09"
+    },
+    "20346_7494": {
+      "sha256": "ec73e73e874815691745ea61a316df7159591c430611d55cb51451d93003a582",
+      "count": 2,
+      "maxDistanceM": 368,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7476": {
+      "sha256": "4951bb414f1f178f59ed57a6245f5dea4c0916f08569224c901bbbf0bcb20f83",
+      "count": 10,
+      "maxDistanceM": 493,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7477": {
+      "sha256": "4246a761dc8d326533d243807bdc02575d5b5f3d5a21518a85f0fed32b9671e8",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7478": {
+      "sha256": "14819b278c8a6b40482b67ba55b243ee7e32e2bbed57ba6d1dcc6effb694d500",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7479": {
+      "sha256": "28a7390dbd0cf3fffd28eb5bfc3b6bce360619f89f91038c0758829511593c8a",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7480": {
+      "sha256": "eca060d837784f833200319c146be841efc66b776d269a49a85084866855d2fc",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7481": {
+      "sha256": "bc54f27d212fcb160539fb5e4c4ac94664ea6ed0683024716c9e3c6c9b99b579",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7482": {
+      "sha256": "fafb6b8bc9f7974b769e2da2ace5ef26d1e5dc87fb220bb1858d10bd3e96df5d",
+      "count": 2,
+      "maxDistanceM": 465,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7483": {
+      "sha256": "c93b6239d676990e6616843649bb8cf1df0c3dbe99ef584d5231fd343afd4eb8",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7484": {
+      "sha256": "86a8d2915b9488a302bdd0f53b9863d2246f42d436d1cdabdc563004f5f6228b",
+      "count": 4,
+      "maxDistanceM": 304,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7485": {
+      "sha256": "2866f0ca91ff56c832af8af0d2bfd6d11ba6c496c1c765d68fb6bf044c16a77d",
+      "count": 3,
+      "maxDistanceM": 486,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7486": {
+      "sha256": "24b9ae32841e2be8a03ffeb2a6dda478ed9694ec8b8e0a63daaecb2a901d1878",
+      "count": 21,
+      "maxDistanceM": 477,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7487": {
+      "sha256": "f96b787b06df568d31975b170416df5e9935e63818338b0c332befd8d225b938",
+      "count": 19,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7488": {
+      "sha256": "cbb4143173308361018f9025a341affc2e0b6d768bedde80507769b04ac45674",
+      "count": 12,
+      "maxDistanceM": 476,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7489": {
+      "sha256": "f1633ad3904f6f64fe31e19cf3dd5eb058c01625ceb36194208f48da9a39b1c8",
+      "count": 14,
+      "maxDistanceM": 497,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7490": {
+      "sha256": "a43ea42029d85aca0495b1baf700c3cf4891ad17adbb954a9fd7867593aef33f",
+      "count": 12,
+      "maxDistanceM": 451,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7491": {
+      "sha256": "0a39dbe7aaced4d970201f0bfffcd997dcd8e99b65a50d700a87170daa681f53",
+      "count": 11,
+      "maxDistanceM": 488,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7492": {
+      "sha256": "21b3cd6c334e829beb6a1a1837cefeaeb8f323407030e8cbe4c03e9a40247604",
+      "count": 5,
+      "maxDistanceM": 479,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7493": {
+      "sha256": "943ae18cd327ca93e83917798c3085a2fb9a42a84d921b3a8472dbd268f5951a",
+      "count": 1,
+      "maxDistanceM": 442,
+      "fetchedOn": "2026-12-09"
+    },
+    "20347_7494": {
+      "sha256": "717c5c7e1c2cad817ee4fd85e38f8f69de59aa10daf0ec460bc614d912b42b25",
+      "count": 2,
+      "maxDistanceM": 349,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7476": {
+      "sha256": "22b2a36ac73a4770b5c5b526bc77abc9b6b2f49d5f049d3e6c19db4b5151b35b",
+      "count": 5,
+      "maxDistanceM": 376,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7477": {
+      "sha256": "e82f9e631f820468f44e33ced0a646fd42063de71ef3b1c9039f236ff643c17e",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7481": {
+      "sha256": "501047ce3f8c88fec53169af6bede15c98b912afa773127876e2eb679afee538",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7482": {
+      "sha256": "34945663b2c21920060c7c836c6514cd0e0826ea7578e17133afe1050dc47a64",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7483": {
+      "sha256": "2a909fdd2b7fd65bdb362b8379372d48463e5390c24017c5275d97fbe885bc4d",
+      "count": 1,
+      "maxDistanceM": 498,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7484": {
+      "sha256": "4838c05eac9fac3db3b00f56b0c102777d31d82c2e7a2bb8d0c69d1d6141b137",
+      "count": 10,
+      "maxDistanceM": 478,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7485": {
+      "sha256": "b42d96fa8a65df3ab8948c20431227efaaac432a16eb691eb4936449933b3db5",
+      "count": 3,
+      "maxDistanceM": 470,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7486": {
+      "sha256": "2be64e3aa1fa5d242551b89c7f0b6e27db8df39f7fe634b24790aa14f5e992de",
+      "count": 15,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7487": {
+      "sha256": "92fcc733fa2a7dac6148301877d8b4db53c77c5245d0287e2c24ea22aead40ff",
+      "count": 20,
+      "maxDistanceM": 467,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7488": {
+      "sha256": "6603662a157659d94087aafa89b7247a9ac4382f615cdd06270fe6cb674c8f33",
+      "count": 14,
+      "maxDistanceM": 462,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7489": {
+      "sha256": "cae8145e79167c75e53bc32aff03157ca2143ca326f176e1b69884a8aa1c9f5a",
+      "count": 5,
+      "maxDistanceM": 407,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7490": {
+      "sha256": "2d7c1e6e2d10033c204ab03f975fdac0654c0389a75c5838a02a25525db99d69",
+      "count": 2,
+      "maxDistanceM": 413,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7491": {
+      "sha256": "952ab1390bbd40800d1e5e56f3e550d115f4978bd4d2c254782b0a58c2ae8204",
+      "count": 1,
+      "maxDistanceM": 492,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7492": {
+      "sha256": "4610b98b9f510294c87f9bdba65386f48dd6bd3180e3570cc575ff05d00e552d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7493": {
+      "sha256": "42d1d2fa4a125a6a6c878de373b4472e2897c494efb846eac6722a9339bc1b72",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7494": {
+      "sha256": "384802978b26f3e71a48fca9dac9c523f8c77a528e4cbef72351b9c3fa55e2b0",
+      "count": 4,
+      "maxDistanceM": 444,
+      "fetchedOn": "2026-12-09"
+    },
+    "20348_7495": {
+      "sha256": "b4d9fee2902e8f120e08e55802771f60ea7754ca451198a804d6b45b721c95b1",
+      "count": 6,
+      "maxDistanceM": 496,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7482": {
+      "sha256": "c9267f97679b0fc6f890124205a956707ba6929248ab31ca1cd4da3d0a1f3126",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7483": {
+      "sha256": "d8e86e841dc161ed164d62f178b873cf5a913998a3e3ac3ac1a17bc93dba9843",
+      "count": 2,
+      "maxDistanceM": 374,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7484": {
+      "sha256": "41d1397d122a43ac25d953580b7523c12be6c260a3b72d320b248a10df969e8d",
+      "count": 6,
+      "maxDistanceM": 383,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7485": {
+      "sha256": "6d3fde429ac98f538618f869f36e03a7e01f5b2eb7ffd66ee948a55491c63979",
+      "count": 2,
+      "maxDistanceM": 440,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7486": {
+      "sha256": "03a1a665371b962dbcf9f7bfc510f8ba7e80963e35fd26ac6fbf0ec1c1f06e1a",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7487": {
+      "sha256": "65b812864a019394b8aa45382cc7bfda7c3823489062701d249fcc940b9c6724",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7488": {
+      "sha256": "15bbafbbe2cc1de0384a0329dc21280f30ef09afe821d1cca44d915709b2a146",
+      "count": 1,
+      "maxDistanceM": 491,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7489": {
+      "sha256": "daeeae1f222c74972ac0b22cf5f57c129464b5768442ec3288c68e9f810bdd4d",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7490": {
+      "sha256": "73b7e42edbc6ada173b53e5eba12378164b6f9141aca190a85547ee0016df0ca",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7491": {
+      "sha256": "e61e847917f07c1a13d6a5577c4507452c61d0841c9fe6510bcbcfa58f946e74",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7492": {
+      "sha256": "c10780970cf5e12abc8e06351603e4465e48a83be622ac6fa2bb940fa40e6690",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7493": {
+      "sha256": "dca0d53e6ff0057805d5f4de2a50c68f6fb4ec06fb66c25d149073941d112622",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20349_7494": {
+      "sha256": "5b04b89de49978ea896b4753c9370c45729fb9473f51f6669f876f63f849cddb",
+      "count": 4,
+      "maxDistanceM": 458,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7483": {
+      "sha256": "8a52a2b3454bfda00d9b60b075c473d13c1f1a13863bbfcbf876a239ed850f68",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7484": {
+      "sha256": "62cda741e79c1ae2f68a69487cde215f61ad04a1a5081814757d4a62e4c2b81a",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7485": {
+      "sha256": "a6b180d2df94d505e5ae2aa793b6d8a69033e6842cf1d572e8d8845c8596131a",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7486": {
+      "sha256": "3c18a99822779c2e30799c5a818b1fd5a1231e7c4cc99e056b855dfc8c22de65",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7487": {
+      "sha256": "2425e5f33a6de6bfea56cba820b0517a0fb580764deaa14c45610276cf4aacd1",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7488": {
+      "sha256": "c711af9f9d417abe264492776624f49b452471fb19fde335a66273529dd1b012",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7489": {
+      "sha256": "b3c66be95be62d85d1fbc599032ce38691289344282db78c66ef30190060fc72",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7490": {
+      "sha256": "8c83f3d89389bec419ec1a15e1f916b90420dc85342c05ac085cd2999cd8d0bc",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20350_7491": {
+      "sha256": "d77595a6d095501d2122fd66f478cd6e5d0f28a6cdcf844864f57631bba8c704",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20351_7484": {
+      "sha256": "cd9a41f9a0fc8f92b0c547444f8a63827e9b8667bf93c3b9bd82b00d8b91f27a",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20351_7485": {
+      "sha256": "677a09f2b3490fb741e33e5cebeb188e3d971d6b5facea0eb7a0f372ca1ba0e1",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20351_7486": {
+      "sha256": "c6de3abb4b0e0c207b89b2640d5c7901d4b13fa977ec71add4a7ba6cc129c4cc",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20351_7487": {
+      "sha256": "6fc41d3db472e199f62896893cd3ba2ac10524f17b0bff548ca04567addc11bd",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20351_7488": {
+      "sha256": "a384216b141e5327459af753a60741410b442e7286865fe6bb660282eed91455",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20351_7489": {
+      "sha256": "64115b3914d96752b297b9630c7830cf6bac9fcabd67bc52a7ec37a01cf30faf",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    },
+    "20351_7490": {
+      "sha256": "d49cd77856b5f00f1c18ffddceafcdb1d1c92a906aec267216420e02758cdef2",
+      "count": 0,
+      "maxDistanceM": 0,
+      "fetchedOn": "2026-12-09"
+    }
+  },
+  "regions": {
+    "41131101": {
+      "id": "seongnam-sujeong-sinheung",
+      "name": "신흥동",
+      "cells": [
+        "20341_7487",
+        "20341_7488",
+        "20342_7487",
+        "20342_7488",
+        "20342_7489",
+        "20342_7490",
+        "20342_7491",
+        "20343_7487",
+        "20343_7488",
+        "20343_7489",
+        "20343_7490",
+        "20343_7491",
+        "20344_7488",
+        "20344_7489",
+        "20344_7490",
+        "20344_7491",
+        "20345_7488",
+        "20345_7489"
+      ]
+    },
+    "41131102": {
+      "id": "seongnam-sujeong-taepyeong",
+      "name": "태평동",
+      "cells": [
+        "20338_7488",
+        "20338_7489",
+        "20338_7490",
+        "20339_7487",
+        "20339_7488",
+        "20339_7489",
+        "20339_7490",
+        "20339_7491",
+        "20340_7487",
+        "20340_7488",
+        "20340_7489",
+        "20340_7490",
+        "20341_7488",
+        "20341_7489",
+        "20341_7490",
+        "20342_7488",
+        "20342_7489",
+        "20342_7490",
+        "20343_7488",
+        "20343_7489"
+      ]
+    },
+    "41131103": {
+      "id": "seongnam-sujeong-sujin",
+      "name": "수진동",
+      "cells": [
+        "20338_7486",
+        "20338_7487",
+        "20339_7486",
+        "20339_7487",
+        "20339_7488",
+        "20340_7486",
+        "20340_7487",
+        "20340_7488",
+        "20341_7486",
+        "20341_7487",
+        "20341_7488",
+        "20342_7487",
+        "20342_7488"
+      ]
+    },
+    "41131104": {
+      "id": "seongnam-sujeong-dandae",
+      "name": "단대동",
+      "cells": [
+        "20344_7489",
+        "20344_7490",
+        "20344_7491",
+        "20344_7492",
+        "20345_7488",
+        "20345_7489",
+        "20345_7490",
+        "20345_7491",
+        "20345_7492",
+        "20345_7493"
+      ]
+    },
+    "41131105": {
+      "id": "seongnam-sujeong-sanseong",
+      "name": "산성동",
+      "cells": [
+        "20343_7490",
+        "20343_7491",
+        "20344_7489",
+        "20344_7490",
+        "20344_7491",
+        "20344_7492",
+        "20345_7490",
+        "20345_7491",
+        "20345_7492"
+      ]
+    },
+    "41131106": {
+      "id": "seongnam-sujeong-yangji",
+      "name": "양지동",
+      "cells": [
+        "20345_7490",
+        "20345_7491",
+        "20345_7492",
+        "20345_7493",
+        "20346_7491",
+        "20346_7492",
+        "20346_7493",
+        "20347_7492",
+        "20347_7493",
+        "20347_7494",
+        "20348_7493",
+        "20348_7494"
+      ]
+    },
+    "41131107": {
+      "id": "seongnam-sujeong-bokjeong",
+      "name": "복정동",
+      "cells": [
+        "20338_7490",
+        "20338_7491",
+        "20338_7492",
+        "20339_7489",
+        "20339_7490",
+        "20339_7491",
+        "20339_7492",
+        "20339_7493",
+        "20340_7489",
+        "20340_7490",
+        "20340_7491",
+        "20340_7492",
+        "20340_7493",
+        "20341_7489",
+        "20341_7490",
+        "20341_7491",
+        "20341_7492",
+        "20341_7493",
+        "20342_7490",
+        "20342_7491",
+        "20342_7492",
+        "20342_7493",
+        "20343_7490",
+        "20343_7491",
+        "20343_7492"
+      ]
+    },
+    "41131108": {
+      "id": "seongnam-sujeong-changgok",
+      "name": "창곡동",
+      "cells": [
+        "20341_7493",
+        "20341_7494",
+        "20342_7492",
+        "20342_7493",
+        "20342_7494",
+        "20343_7491",
+        "20343_7492",
+        "20343_7493",
+        "20343_7494",
+        "20344_7491",
+        "20344_7492",
+        "20344_7493",
+        "20344_7494",
+        "20345_7492",
+        "20345_7493",
+        "20345_7494",
+        "20346_7493",
+        "20346_7494"
+      ]
+    },
+    "41131109": {
+      "id": "seongnam-sujeong-sinchon",
+      "name": "신촌동",
+      "cells": [
+        "20335_7491",
+        "20336_7491",
+        "20336_7492",
+        "20337_7491",
+        "20337_7492",
+        "20338_7490",
+        "20338_7491",
+        "20338_7492",
+        "20339_7490"
+      ]
+    },
+    "41131110": {
+      "id": "seongnam-sujeong-oya",
+      "name": "오야동",
+      "cells": [
+        "20334_7490",
+        "20334_7491",
+        "20335_7490",
+        "20335_7491",
+        "20336_7490",
+        "20336_7491",
+        "20337_7489",
+        "20337_7490",
+        "20337_7491",
+        "20338_7489",
+        "20338_7490",
+        "20338_7491",
+        "20339_7489",
+        "20339_7490"
+      ]
+    },
+    "41131111": {
+      "id": "seongnam-sujeong-simgok",
+      "name": "심곡동",
+      "cells": [
+        "20334_7488",
+        "20334_7489",
+        "20334_7490",
+        "20334_7491",
+        "20335_7487",
+        "20335_7488",
+        "20335_7489",
+        "20335_7490",
+        "20335_7491",
+        "20336_7488",
+        "20336_7489",
+        "20336_7490",
+        "20337_7488",
+        "20337_7489",
+        "20337_7490",
+        "20338_7487",
+        "20338_7488",
+        "20338_7489",
+        "20339_7487",
+        "20339_7488"
+      ]
+    },
+    "41131112": {
+      "id": "seongnam-sujeong-godeung",
+      "name": "고등동",
+      "cells": [
+        "20332_7488",
+        "20333_7483",
+        "20333_7484",
+        "20333_7485",
+        "20333_7486",
+        "20333_7487",
+        "20333_7488",
+        "20333_7489",
+        "20334_7483",
+        "20334_7484",
+        "20334_7485",
+        "20334_7486",
+        "20334_7487",
+        "20334_7488",
+        "20334_7489",
+        "20335_7483",
+        "20335_7484",
+        "20335_7485",
+        "20335_7486",
+        "20335_7487",
+        "20335_7488",
+        "20336_7484",
+        "20336_7485",
+        "20336_7486",
+        "20336_7487",
+        "20336_7488",
+        "20337_7485",
+        "20337_7486",
+        "20337_7487",
+        "20337_7488"
+      ]
+    },
+    "41131113": {
+      "id": "seongnam-sujeong-sangjeok",
+      "name": "상적동",
+      "cells": [
+        "20326_7482",
+        "20326_7483",
+        "20326_7484",
+        "20326_7485",
+        "20327_7482",
+        "20327_7483",
+        "20327_7484",
+        "20327_7485",
+        "20327_7486",
+        "20328_7482",
+        "20328_7483",
+        "20328_7484",
+        "20328_7485",
+        "20328_7486",
+        "20329_7482",
+        "20329_7483",
+        "20329_7484",
+        "20329_7485",
+        "20329_7486",
+        "20330_7482",
+        "20330_7483",
+        "20330_7484",
+        "20330_7485",
+        "20330_7486",
+        "20331_7484",
+        "20331_7485",
+        "20331_7486",
+        "20331_7487",
+        "20331_7488",
+        "20332_7484",
+        "20332_7485",
+        "20332_7486",
+        "20332_7487",
+        "20332_7488",
+        "20333_7484",
+        "20333_7485",
+        "20333_7486",
+        "20333_7487",
+        "20333_7488",
+        "20334_7485",
+        "20334_7486",
+        "20334_7487"
+      ]
+    },
+    "41131114": {
+      "id": "seongnam-sujeong-dunjeon",
+      "name": "둔전동",
+      "cells": [
+        "20336_7485",
+        "20336_7486",
+        "20337_7485",
+        "20337_7486",
+        "20337_7487",
+        "20337_7488",
+        "20338_7484",
+        "20338_7485",
+        "20338_7486",
+        "20338_7487",
+        "20338_7488",
+        "20339_7485",
+        "20339_7486",
+        "20339_7487"
+      ]
+    },
+    "41131115": {
+      "id": "seongnam-sujeong-siheung",
+      "name": "시흥동",
+      "cells": [
+        "20334_7482",
+        "20334_7483",
+        "20334_7484",
+        "20335_7482",
+        "20335_7483",
+        "20335_7484",
+        "20336_7481",
+        "20336_7482",
+        "20336_7483",
+        "20336_7484",
+        "20336_7485",
+        "20337_7482",
+        "20337_7483",
+        "20337_7484",
+        "20337_7485",
+        "20338_7484",
+        "20338_7485"
+      ]
+    },
+    "41131116": {
+      "id": "seongnam-sujeong-geumto",
+      "name": "금토동",
+      "cells": [
+        "20326_7480",
+        "20326_7481",
+        "20327_7480",
+        "20327_7481",
+        "20327_7482",
+        "20328_7480",
+        "20328_7481",
+        "20328_7482",
+        "20329_7479",
+        "20329_7480",
+        "20329_7481",
+        "20329_7482",
+        "20329_7483",
+        "20330_7479",
+        "20330_7480",
+        "20330_7481",
+        "20330_7482",
+        "20330_7483",
+        "20330_7484",
+        "20331_7479",
+        "20331_7480",
+        "20331_7481",
+        "20331_7482",
+        "20331_7483",
+        "20331_7484",
+        "20332_7479",
+        "20332_7480",
+        "20332_7481",
+        "20332_7482",
+        "20332_7483",
+        "20332_7484",
+        "20332_7485",
+        "20333_7479",
+        "20333_7480",
+        "20333_7481",
+        "20333_7482",
+        "20333_7483",
+        "20333_7484",
+        "20333_7485",
+        "20334_7479",
+        "20334_7480",
+        "20334_7481",
+        "20334_7482",
+        "20334_7483",
+        "20335_7481",
+        "20335_7482",
+        "20336_7481",
+        "20336_7482"
+      ]
+    },
+    "41131117": {
+      "id": "seongnam-sujeong-sasong",
+      "name": "사송동",
+      "cells": [
+        "20336_7481",
+        "20336_7482",
+        "20337_7481",
+        "20337_7482",
+        "20337_7483",
+        "20337_7484",
+        "20338_7481",
+        "20338_7482",
+        "20338_7483",
+        "20338_7484",
+        "20339_7482",
+        "20339_7483",
+        "20339_7484"
+      ]
+    },
+    "41133101": {
+      "id": "seongnam-jungwon-seongnam",
+      "name": "성남동",
+      "cells": [
+        "20338_7485",
+        "20338_7486",
+        "20339_7484",
+        "20339_7485",
+        "20339_7486",
+        "20340_7484",
+        "20340_7485",
+        "20340_7486",
+        "20341_7485",
+        "20341_7486",
+        "20341_7487",
+        "20342_7485",
+        "20342_7486",
+        "20342_7487",
+        "20343_7486",
+        "20343_7487"
+      ]
+    },
+    "41133103": {
+      "id": "seongnam-jungwon-geumgwang",
+      "name": "금광동",
+      "cells": [
+        "20345_7488",
+        "20345_7489",
+        "20345_7490",
+        "20346_7488",
+        "20346_7489",
+        "20346_7490",
+        "20347_7488",
+        "20347_7489",
+        "20347_7490",
+        "20347_7491",
+        "20348_7488",
+        "20348_7489",
+        "20348_7490",
+        "20348_7491"
+      ]
+    },
+    "41133104": {
+      "id": "seongnam-jungwon-eunhaeng",
+      "name": "은행동",
+      "cells": [
+        "20345_7490",
+        "20345_7491",
+        "20346_7490",
+        "20346_7491",
+        "20346_7492",
+        "20347_7490",
+        "20347_7491",
+        "20347_7492",
+        "20347_7493",
+        "20348_7490",
+        "20348_7491",
+        "20348_7492",
+        "20348_7493",
+        "20348_7494",
+        "20348_7495",
+        "20349_7491",
+        "20349_7492",
+        "20349_7493",
+        "20349_7494"
+      ]
+    },
+    "41133105": {
+      "id": "seongnam-jungwon-sangdaewon",
+      "name": "상대원동",
+      "cells": [
+        "20344_7486",
+        "20344_7487",
+        "20344_7488",
+        "20345_7485",
+        "20345_7486",
+        "20345_7487",
+        "20345_7488",
+        "20346_7485",
+        "20346_7486",
+        "20346_7487",
+        "20346_7488",
+        "20347_7485",
+        "20347_7486",
+        "20347_7487",
+        "20347_7488",
+        "20347_7489",
+        "20348_7485",
+        "20348_7486",
+        "20348_7487",
+        "20348_7488",
+        "20348_7489",
+        "20348_7490",
+        "20348_7491",
+        "20349_7485",
+        "20349_7486",
+        "20349_7487",
+        "20349_7488",
+        "20349_7489",
+        "20349_7490",
+        "20349_7491",
+        "20350_7486",
+        "20350_7487",
+        "20350_7488",
+        "20350_7489",
+        "20350_7490",
+        "20350_7491",
+        "20351_7486",
+        "20351_7487",
+        "20351_7488",
+        "20351_7489",
+        "20351_7490"
+      ]
+    },
+    "41133106": {
+      "id": "seongnam-jungwon-yeosu",
+      "name": "여수동",
+      "cells": [
+        "20338_7483",
+        "20338_7484",
+        "20338_7485",
+        "20339_7483",
+        "20339_7484",
+        "20339_7485",
+        "20340_7483",
+        "20340_7484",
+        "20340_7485",
+        "20341_7483",
+        "20341_7484",
+        "20341_7485",
+        "20342_7483",
+        "20342_7484",
+        "20343_7483",
+        "20343_7484"
+      ]
+    },
+    "41133107": {
+      "id": "seongnam-jungwon-dochon",
+      "name": "도촌동",
+      "cells": [
+        "20341_7483",
+        "20342_7482",
+        "20342_7483",
+        "20343_7482",
+        "20343_7483",
+        "20343_7484",
+        "20344_7482",
+        "20344_7483",
+        "20344_7484",
+        "20344_7485",
+        "20345_7481",
+        "20345_7482",
+        "20345_7483",
+        "20345_7484",
+        "20346_7481",
+        "20346_7482",
+        "20346_7483",
+        "20347_7480",
+        "20347_7481",
+        "20347_7482",
+        "20348_7481",
+        "20348_7482",
+        "20348_7483"
+      ]
+    },
+    "41133108": {
+      "id": "seongnam-jungwon-galhyeon",
+      "name": "갈현동",
+      "cells": [
+        "20344_7483",
+        "20344_7484",
+        "20344_7485",
+        "20345_7483",
+        "20345_7484",
+        "20345_7485",
+        "20346_7482",
+        "20346_7483",
+        "20346_7484",
+        "20346_7485",
+        "20347_7482",
+        "20347_7483",
+        "20347_7484",
+        "20347_7485",
+        "20348_7482",
+        "20348_7483",
+        "20348_7484",
+        "20348_7485",
+        "20349_7482",
+        "20349_7483",
+        "20349_7484",
+        "20349_7485",
+        "20349_7486",
+        "20350_7483",
+        "20350_7484",
+        "20350_7485",
+        "20350_7486",
+        "20350_7487",
+        "20351_7484",
+        "20351_7485",
+        "20351_7486",
+        "20351_7487"
+      ]
+    },
+    "41133109": {
+      "id": "seongnam-jungwon-hadaewon",
+      "name": "하대원동",
+      "cells": [
+        "20340_7484",
+        "20340_7485",
+        "20340_7486",
+        "20341_7484",
+        "20341_7485",
+        "20341_7486",
+        "20342_7484",
+        "20342_7485",
+        "20342_7486",
+        "20343_7484",
+        "20343_7485",
+        "20343_7486",
+        "20343_7487",
+        "20344_7484",
+        "20344_7485",
+        "20344_7486",
+        "20344_7487",
+        "20345_7485",
+        "20345_7486"
+      ]
+    },
+    "41133132": {
+      "id": "seongnam-jungwon-jungang",
+      "name": "중앙동",
+      "cells": [
+        "20343_7486",
+        "20343_7487",
+        "20343_7488",
+        "20344_7487",
+        "20344_7488",
+        "20344_7489",
+        "20345_7487",
+        "20345_7488",
+        "20345_7489"
+      ]
+    },
+    "41135101": {
+      "id": "seongnam-bundang-bundang",
+      "name": "분당동",
+      "cells": [
+        "20340_7473",
+        "20340_7474",
+        "20340_7475",
+        "20341_7471",
+        "20341_7472",
+        "20341_7473",
+        "20341_7474",
+        "20341_7475",
+        "20342_7471",
+        "20342_7472",
+        "20342_7473",
+        "20342_7474",
+        "20342_7475",
+        "20343_7471",
+        "20343_7472",
+        "20343_7473",
+        "20343_7474",
+        "20343_7475",
+        "20344_7472",
+        "20344_7473",
+        "20344_7474",
+        "20344_7475",
+        "20345_7473",
+        "20345_7474",
+        "20345_7475"
+      ]
+    },
+    "41135102": {
+      "id": "seongnam-bundang-sunae",
+      "name": "수내동",
+      "cells": [
+        "20337_7474",
+        "20337_7475",
+        "20337_7476",
+        "20338_7473",
+        "20338_7474",
+        "20338_7475",
+        "20338_7476",
+        "20338_7477",
+        "20339_7472",
+        "20339_7473",
+        "20339_7474",
+        "20339_7475",
+        "20339_7476",
+        "20339_7477",
+        "20340_7471",
+        "20340_7472",
+        "20340_7473",
+        "20340_7474",
+        "20340_7475",
+        "20341_7471",
+        "20341_7472",
+        "20341_7473",
+        "20342_7471"
+      ]
+    },
+    "41135103": {
+      "id": "seongnam-bundang-jeongja",
+      "name": "정자동",
+      "cells": [
+        "20336_7471",
+        "20336_7472",
+        "20336_7473",
+        "20336_7474",
+        "20336_7475",
+        "20336_7476",
+        "20337_7471",
+        "20337_7472",
+        "20337_7473",
+        "20337_7474",
+        "20337_7475",
+        "20337_7476",
+        "20338_7470",
+        "20338_7471",
+        "20338_7472",
+        "20338_7473",
+        "20338_7474",
+        "20338_7475",
+        "20338_7476",
+        "20339_7470",
+        "20339_7471",
+        "20339_7472",
+        "20339_7473",
+        "20339_7474",
+        "20340_7470",
+        "20340_7471",
+        "20340_7472",
+        "20341_7470",
+        "20341_7471"
+      ]
+    },
+    "41135104": {
+      "id": "seongnam-bundang-yul",
+      "name": "율동",
+      "cells": [
+        "20343_7474",
+        "20343_7475",
+        "20343_7476",
+        "20343_7477",
+        "20343_7478",
+        "20343_7479",
+        "20344_7474",
+        "20344_7475",
+        "20344_7476",
+        "20344_7477",
+        "20344_7478",
+        "20344_7479",
+        "20345_7475",
+        "20345_7476",
+        "20345_7477",
+        "20345_7478",
+        "20345_7479",
+        "20346_7475",
+        "20346_7476",
+        "20346_7477",
+        "20346_7478",
+        "20346_7479",
+        "20347_7476",
+        "20347_7477",
+        "20347_7478",
+        "20348_7476",
+        "20348_7477"
+      ]
+    },
+    "41135105": {
+      "id": "seongnam-bundang-seohyeon",
+      "name": "서현동",
+      "cells": [
+        "20338_7476",
+        "20338_7477",
+        "20338_7478",
+        "20339_7475",
+        "20339_7476",
+        "20339_7477",
+        "20339_7478",
+        "20340_7474",
+        "20340_7475",
+        "20340_7476",
+        "20340_7477",
+        "20341_7473",
+        "20341_7474",
+        "20341_7475",
+        "20341_7476",
+        "20341_7477",
+        "20342_7473",
+        "20342_7474",
+        "20342_7475",
+        "20342_7476",
+        "20342_7477",
+        "20342_7478",
+        "20343_7475",
+        "20343_7476",
+        "20343_7477",
+        "20343_7478"
+      ]
+    },
+    "41135106": {
+      "id": "seongnam-bundang-imae",
+      "name": "이매동",
+      "cells": [
+        "20338_7480",
+        "20338_7481",
+        "20339_7477",
+        "20339_7478",
+        "20339_7479",
+        "20339_7480",
+        "20339_7481",
+        "20340_7477",
+        "20340_7478",
+        "20340_7479",
+        "20340_7480",
+        "20340_7481",
+        "20341_7477",
+        "20341_7478",
+        "20341_7479",
+        "20341_7480",
+        "20341_7481",
+        "20342_7477",
+        "20342_7478",
+        "20342_7479",
+        "20342_7480",
+        "20343_7478",
+        "20343_7479"
+      ]
+    },
+    "41135107": {
+      "id": "seongnam-bundang-yatap",
+      "name": "야탑동",
+      "cells": [
+        "20338_7481",
+        "20338_7482",
+        "20338_7483",
+        "20339_7481",
+        "20339_7482",
+        "20339_7483",
+        "20340_7479",
+        "20340_7480",
+        "20340_7481",
+        "20340_7482",
+        "20340_7483",
+        "20341_7480",
+        "20341_7481",
+        "20341_7482",
+        "20341_7483",
+        "20342_7479",
+        "20342_7480",
+        "20342_7481",
+        "20342_7482",
+        "20342_7483",
+        "20343_7479",
+        "20343_7480",
+        "20343_7481",
+        "20343_7482",
+        "20344_7479",
+        "20344_7480",
+        "20344_7481",
+        "20344_7482",
+        "20345_7479",
+        "20345_7480",
+        "20345_7481",
+        "20345_7482",
+        "20346_7479",
+        "20346_7480",
+        "20346_7481",
+        "20347_7479",
+        "20347_7480",
+        "20347_7481"
+      ]
+    },
+    "41135108": {
+      "id": "seongnam-bundang-pangyo",
+      "name": "판교동",
+      "cells": [
+        "20333_7476",
+        "20333_7477",
+        "20333_7478",
+        "20333_7479",
+        "20333_7480",
+        "20334_7476",
+        "20334_7477",
+        "20334_7478",
+        "20334_7479",
+        "20334_7480",
+        "20334_7481",
+        "20335_7476",
+        "20335_7477",
+        "20335_7478",
+        "20335_7479",
+        "20335_7480",
+        "20335_7481",
+        "20336_7476",
+        "20336_7477",
+        "20336_7478",
+        "20336_7479",
+        "20336_7480"
+      ]
+    },
+    "41135109": {
+      "id": "seongnam-bundang-sampyeong",
+      "name": "삼평동",
+      "cells": [
+        "20334_7480",
+        "20334_7481",
+        "20335_7479",
+        "20335_7480",
+        "20335_7481",
+        "20336_7478",
+        "20336_7479",
+        "20336_7480",
+        "20336_7481",
+        "20336_7482",
+        "20337_7478",
+        "20337_7479",
+        "20337_7480",
+        "20337_7481",
+        "20338_7478",
+        "20338_7479",
+        "20338_7480",
+        "20338_7481",
+        "20338_7482",
+        "20339_7478",
+        "20339_7479",
+        "20339_7480",
+        "20339_7481"
+      ]
+    },
+    "41135110": {
+      "id": "seongnam-bundang-baekhyeon",
+      "name": "백현동",
+      "cells": [
+        "20332_7474",
+        "20332_7475",
+        "20332_7476",
+        "20333_7474",
+        "20333_7475",
+        "20333_7476",
+        "20334_7475",
+        "20334_7476",
+        "20334_7477",
+        "20335_7475",
+        "20335_7476",
+        "20335_7477",
+        "20336_7474",
+        "20336_7475",
+        "20336_7476",
+        "20336_7477",
+        "20336_7478",
+        "20336_7479",
+        "20337_7476",
+        "20337_7477",
+        "20337_7478",
+        "20337_7479",
+        "20338_7476",
+        "20338_7477",
+        "20338_7478",
+        "20338_7479",
+        "20339_7477",
+        "20339_7478",
+        "20339_7479"
+      ]
+    },
+    "41135111": {
+      "id": "seongnam-bundang-geumgok",
+      "name": "금곡동",
+      "cells": [
+        "20332_7472",
+        "20332_7473",
+        "20333_7471",
+        "20333_7472",
+        "20333_7473",
+        "20334_7470",
+        "20334_7471",
+        "20334_7472",
+        "20334_7473",
+        "20335_7469",
+        "20335_7470",
+        "20335_7471",
+        "20335_7472",
+        "20335_7473",
+        "20336_7469",
+        "20336_7470",
+        "20336_7471",
+        "20336_7472",
+        "20337_7469",
+        "20337_7470",
+        "20337_7471",
+        "20338_7469",
+        "20338_7470",
+        "20338_7471"
+      ]
+    },
+    "41135112": {
+      "id": "seongnam-bundang-gungnae",
+      "name": "궁내동",
+      "cells": [
+        "20332_7473",
+        "20332_7474",
+        "20333_7473",
+        "20333_7474",
+        "20333_7475",
+        "20334_7473",
+        "20334_7474",
+        "20334_7475",
+        "20335_7472",
+        "20335_7473",
+        "20335_7474",
+        "20335_7475",
+        "20336_7472",
+        "20336_7473",
+        "20336_7474",
+        "20336_7475"
+      ]
+    },
+    "41135113": {
+      "id": "seongnam-bundang-dongwon",
+      "name": "동원동",
+      "cells": [
+        "20331_7470",
+        "20331_7471",
+        "20331_7472",
+        "20332_7469",
+        "20332_7470",
+        "20332_7471",
+        "20332_7472",
+        "20332_7473",
+        "20333_7469",
+        "20333_7470",
+        "20333_7471",
+        "20333_7472",
+        "20334_7469",
+        "20334_7470",
+        "20334_7471",
+        "20334_7472",
+        "20335_7468",
+        "20335_7469",
+        "20335_7470",
+        "20336_7468",
+        "20336_7469"
+      ]
+    },
+    "41135114": {
+      "id": "seongnam-bundang-gumi",
+      "name": "구미동",
+      "cells": [
+        "20336_7467",
+        "20336_7468",
+        "20336_7469",
+        "20336_7470",
+        "20337_7466",
+        "20337_7467",
+        "20337_7468",
+        "20337_7469",
+        "20337_7470",
+        "20338_7466",
+        "20338_7467",
+        "20338_7468",
+        "20338_7469",
+        "20338_7470",
+        "20339_7466",
+        "20339_7467",
+        "20339_7468",
+        "20339_7469",
+        "20339_7470",
+        "20340_7467",
+        "20340_7468",
+        "20340_7469",
+        "20340_7470",
+        "20341_7467",
+        "20341_7468",
+        "20341_7469",
+        "20341_7470",
+        "20342_7467",
+        "20342_7468"
+      ]
+    },
+    "41135115": {
+      "id": "seongnam-bundang-unjung",
+      "name": "운중동",
+      "cells": [
+        "20325_7479",
+        "20325_7480",
+        "20326_7477",
+        "20326_7478",
+        "20326_7479",
+        "20326_7480",
+        "20327_7477",
+        "20327_7478",
+        "20327_7479",
+        "20327_7480",
+        "20328_7476",
+        "20328_7477",
+        "20328_7478",
+        "20328_7479",
+        "20328_7480",
+        "20329_7476",
+        "20329_7477",
+        "20329_7478",
+        "20329_7479",
+        "20329_7480",
+        "20330_7476",
+        "20330_7477",
+        "20330_7478",
+        "20330_7479",
+        "20331_7476",
+        "20331_7477",
+        "20331_7478",
+        "20331_7479",
+        "20332_7476",
+        "20332_7477",
+        "20332_7478",
+        "20332_7479",
+        "20333_7477",
+        "20333_7478",
+        "20333_7479"
+      ]
+    },
+    "41135116": {
+      "id": "seongnam-bundang-daejang",
+      "name": "대장동",
+      "cells": [
+        "20328_7471",
+        "20328_7472",
+        "20328_7473",
+        "20328_7474",
+        "20328_7475",
+        "20328_7476",
+        "20329_7471",
+        "20329_7472",
+        "20329_7473",
+        "20329_7474",
+        "20329_7475",
+        "20329_7476",
+        "20330_7471",
+        "20330_7472",
+        "20330_7473",
+        "20330_7474",
+        "20330_7475",
+        "20330_7476",
+        "20331_7471",
+        "20331_7472",
+        "20331_7473",
+        "20331_7474",
+        "20331_7475",
+        "20332_7471",
+        "20332_7472",
+        "20332_7473",
+        "20332_7474",
+        "20332_7475"
+      ]
+    },
+    "41135117": {
+      "id": "seongnam-bundang-seogun",
+      "name": "석운동",
+      "cells": [
+        "20324_7474",
+        "20324_7475",
+        "20325_7473",
+        "20325_7474",
+        "20325_7475",
+        "20325_7476",
+        "20325_7477",
+        "20325_7478",
+        "20326_7473",
+        "20326_7474",
+        "20326_7475",
+        "20326_7476",
+        "20326_7477",
+        "20326_7478",
+        "20327_7472",
+        "20327_7473",
+        "20327_7474",
+        "20327_7475",
+        "20327_7476",
+        "20327_7477",
+        "20328_7472",
+        "20328_7473",
+        "20328_7474",
+        "20328_7475",
+        "20328_7476",
+        "20328_7477",
+        "20329_7475",
+        "20329_7476"
+      ]
+    },
+    "41135118": {
+      "id": "seongnam-bundang-hasanun",
+      "name": "하산운동",
+      "cells": [
+        "20329_7475",
+        "20329_7476",
+        "20330_7475",
+        "20330_7476",
+        "20330_7477",
+        "20331_7474",
+        "20331_7475",
+        "20331_7476",
+        "20331_7477",
+        "20332_7474",
+        "20332_7475",
+        "20332_7476",
+        "20332_7477",
+        "20333_7475",
+        "20333_7476",
+        "20333_7477",
+        "20334_7476"
+      ]
+    }
+  }
+}

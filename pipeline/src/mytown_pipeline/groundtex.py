@@ -6,6 +6,9 @@
 지형 메시는 성긴 격자여도 도로 가장자리가 선명하게 보인다. 색과 질감은 화면 표현일 뿐
 자료 값이 아니므로 출처 구분 대상이 아니다. 지표 피복(ADR-0008)이 없으면 바탕은 한 가지 지면색이다.
 
+단지 바닥 보정(ADR-0023)은 지표 피복 위, 공공 도로 아래에 칠한다: 화단은 피복처럼 질감을 주고, 포장·단지 차로·주차
+칸(칸 선)·퍼걸러(시렁 무늬)를 차례로 덮는다. 칸 선은 선 굵기가 반 화소보다 굵게 그려지는 근경 해상도에서만 그린다.
+
 질감 잡음은 난수가 아니라 EPSG:5179 절대 좌표의 정수 격자를 해시한 값 잡음이다. 같은 입력이면
 같은 바이트이고(AG-05), 타일·동 경계에서도 이어진다.
 """
@@ -19,6 +22,7 @@ import shapely
 from PIL import Image, ImageDraw
 
 from .landcover import CLASS_ORDER
+from .sitefeatures import stripe_lines
 
 COLORS = {
     "outside": (226, 226, 220),
@@ -63,6 +67,23 @@ TEXTURE_AMPLITUDE = {
     "paddy": 0.04, "field": 0.05, "orchard": 0.08, "crops": 0.05, "bare_natural": 0.05,
 }
 NOISE_OCTAVES = ((8.0, 0.6), (32.0, 0.4))  # (격자 간격 m, 가중치)
+
+# 단지 바닥 보정 (ADR-0023). 관찰한 모습을 닮게 고른 대표색 (자료 값 아님)
+SITE_COLORS = {
+    "planting": (122, 152, 94),  # 나무·화단 (나무 그늘이 진 녹지)
+    "paved": (212, 206, 196),
+    "driveway": COLORS["road"],
+    "parking": COLORS["road"],
+    "pergola": (158, 100, 84),
+    "playground": (192, 158, 118),  # 놀이터 (모래·탄성 포장). 관찰색이 있으면 그것을 씀
+    "field": (196, 176, 138),  # 흙 운동장 (마사토). 잔디 필드는 관찰색으로
+    "track": (172, 86, 66),  # 육상 트랙 (붉은 탄성 포장)
+    "court": (86, 130, 110),  # 체육 코트
+}
+SITE_PLANTING_AMPLITUDE = 0.14
+SITE_LINES = {"parking": (226, 226, 220), "pergola": (110, 70, 58)}  # 칸 선·시렁 무늬 색
+PERGOLA_STRIPE_M = 0.9
+SITE_LINE_M = 0.15  # 선 굵기
 
 SUPERSAMPLE = 2
 
@@ -124,8 +145,8 @@ def render_ground(
     layers: dict,
     origin: tuple[float, float] = (0.0, 0.0),
 ) -> bytes:
-    """layers: landcover({종류: 도형}), water, roads(도로폭 전체), carriageway(차도, 없으면 roads 전체),
-    median, unpaved, sidewalks, footprints (지역 좌표 shapely 도형), boundaries (동 경계선). origin: 지역 원점의 EPSG:5179 좌표 (질감 잡음을 절대 좌표에 맞춘다).
+    """layers: landcover({종류: 도형}), site(대지 바닥 보정 [(칠하기 종류, 도형, 칸 너비[, 대표색])] — sitefeatures.PAINT_ORDER 순서, ADR-0023), water,
+    roads(도로폭 전체), carriageway(차도, 없으면 roads 전체), median, unpaved, sidewalks, footprints (지역 좌표 shapely 도형), boundaries (동 경계선). origin: 지역 원점의 EPSG:5179 좌표 (질감 잡음을 절대 좌표에 맞춘다).
 
     어느 칸을 그릴지는 지형 메시가 정하므로(동 소유 칸만), 텍스처는 이웃 동과 같은 규칙으로 같은
     그림을 그린다 — 경계 칸에서도 이웃 동 텍스처와 이어진다.
@@ -167,9 +188,18 @@ def render_ground(
         m = mask_of(g)
         if m is not None:
             kinds.paste(idx, mask=m)
+    site = [(it[0], it[1], it[2], it[3] if len(it) > 3 else None) for it in (layers.get("site") or [])
+            if it[1].intersects(clip)]
+    planting = len(CLASS_ORDER) + 1  # 단지 화단은 피복처럼 질감을 준다
+    for cls, g, _, _ in site:
+        if cls in ("planting", "island"):
+            m = mask_of(g)
+            if m is not None:
+                kinds.paste(planting, mask=m)
     kind = np.asarray(kinds)
-    lut = np.array([COLORS["ground"]] + [LANDCOVER_COLORS[c] for c in CLASS_ORDER], dtype=np.float64)
-    amp_lut = np.array([0.0] + [TEXTURE_AMPLITUDE.get(c, 0.0) for c in CLASS_ORDER])
+    lut = np.array([COLORS["ground"]] + [LANDCOVER_COLORS[c] for c in CLASS_ORDER] + [SITE_COLORS["planting"]],
+                   dtype=np.float64)
+    amp_lut = np.array([0.0] + [TEXTURE_AMPLITUDE.get(c, 0.0) for c in CLASS_ORDER] + [SITE_PLANTING_AMPLITUDE])
     m_per_px = (maxx - minx) / sw
     octaves = [(cell, w) for cell, w in NOISE_OCTAVES if cell >= 4 * m_per_px]
     wsum = sum(w for _, w in octaves)
@@ -188,7 +218,6 @@ def render_ground(
             rgb[r0:r1] = lut[k].astype(np.uint8)
     img = Image.fromarray(rgb, "RGB")
 
-    # 2) 브이월드 지물 (정본): 길가 → 보도 → 차도 → 분리대·비포장 → 하천 → 건물 바닥
     def fill(geom, color):
         if geom is None or geom.is_empty:
             return
@@ -196,12 +225,38 @@ def render_ground(
         if m is not None:
             img.paste(color, mask=m)
 
+    # 2) 대지 바닥 보정 (ADR-0023): 단지 차로 → 포장 → 트랙 → 운동장 → 코트 → 놀이터 → 섬 화단(바탕 그림을 다시 붙임)
+    #    → 주차 칸 → 퍼걸러.
+    #    선은 근경 해상도에서만
+    line_px = SITE_LINE_M * sx
+    base = img.copy() if any(cls == "island" for cls, *_ in site) else None
+    for cls, g, stall, color in site:
+        if cls == "planting":
+            continue
+        if cls == "island":
+            m = mask_of(g)
+            if m is not None:
+                img.paste(base, mask=m)
+            continue
+        fill(g, color or SITE_COLORS[cls])
+        spacing = stall if cls == "parking" else PERGOLA_STRIPE_M if cls == "pergola" else None
+        if spacing and line_px >= 0.5:
+            draw_site = ImageDraw.Draw(img)
+            for seg in stripe_lines(g, spacing):
+                for part in getattr(seg, "geoms", [seg]):
+                    if part.geom_type == "LineString" and len(part.coords) > 1:
+                        draw_site.line(px(part.coords), fill=SITE_LINES[cls], width=max(1, round(line_px)))
+
+    # 3) 브이월드 지물 (정본): 길가 → 보도 → 차도 → 분리대·비포장 → 하천 → 건물 바닥
     roads = layers.get("roads")
     carriage = layers.get("carriageway")
     if carriage is None:
         carriage = roads
     fill(roads, COLORS["roadside"])
     fill(layers.get("sidewalks"), COLORS["sidewalk"])
+    # 단지 차량 출입구 (ADR-0023 보정): 길가·보도 위로 단지 차로를 차도까지 잇는다 (차도가 그 위를 다시 덮는다)
+    for g in layers.get("siteOverRoad") or ():
+        fill(g, SITE_COLORS["driveway"])
     if carriage is not None and not carriage.is_empty:
         fill(carriage.buffer(0.3), COLORS["road_edge"])
         fill(carriage, COLORS["road"])

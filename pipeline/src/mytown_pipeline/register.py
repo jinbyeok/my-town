@@ -4,6 +4,9 @@
 같은 필지의 대장 건물과 건물 도형을 다음 순서로 짝짓는다.
 
 1. 동 명칭: 도형의 `buld_nm_dc`(예: 106동)와 대장의 `dongNm`이 같은 것이 하나뿐 → 출처 값
+   건물 이름: 도형의 `buld_nm`(예: 주경기장)과 대장의 `bldNm`이 필지 안에서 양쪽 모두 하나씩만 같음 → 출처 값
+   (같은 이름이 필지에 둘 이상이면 — 단지 이름을 함께 쓰는 아파트 동처럼 — 쓰지 않는다. 대장의 `dongNm`이 다른 이름이면
+   `bldNm`은 단지·학교 이름이므로(예: 하이츠빌리지 101동 / 경비실) 쓰지 않고, 건축면적이 3배 넘게 다르면 쓰지 않는다)
 2. 필지 1:1: 남은 도형과 남은 대장 건물이 하나씩이고 건축면적이 도형 면적과 3배 넘게 다르지 않음 → 출처 값
 3. 건축면적 대조: 남은 것끼리 면적비가 가장 가까운 쌍부터(2배 이내) → 연결이 추정이므로 추정값
 
@@ -23,7 +26,7 @@ from .sources import sha256_file
 
 REGISTER_DIR = "building-register"
 SOURCE_ID = "molit-building-register"
-ALGORITHM = "bldrgst-title-v1"
+ALGORITHM = "bldrgst-title-v2"  # v2: 건물 이름 짝짓기 (탄천종합운동장 경기장 높이가 뒤바뀌던 문제)
 
 MAX_HEIGHT_M = 400.0
 STOREY_M = (1.5, 15.0)  # 높이/지상층수가 이 범위를 벗어나면 대장 높이를 쓰지 않는다
@@ -52,6 +55,11 @@ def norm_dong(name) -> str:
     s = re.sub(r"^제", "", s)
     s = re.sub(r"동$", "", s)
     return s
+
+
+def norm_name(name) -> str:
+    """'주경기장', '주경기장 ', '주경기장(관람석)' 을 같은 열쇠로. 비교만 하고 화면에는 쓰지 않는다."""
+    return re.sub(r"\(.*?\)", "", _text(name)).replace(" ", "").casefold()
 
 
 def pnu_of_record(it: dict) -> str | None:
@@ -93,12 +101,13 @@ class Record:
 @dataclass(frozen=True)
 class Match:
     record: Record
-    method: str  # dong-name | parcel-1to1 | area
+    method: str  # dong-name | building-name | parcel-1to1 | area
     exact: bool
     area_ratio: float | None
 
     def describe(self) -> str:
         what = {"dong-name": "같은 필지·같은 동 명칭",
+                "building-name": "같은 필지에서 이름이 같은 건물",
                 "parcel-1to1": "같은 필지의 하나뿐인 건물",
                 "area": "같은 필지에서 건축면적이 가장 비슷한 건물"}[self.method]
         if self.area_ratio is not None and self.method == "area":
@@ -113,15 +122,17 @@ class RegisterIndex:
     alias: dict[str, str] = field(default_factory=dict)  # 대장이 없는 법정동 코드 → 대신 찾을 코드
     files: list[dict] = field(default_factory=list)
     counts: dict[str, int] = field(default_factory=lambda: {
-        "candidates": 0, "codeAliased": 0, "dong-name": 0, "parcel-1to1": 0, "area": 0, "noParcel": 0, "unmatched": 0})
+        "candidates": 0, "codeAliased": 0, "dong-name": 0, "building-name": 0, "parcel-1to1": 0, "area": 0, "noParcel": 0, "unmatched": 0})
 
     def __bool__(self) -> bool:
         return bool(self.by_pnu)
 
-    def match(self, items: list[tuple[str, str | None, str, float]]) -> dict[str, Match]:
-        """items: (열쇠, PNU, 동 명칭, 도형 면적 m²). 같은 입력이면 같은 결과(열쇠·파일 순서로 정렬)."""
-        groups: dict[str, list[tuple[str, str, float]]] = {}
-        for key, pnu, dong_name, area in items:
+    def match(self, items: list[tuple]) -> dict[str, Match]:
+        """items: (열쇠, PNU, 동 명칭, 도형 면적 m²[, 건물 이름]). 같은 입력이면 같은 결과(열쇠·파일 순서로 정렬)."""
+        groups: dict[str, list[tuple[str, str, float, str]]] = {}
+        for it in items:
+            key, pnu, dong_name, area = it[:4]
+            bld_name = it[4] if len(it) > 4 else ""
             self.counts["candidates"] += 1
             if pnu and pnu[:10] in self.alias:
                 pnu = self.alias[pnu[:10]] + pnu[10:]
@@ -129,25 +140,39 @@ class RegisterIndex:
             if not pnu or pnu not in self.by_pnu:
                 self.counts["noParcel"] += 1
                 continue
-            groups.setdefault(pnu, []).append((key, norm_dong(dong_name), area))
+            groups.setdefault(pnu, []).append((key, norm_dong(dong_name), area, norm_name(bld_name)))
         out: dict[str, Match] = {}
         for pnu in sorted(groups):
             feats = sorted(groups[pnu])
             recs = list(self.by_pnu[pnu])
             taken: set[int] = set()
             # 1. 동 명칭
-            for key, dn, _area in feats:
+            for key, dn, _area, _nm in feats:
                 if not dn:
                     continue
                 same = [r for r in recs if r.dong == dn]
                 if len(same) == 1 and same[0].order not in taken:
                     out[key] = Match(same[0], "dong-name", True, None)
                     taken.add(same[0].order)
+            # 1-2. 건물 이름: 필지 안 도형·대장 양쪽에서 그 이름이 하나뿐일 때만 (남은 것 기준이 아니라 필지 전체 기준).
+            #      대장 동 명칭이 다른 이름이면 건물명은 단지·학교 이름이다(부속 건물 대장). 면적은 필지 1:1과 같은 한도
+            f_names = [nm for *_, nm in feats if nm]
+            r_names = [norm_name(r.name) for r in recs]
+            for key, _dn, area, nm in feats:
+                if not nm or key in out or f_names.count(nm) != 1 or r_names.count(nm) != 1:
+                    continue
+                r = recs[r_names.index(nm)]
+                own = norm_name(r.dong_name)
+                ratio = _ratio(area, r.arch_area)
+                if r.order in taken or (own and own != nm) or (ratio is not None and ratio > ONE_TO_ONE_MAX_RATIO):
+                    continue
+                out[key] = Match(r, "building-name", True, None if ratio is None else round(ratio, 3))
+                taken.add(r.order)
             left_f = [f for f in feats if f[0] not in out]
             left_r = [r for r in recs if r.order not in taken]
             # 2. 필지 1:1
             if len(left_f) == 1 and len(left_r) == 1:
-                key, _dn, area = left_f[0]
+                key, _dn, area, _nm = left_f[0]
                 r = left_r[0]
                 ratio = _ratio(area, r.arch_area)
                 if ratio is None or ratio <= ONE_TO_ONE_MAX_RATIO:
@@ -155,7 +180,7 @@ class RegisterIndex:
                     left_f, left_r = [], []
             # 3. 건축면적 대조
             pairs = []
-            for key, _dn, area in left_f:
+            for key, _dn, area, _nm in left_f:
                 for r in left_r:
                     ratio = _ratio(area, r.arch_area)
                     if ratio is not None and ratio <= AREA_MAX_RATIO:

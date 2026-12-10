@@ -140,6 +140,36 @@ def test_coordinate_check_and_facing():
     assert info["N0"]["heightM"] == {**info["N0"]["heightM"], "value": P.busstop_sign_height_m, "basis": "estimated"}
 
 
+def test_sign_is_large_blue_with_bus_glyph_on_both_faces():
+    """표지는 지도 기호: 0.9 m 청색 표지판 앞뒤 두 면에 흰 버스 그림, 높이는 가정값 (ADR-0020 결정 5)."""
+    from mytown_pipeline.busstops import MARK_COLOR, POLE_R, SIGN, SIGN_COLOR, Stop, stop_assembly
+    from mytown_pipeline.facilities import _Mesh
+
+    stop = Stop("S", None, None, None, None, np.array([10.0, 20.0]), P.busstop_sign_height_m, facing=np.array([0.0, -1.0]))
+    mesh = _Mesh()
+    top = stop_assembly(mesh, stop, 7, lambda x, y: 50.0)
+    pos, nor, col = np.vstack(mesh.pos), np.vstack(mesh.nor), np.vstack(mesh.col)
+    assert top == pytest.approx(50.0 + P.busstop_sign_height_m + 0.05) and P.busstop_sign_height_m >= 3.0
+    assert set(np.concatenate(mesh.fid).tolist()) == {7.0}
+    blue = (col == SIGN_COLOR).all(axis=1)
+    # 표지판: 가로(동서) 0.9 m, 윗변이 표지 높이
+    sign_x = pos[blue & (pos[:, 2] > 50.0 + P.busstop_sign_height_m - SIGN[1] - 1e-6), 0]
+    assert sign_x.max() - sign_x.min() == pytest.approx(SIGN[0]) and SIGN[0] >= 0.9
+    assert pos[:, 2].max() == pytest.approx(50.0 + P.busstop_sign_height_m)
+    # 흰 버스 그림이 표지판의 앞면(남, 차도 쪽)과 뒷면(북) 모두에서 판보다 앞으로 나와 있다
+    sign_front, sign_back = 20.0 - POLE_R - SIGN[2], 20.0 - POLE_R  # 판은 지주의 차도 쪽(남) 면에 붙어 있다
+    on_sign = pos[:, 2] > 50.0 + P.busstop_sign_height_m - SIGN[1] - 1e-6
+    assert np.isclose(pos[blue & on_sign & (nor[:, 1] < -0.5), 1], sign_front).any()
+    white = (col == MARK_COLOR).all(axis=1)
+    front = pos[white & on_sign & (nor[:, 1] < -0.5), 1]
+    back = pos[white & on_sign & (nor[:, 1] > 0.5), 1]
+    assert front.size and back.size and front.max() < sign_front and back.min() > sign_back
+    # 같은 입력이면 같은 정점 (AG-05)
+    again = _Mesh()
+    stop_assembly(again, stop, 7, lambda x, y: 50.0)
+    assert np.array_equal(np.vstack(again.pos), pos)
+
+
 def test_check_rejects_dong_whose_points_are_far_from_roads():
     road = shapely.LineString([(-200, 0), (200, 0)])
     recs = [_rec(f"F{k}", -150 + 50 * k, 40.0) for k in range(6)]
@@ -157,7 +187,7 @@ def _stop_features(result) -> list[dict]:
         for node in read_glb_json(path.read_bytes())["nodes"]:
             ex = node.get("extras") or {}
             if ex.get("kind") == "facilities":
-                assert ex["schemaVersion"] == 5
+                assert ex["schemaVersion"] == 8
                 out += [f for f in ex["features"] if f["kind"] == "busStop"]
     return out
 

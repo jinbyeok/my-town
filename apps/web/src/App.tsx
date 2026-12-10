@@ -85,6 +85,7 @@ function saveEnvironment(mode: EnvironmentMode): void {
 type Failure = { kind: 'graphics' | 'data'; message: string; detail?: string };
 
 function selectionTitle(s: Selection): string {
+  if (s.kind === 'facility' && s.info.kind === 'busStop') return '버스 정류소';
   return s.kind === 'building' ? '건물 정보' : s.kind === 'bus' ? '버스 정보' : '시설 정보';
 }
 

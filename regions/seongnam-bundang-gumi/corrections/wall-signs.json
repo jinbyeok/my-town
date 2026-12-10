@@ -1,0 +1,33 @@
+{
+  "kind": "wall-signs",
+  "source": "vworld-3d-lod4-viewer",
+  "observedAt": "2026-12-10",
+  "basis": "estimated",
+  "crs": "EPSG:5179",
+  "sourceNote": "3D 모형(LoD4) 화면을 열람해 끝 벽 글자를 읽음(화면 저장 안 함). at 은 글자 가운데를 짚은 자리, zM 은 그 높이 − 지면 높이, heightM·widthM 은 글자 먹 상자 모서리를 짚은 점 사이 거리. 색은 눈으로 고른 대표색, font 는 고딕(sans)·명조(serif) 갈래. '금강' 왼쪽의 상표 그림, '펜테리움' 위 무늬, 끝 벽 가운데 큰 사각 무늬는 적지 않음 (ADR-0023)",
+  "items": [
+    {"building": "4113511400102130000065735", "label": "무지개마을 1101동", "signs": [
+      {"text": "펜테리움", "wall": "1101동 북서쪽 끝 벽", "at": [966120.27, 1926433.02], "zM": 33.9, "heightM": 1.6, "widthM": 6.5, "color": "#3c3c3c", "font": "sans"},
+      {"text": "1101", "wall": "1101동 북서쪽 끝 벽", "at": [966120.29, 1926433.04], "zM": 30.8, "heightM": 1.2, "widthM": 2.6, "color": "#6a6a6a", "font": "serif"},
+      {"text": "펜테리움", "wall": "1101동 남동쪽 끝 벽", "at": [966153.17, 1926404.85], "zM": 41.6, "heightM": 2.3, "widthM": 7.6, "color": "#3c3c3c", "font": "sans"},
+      {"text": "1101", "wall": "1101동 남동쪽 끝 벽", "at": [966153.3, 1926404.97], "zM": 38.7, "heightM": 1.3, "widthM": 3.4, "color": "#6a6a6a", "font": "serif"},
+      {"text": "금강", "wall": "1101동 남동쪽 끝 벽", "at": [966154.46, 1926406.11], "zM": 12.8, "heightM": 1.6, "widthM": 3.3, "color": "#4a4a4a", "font": "sans"}
+    ]},
+    {"building": "4113511400102130000029774", "label": "무지개마을 1102동", "signs": [
+      {"text": "펜테리움", "wall": "1102동 북서쪽 끝 벽", "at": [966184.17, 1926490.83], "zM": 20.8, "heightM": 2.1, "widthM": 7.8, "color": "#3c3c3c", "font": "sans"},
+      {"text": "1102", "wall": "1102동 북서쪽 끝 벽", "at": [966184.05, 1926490.71], "zM": 18.0, "heightM": 1.5, "widthM": 3.7, "color": "#6a6a6a", "font": "serif"},
+      {"text": "금강", "wall": "1102동 북서쪽 끝 벽", "at": [966183.45, 1926490.13], "zM": 12.9, "heightM": 1.6, "widthM": 3.0, "color": "#4a4a4a", "font": "sans"},
+      {"text": "무지개마을", "wall": "1102동 남동쪽 끝 벽(낮은 덩이)", "at": [966217.6, 1926463.13], "zM": 17.9, "heightM": 1.9, "widthM": 6.3, "color": "#5a5a5a", "font": "sans"}
+    ]},
+    {"building": "4113511400102130000065723", "label": "무지개마을 1103동", "signs": [
+      {"text": "금강", "wall": "1103동 남서쪽 끝 벽", "at": [966126.91, 1926451.24], "zM": 34.0, "heightM": 2.3, "widthM": 3.4, "color": "#4a4a4a", "font": "sans"},
+      {"text": "1103", "wall": "1103동 남서쪽 끝 벽", "at": [966126.97, 1926451.17], "zM": 31.2, "heightM": 1.3, "widthM": 3.0, "color": "#6a6a6a", "font": "serif"},
+      {"text": "펜테리움", "wall": "1103동 북동쪽 끝 벽", "at": [966164.23, 1926489.95], "zM": 23.6, "heightM": 2.2, "widthM": 7.3, "color": "#3c3c3c", "font": "sans"},
+      {"text": "1103", "wall": "1103동 북동쪽 끝 벽", "at": [966164.19, 1926489.98], "zM": 18.2, "heightM": 1.2, "widthM": 2.6, "color": "#6a6a6a", "font": "serif"},
+      {"text": "금강", "wall": "1103동 북동쪽 끝 벽", "at": [966163.58, 1926490.59], "zM": 12.8, "heightM": 1.4, "widthM": 2.8, "color": "#4a4a4a", "font": "sans"}
+    ]},
+    {"building": "4113511400102150000002817", "label": "구미초등학교 본관", "signs": [
+      {"text": "구미초등학교", "wall": "본관 동쪽 날개 북쪽 벽 꼭대기", "at": [966230.94, 1926601.16], "zM": 17.5, "heightM": 0.96, "widthM": 8.5, "color": "#e6dcc3", "font": "sans", "note": "3D 모형에서 이 벽은 북쪽 낮은 부속 위로 드러난 벽이다. 우리 도형은 부속과 한 덩이라 이 자리에 벽이 없어 제작에서 빠진다(보고서 wallSigns.skipped) — 도형을 나누면 적용됨"}
+    ]}
+  ]
+}

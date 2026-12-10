@@ -118,13 +118,38 @@ def _bus_stops(root: Path, args):
 
 def cmd_survey(args) -> int:
     root = _repo_root()
-    region = load_region(root / args.region)
+    region = load_region(resolve_region(root, args.region))
     result = survey_region(root, root / args.raw / region.id)
     out = root / "registers" / "surveys" / f"{region.id}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"조사 기록: {out.relative_to(root)} ({len(result['items'])}개 자료)")
     return 0
+
+
+def resolve_region(root: Path, name: str) -> Path:
+    """--region 값 → 지역 폴더. 폴더 경로(regions/<ID>, 저장소 루트·현재 폴더 기준), 지역 ID(seongnam-bundang-gumi),
+    ID 끝 이름(gumi), 동 이름(구미동) 가운데 하나. 여러 지역에 맞거나 맞는 지역이 없으면 후보를 알려 주고 멈춘다."""
+    for d in (Path.cwd() / name, root / name, root / "regions" / name):
+        if (d / "region.json").exists():
+            return d
+    configs = []
+    for path in sorted((root / "regions").glob("*/region.json")):
+        try:
+            configs.append((path.parent, json.loads(path.read_text(encoding="utf-8")).get("name", "")))
+        except (OSError, ValueError):
+            continue
+    key = name.strip().strip("/\\").lower()
+    hits = [d for d, n in configs if n == name.strip()] or [d for d, _ in configs if d.name.endswith("-" + key)]
+    if len(hits) == 1:
+        return hits[0]
+    if hits:
+        raise SystemExit(f"--region {name!r} 에 맞는 지역이 여러 개입니다: {', '.join(d.name for d in hits)}"
+                         " — 지역 ID 로 주세요.")
+    near = [f"{d.name}({n})" for d, n in configs if key and (key in d.name or key in n)]
+    hint = f" 비슷한 지역: {', '.join(near[:8])}." if near else ""
+    raise SystemExit(f"--region {name!r} 에 맞는 지역이 없습니다.{hint}"
+                     " regions/<지역 ID>, 지역 ID, ID 끝 이름(예: gumi), 동 이름(예: 구미동) 가운데 하나로 주세요.")
 
 
 def _targets(root: Path, args) -> list[Path]:
@@ -134,7 +159,7 @@ def _targets(root: Path, args) -> list[Path]:
         return ready
     if not args.region:
         raise SystemExit("--region 또는 --all 이 필요합니다.")
-    return [root / r for r in args.region]
+    return [resolve_region(root, r) for r in args.region]
 
 
 # ── 동 빌드 (병렬) ───────────────────────────────────────────
@@ -421,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("survey")
-    sp.add_argument("--region", required=True, help="regions/<지역 ID>")
+    sp.add_argument("--region", required=True, help="regions/<지역 ID>, 지역 ID, ID 끝 이름(gumi) 또는 동 이름(구미동)")
     sp.add_argument("--raw", default="data/raw")
     sp.set_defaults(fn=cmd_survey)
 
@@ -444,7 +469,7 @@ def main(argv: list[str] | None = None) -> int:
                             "'none' 은 운영자가 등고선 변경을 승인했을 때만 (ADR-0018)")
 
     sb = sub.add_parser("build")
-    sb.add_argument("--region", action="append", help="regions/<지역 ID> (여러 번 줄 수 있음)")
+    sb.add_argument("--region", action="append", help="regions/<지역 ID>, 지역 ID, ID 끝 이름(gumi) 또는 동 이름(구미동) (여러 번 줄 수 있음)")
     sb.add_argument("--all", action="store_true", help="원자료가 있는 모든 동")
     sb.add_argument("--time-budget", type=float, default=0, help="이 초를 넘으면 새 동을 시작하지 않음")
     sb.add_argument("--jobs", type=int, default=0,

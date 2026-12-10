@@ -33,7 +33,8 @@ import numpy as np
 import shapely
 
 from . import GUIDE_VERSION, PIPELINE_VERSION
-from .buildings import FACADE_ALGORITHM, FACADE_STYLES, BuildingReader, buildings_primitive, footprints_union
+from .buildings import (FACADE_ALGORITHM, FACADE_STYLES, BuildingReader, apply_forms, buildings_primitive,
+                        footprints_union)
 from .busstops import SOURCE_ID as STOPS_SOURCE_ID, BusStops, BusStopSource, StopData, stop_assembly
 from .config import Region
 from .crs import HORIZONTAL, VERTICAL, to_local, xy5179_to_lonlat
@@ -47,14 +48,22 @@ from .linear import ROAD_WIDTH, STREAM_WIDTH, SurfaceBuilder, union_polygons
 from .register import BuildingRegister, codes_of_buildings
 from .registers import load_sources, source_entry
 from .roads import MarkingMesh, RoadModel, drape
+from .entrances import ENTRANCES_FILE, apply_entrances, load_entrances
+from .wallsigns import SIGNS_FILE, apply_signs, load_signs, signs_primitive
+from .roofs import FORMS_FILE, load_forms
+from .sitefeatures import SITE_FILE, load_site_features, zebra_lines
 from .sources import Dem, fill_nan, load_vworld, sha256_file
 from .surface import RoadDirections, SurfaceMarks
 from .terrain import cell_centers, grid_axis, terrain_primitive
-from .underground import Underground
+from .underground import OFFSET_DEPTH_M, OFFSET_MIN_WIDTH_M, OFFSET_WIDE_M, Underground, read_tunnel_heights
 
 # 2: 시설 표 (ADR-0014), 3: 가로등·보안등 시설 종류와 주소 (ADR-0016), 4: 건물 외관 (ADR-0019),
-# 5: 버스 정류소 시설 종류와 정류소번호 (ADR-0020)
-SCHEMA_VERSION = 5
+# 5: 버스 정류소 시설 종류와 정류소번호 (ADR-0020), 6: 건물 지붕 형태 form (ADR-0023),
+# 7: form 의 복도 쪽·색과 _FACADE 벽 종류 3(복도 띠) (ADR-0023),
+# 8: 건물 정보 entrances(현관 문 위치)와 _FACADE 벽 종류 4(현관 상자) (ADR-0023), 같은 버전에 form 의 rear·balconyPiers,
+#    _FACADE 벽 종류 5(계단실 기둥)·창 벽 넷째 값 2 이상(세대 벽기둥) (ADR-0023), 건물 정보 wallSigns 와 근경 wallSigns 노드
+#    (ADR-0023)
+SCHEMA_VERSION = 8
 
 # 노면표시 노드의 근거 (ADR-0011). 웹앱은 kind 로 노면표시를 알아보고(그림자·겹침 처리), 근거는 보고서와 같다.
 MARKINGS_EXTRAS = {
@@ -82,6 +91,20 @@ POOLS_EXTRAS = {
     "basis": "estimated",
     "source": LIGHTS_SOURCE_ID,
     "note": "등 아래 지면에 빛이 닿는 범위 (반지름은 가정값) — 등이 켜져 있을 때만 보인다 (ADR-0016)",
+}
+# 건물 벽 글자 (ADR-0023): 글자 사각형과 글자 목록. 웹앱이 글꼴로 글자 그림을 그려 붙인다. 고를 수 있는 정보는 건물 쪽에 있다.
+SIGNS_EXTRAS = {
+    "kind": "wallSigns",
+    "basis": "estimated",
+    "source": "vworld-3d-lod4-viewer",  # 제작 때 보정 자료의 source 로 바뀐다
+    "note": "관찰한 끝 벽 글자 — 자리·크기는 화면에서 잰 값, 글꼴·색은 비슷하게 고른 것 (ADR-0023)",
+}
+# 단지 출입구 횡단보도 (ADR-0023 보정): 관찰한 면에 규격 일반값 줄무늬. source 는 제작 때 보정 자료의 source 로 바뀐다
+SITE_MARKINGS_EXTRAS = {
+    "kind": "roadMarkings",
+    "basis": "estimated",
+    "source": "vworld-3d-lod4-viewer",
+    "note": "단지 차량 출입구를 가로지르는 횡단보도 — 면은 화면에서 잰 위치, 줄무늬 폭·간격은 규격 일반값 (ADR-0023)",
 }
 BUMP_EXTRAS = {
     "kind": "roadMarkings",
@@ -350,6 +373,22 @@ def build_region(
         mine = own.owners(np.array([r.x - ox for r in stop_records]), np.array([r.y - oy for r in stop_records]))
         stop_records = [r for r, o in zip(stop_records, mine) if o == region_code]
     raw_hashes.update(BusStopSource.hashes(stop_data, stop_records))
+    # 지역 보정 자료 (ADR-0023): 관찰한 지붕 형태. 원자료와 따로 두고 제작 때마다 다시 적용한다
+    forms = load_forms(region.directory)
+    if forms is not None:
+        raw_hashes[FORMS_FILE] = forms.file_hash
+    # 단지 바닥 보정 (ADR-0023): 관찰한 단지 차로·주차장·화단 윤곽. 지면 그림에만 칠한다 (지형 높이는 그대로)
+    sites = load_site_features(region.directory)
+    if sites is not None:
+        raw_hashes[SITE_FILE] = sites.file_hash
+    # 건물 1층 현관 보정 (ADR-0023): 관찰한 현관 상자. 건물 메시에 붙이고 건물 정보 entrances 를 채운다
+    entrances = load_entrances(region.directory)
+    if entrances is not None:
+        raw_hashes[ENTRANCES_FILE] = entrances.file_hash
+    # 건물 벽 글자 보정 (ADR-0023): 관찰한 끝 벽 글자. 근경 타일에 글자 사각형을 넣고 건물 정보 wallSigns 를 채운다
+    signs = load_signs(region.directory)
+    if signs is not None:
+        raw_hashes[SIGNS_FILE] = signs.file_hash
     ih = inputs_hash(region, raw_hashes)
     build_id = f"b{ih[:10]}"
     build_dir = out_root / "regions" / region.id / build_id
@@ -387,12 +426,26 @@ def build_region(
     else:
         owners = np.array([], dtype=object)
     buildings = sorted((b for b, o in zip(all_buildings, owners) if o == region_code), key=lambda b: b.key)
+    forms_report = apply_forms(buildings, forms, origin)
+    entrances_report = apply_entrances(buildings, entrances, origin, sample_local)
+    signs_report = apply_signs(buildings, signs, origin, sample_local)
     nearby = [b for b in all_buildings if b.footprint.intersects(near)]
 
     # 지하 도로 (ADR-0015): 터널·지하차도 안의 도로 자료는 지면에 그리지 않는다
-    under = Underground(vw.layers.get("laneLinks", []), vw.layers.get("carriageway", []))
+    under = Underground(vw.layers.get("laneLinks", []), vw.layers.get("carriageway", []),
+                        heights=read_tunnel_heights(raw_dir))
     centerline_role = "roadCenterlines" if vw.layers.get("roadCenterlines") else "roads"
-    centerlines = under.clip_centerlines(vw.layers.get(centerline_role, []))
+
+    def tunnel_ground(x, y):
+        """터널에서 벗어난 중심선 판정용 지형 (ADR-0022). 읽기만 하고, 타일 범위 밖(입력 해시에 든 블록 밖일 수 있음)은 모름."""
+        x, y = np.asarray(x, dtype=np.float64), np.asarray(y, dtype=np.float64)
+        z = np.full(x.shape, np.nan)
+        ok = (x >= full_abs[0]) & (x <= full_abs[2]) & (y >= full_abs[1]) & (y <= full_abs[3])
+        if dem_ok and ok.any():
+            z[ok] = dem.sample(x[ok], y[ok])
+        return z
+
+    centerlines = under.clip_centerlines(vw.layers.get(centerline_role, []), ground=tunnel_ground)
     surface_lines_all = vw.layers.get("surfaceLines", [])
     surface_lines = under.filter_linked(surface_lines_all, "surfaceLines", ("r_linkid", "l_linkid"))
     surface_marks = under.filter_linked(vw.layers.get("surfaceMarks", []), "surfaceMarks")
@@ -419,6 +472,11 @@ def build_region(
     src_marks = MarkingMesh(surf.lines(surface_lines, loc, exclude=water_all)
                             + surf.crosswalks(surface_marks, loc, directions), P, sample_pad)
     bump_marks = MarkingMesh(surf.bumps(speed_bumps, loc, directions), P, sample_pad)
+    site_cw = sites.crosswalks(origin) if sites is not None else []
+    site_marks = MarkingMesh([(np.asarray(seg.coords, dtype=np.float64), "white", P.crosswalk_stripe_m)
+                              for poly in site_cw for seg in zebra_lines(poly, P.crosswalk_stripe_m, P.crosswalk_gap_m)],
+                             P, sample_pad)
+    site_marks_extras = {**SITE_MARKINGS_EXTRAS, **({"source": sites.source} if sites is not None else {})}
     markings_extras = {**MARKINGS_EXTRAS, "source": "vworld-2d:" + vw.layer_ids.get(centerline_role, "?")}
     surface_layers = {role: vw.layer_ids[role] for role in ("surfaceLines", "surfaceMarks", "speedBumps")
                       if vw.layer_ids.get(role)}
@@ -427,7 +485,8 @@ def build_region(
     decals = []  # (노드 이름, 메시, extras, 이 동 소유, 타일 번호) — 근경 타일에만 넣는다
     for name, mesh, extras in (("road-markings", marks, markings_extras),
                                ("road-markings-source", src_marks, source_extras),
-                               ("speed-bumps", bump_marks, BUMP_EXTRAS)):
+                               ("speed-bumps", bump_marks, BUMP_EXTRAS),
+                               ("site-markings", site_marks, site_marks_extras)):
         mcx, mcy = mesh.cell_centers()
         decals.append((name, mesh, extras, own.owners(mcx, mcy) == region_code, mesh.tile_of(T, origin)))
     decal_quads = {name: 0 for name, *_ in decals}
@@ -471,17 +530,19 @@ def build_region(
 
     build_dir.mkdir(parents=True, exist_ok=True)
     files: dict[str, str] = {}
-    terrain_mat, building_mat, marking_mat, facility_mat, lamp_mat, pool_mat = 0, 1, 2, 3, 4, 5
+    terrain_mat, building_mat, marking_mat, facility_mat, lamp_mat, pool_mat, sign_mat = 0, 1, 2, 3, 4, 5, 6
 
     def materials(tex: bytes) -> list[Material]:
         # 'lamps'(발광면)·'light-pools'(밤 불빛)는 웹앱이 이름으로 찾아 켜고 끈다 (ADR-0016)
         return [Material("ground", texture_png=tex), Material("buildings", roughness=0.9),
                 Material("road-markings", roughness=0.75), Material("facilities", roughness=0.6),
-                Material("lamps", roughness=0.5), Material("light-pools")]
+                Material("lamps", roughness=0.5), Material("light-pools"), Material("wall-signs", roughness=0.9)]
 
     lc_local = {cls: loc(g).intersection(near) for cls, g in lc.classes.items()} if lc is not None else {}
     lc_local = {cls: g for cls, g in lc_local.items() if not g.is_empty}
-    ground_layers = {"landcover": lc_local, "roads": roads, "carriageway": carriage,
+    site_layer = sites.local(origin) if sites is not None else []
+    ground_layers = {"landcover": lc_local, "site": site_layer, "roads": roads, "carriageway": carriage,
+                     "siteOverRoad": sites.over_road(origin) if sites is not None else [],
                      "median": road_surf["median"].intersection(near), "unpaved": road_surf["unpaved"].intersection(near),
                      "sidewalks": sidewalks, "water": water, "footprints": footprints, "boundaries": boundaries}
     marking_quads = 0
@@ -543,6 +604,9 @@ def build_region(
             if bp is not None:
                 nodes.append(Node("buildings", [bp], extras={
                     "kind": "buildings", "schemaVersion": SCHEMA_VERSION, "features": [b.info for b in tb]}))
+            sp = signs_primitive(tb, sign_mat)  # 벽 글자는 근경에만 (중간 단계는 건물 외곽을 단순화해 벽이 옮겨진다)
+            if sp is not None:
+                nodes.append(Node("wall-signs", [sp[0]], extras={**SIGNS_EXTRAS, "source": signs.source, "signs": sp[1]}))
             fac_top = []
             if fg or lg or sg:
                 fmesh = _Mesh()
@@ -765,8 +829,9 @@ def build_region(
     if stops_in_region:
         estimates.append(
             "버스 정류소: 위치·이름·정류소번호·중앙차로 여부는 경기버스정보 정류소 조회 그대로(좌표 검사 통과 자료만, 건물 안과"
-            f" 하천 위에 찍힌 점은 뺌). 지주형 표지(높이 {P.busstop_sign_height_m:g} m)·표지판·노선 안내판의 모양과 치수는 규격"
-            f" 일반값 가정, 보는 쪽은 {P.busstop_road_max_m:g} m 안의 가장 가까운 차도 면 쪽으로 추정. 쉘터(승차대)·의자는"
+            f" 하천 위에 찍힌 점은 뺌). 지주형 표지(높이 {P.busstop_sign_height_m:g} m)·표지판·노선 안내판의 모양과 치수는 가정"
+            " — 지도에서 알아보기 쉽게 일반 치수보다 조금 크게 그리고 표지판에 버스 그림(지도 기호, 실제 도안 아님)을 넣음."
+            f" 보는 쪽은 {P.busstop_road_max_m:g} m 안의 가장 가까운 차도 면 쪽으로 추정. 쉘터(승차대)·의자는"
             " 시설 형태 자료가 없어 그리지 않음 (ADR-0020)")
     if stops.check and not stops.check.get("passed"):
         estimates.append(f"버스 정류소: 좌표 검사를 통과하지 못해 이 동에는 놓지 않음 — {stops.check['reason']}")
@@ -776,7 +841,10 @@ def build_region(
         estimates.append(
             "지하 도로: 정밀도로지도 도로 유형 2·4를 터널·지하차도로 보고(코드표 확인 전, 높이값을 지형과 비교해 정함) 그 안의"
             " 차선·노면표시·신호등·차도구간 면은 그리지 않음. 도로중심선은 터널 범위 안에서 터널과 나란한 부분만 지움 —"
-            " 지하차도 위의 중심선은 지상 도로와 구분할 수 없어 그대로 둠")
+            " 지하차도 위의 중심선은 지상 도로와 구분할 수 없어 그대로 둠. 터널에서 벗어난 중심선은 지운 터널 구간에 이어지고"
+            f" 터널 링크 {OFFSET_WIDE_M:g} m 안에서 나란하며 그 자리 지형이 터널보다 {OFFSET_DEPTH_M:g} m 넘게 높은 부분만"
+            f" (폭 {OFFSET_MIN_WIDTH_M:g} m 미만 길은 빼고)"
+            " 더 지움(판단, ADR-0022) — 터널 입구 근처의 벗어난 구간은 남을 수 있음")
     estimates += [
         "하천 면: 하천망 선 + 기본 폭으로 추정",
         f"건물 높이: 층수 기반 추정 {est_floors}동, 1층 가정 {height_kinds['assumed']}동",
@@ -791,6 +859,54 @@ def build_region(
             f"건물 창 배열: {len(buildings) - facade_kinds['none']}동에 층수(높이 ÷ 층수 = 층고)·주용도로 양식과 창 간격을"
             " 추정해 그림, 공동주택은 대장 세대수로 간격 계산 (ADR-0019) — 실제 창 배열·발코니·외장재와 다르며 영상 대조 전."
             f" 층수 정보가 없거나 창을 그리지 않는 용도 {facade_kinds['none']}동은 민 벽")
+    if forms_report.get("available"):
+        sloped = sum(v for k, v in forms_report["applied"].items() if k != "flat")
+        estimates.append(
+            f"건물 지붕: 지역 보정 자료({forms_report['file']}, 관찰 {forms_report['observedAt']})의 지붕 형태를"
+            f" {sum(forms_report['applied'].values())}동에 적용, 경사 지붕 {sloped}동 — 관찰로 정한 형태이고 처마·경사 폭을"
+            " 재지 못한 곳은 기본 기울기로 추정, 모양은 도형의 최소 외접 사각형 기준 (ADR-0023). 나머지 건물은 평지붕")
+        looks = forms_report.get("appearance") or {}
+        if looks.get("corridor") or looks.get("colors"):
+            estimates.append(
+                f"건물 외관: 같은 보정 자료의 관찰로 복도식 {looks.get('corridor', 0)}동은 복도 쪽 긴 벽을 층마다 복도 띠로,"
+                f" {looks.get('colors', 0)}동은 관찰한 외벽·지붕 색으로 그림 (ADR-0023) — 색은 눈으로 고른 대표색")
+        if looks.get("rear") or looks.get("piers"):
+            estimates.append(
+                f"건물 창 배열 보정: 같은 보정 자료의 관찰로 계단식 {looks.get('rear', 0)}동은 뒷면을 작은 창으로,"
+                f" {looks.get('piers', 0)}동은 발코니 면을 대장 세대수로 계산한 세대 폭마다 벽기둥으로 나눠 그림. 관찰한 현관 위에는"
+                " 계단실 기둥(층마다 작은 창)을 그림 (ADR-0023) — 칸 수·벽기둥 폭·창 모양은 추정")
+        vd = forms_report.get("voids")
+        if vd and vd.get("applied"):
+            estimates.append(
+                f"건물 뚫린 마당: 같은 보정 자료의 관찰로 {vd['applied']}동의 도형에서 지붕 없는 마당(경기장 그라운드·중정)"
+                f" {vd['areaM2']:g} m²를 뺌 (ADR-0023) — 원자료 도형이 관람석 바깥선까지 한 덩이라 상자로 서던 것. 마당 윤곽은"
+                " 화면에서 잰 추정")
+    if entrances_report.get("available"):
+        er = entrances_report
+        estimates.append(
+            f"건물 현관: 지역 보정 자료({er['file']}, 관찰 {er['observedAt']})의 1층 현관 상자 {er['drawn']}곳을 그림 — 자리는"
+            " 2D 일반 지도, 있음·상자 높이는 3D 모형 화면에서 확인·잼. 출입문은 상자 바깥 면 가운데로 추정한 위치·크기"
+            " (ADR-0023)" + (f". 벽에 붙지 않아 그리지 않은 {len(er['skipped'])}곳은 보고서 참고" if er["skipped"] else ""))
+    if signs_report.get("available"):
+        gr = signs_report
+        estimates.append(
+            f"건물 벽 글자: 지역 보정 자료({gr['file']}, 관찰 {gr['observedAt']})의 끝 벽 글자 {gr['drawn']}개를 근경에 그림 — 글자는"
+            " 3D 모형 화면에서 읽고 자리·높이·크기는 짚은 점으로 잼. 글꼴·색은 비슷하게 고른 것, 상표 그림·무늬는 그리지 않음."
+            f" 이 글자가 있는 {gr['autoLabelsReplaced']}동은 측벽 자동 동 번호를 쓰지 않음 (ADR-0023)"
+            + (f". 벽에 맞지 않아 그리지 않은 {len(gr['skipped'])}개는 보고서 참고" if gr["skipped"] else ""))
+    if sites is not None:
+        sr = sites.report()
+        estimates.append(
+            f"대지 바닥: 지역 보정 자료({sr['file']}, 관찰 {sr['observedAt']})의 대지(단지·학교·공원·운동장 등)"
+            f" {len(sr['sites'])}곳 윤곽 {sr['features']}개를 지면 그림에 칠함 — 면은 2D 일반 지도 연석선의 중심이나 화면에서"
+            " 짚은 모서리, 세부는 영상에서 잰 위치라 약 0.5 m 어긋날 수 있고, 주차 칸 선은 칸 너비로 나눈 추정, 색은 눈으로"
+            " 고른 대표색 (ADR-0023). 지형 높이는 바꾸지 않음"
+            + (f". 차량 출입구 {sr['byClass'].get('entrance', 0)}곳은 공공 도로 길가·보도 위로 단지 차로를 차도까지 잇고,"
+               f" 출입구 횡단보도 {sr['byClass'].get('crosswalk', 0)}곳은 화면에서 잰 면에 규격 일반값 줄무늬"
+               f"({P.crosswalk_stripe_m:g} m/{P.crosswalk_gap_m:g} m)를 그음" if sr["byClass"].get("entrance") else "")
+            + (". 놀이터·운동장·트랙·체육 코트 바닥은 관찰한 자리에 대표색으로 칠함 — 트랙·필드 크기는 화면에서 잰 중심·방향에"
+               " 경기장 규격 일반값을 맞춘 것" if any(sr["byClass"].get(c) for c in ("playground", "field", "track", "court"))
+               else ""))
     if contour_dem is not None:
         estimates.append("지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평")
         rh = dem_desc.get("roadHeights")
@@ -833,6 +949,9 @@ def build_region(
             "heightEstimatedFromFloors": est_floors,
             "heightAssumedOneFloor": height_kinds["assumed"],
             "facade": {"algorithm": FACADE_ALGORITHM, "styles": facade_kinds},
+            "roofForms": forms_report,
+            "entrances": entrances_report,
+            "wallSigns": signs_report,
             "register": register.report() if register else {"available": False,
                                                               "note": "건축물대장 표제부 없음 (tools/fetch-building-register.mjs)"},
             "withoutIdInSource": reader.counts["no_id"],
@@ -843,6 +962,7 @@ def build_region(
                 "items": sorted(reader.underground, key=lambda x: x["id"]),
             },
         },
+        "siteFeatures": {"available": True, **sites.report()} if sites is not None else {"available": False},
         "roads": {**roads_b.report(), "centerlineLayer": vw.layer_ids.get(centerline_role),
                   "carriagewayPolygons": len(vw.layers.get("carriageway", [])),
                   "sidewalkPolygons": len(vw.layers.get("sidewalk", [])),
