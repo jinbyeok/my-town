@@ -21,7 +21,7 @@
 | `regions/<id>/region.json` | 지역 설정. 지역마다 다른 내용은 지침이 아니라 여기에 |
 | `registers/` | 자료 대장, 라이선스 대장, 조사 기록, 제작 결과 보고, 제작 상태 |
 | `tools/` | 원자료 받기(사용자 PC에서 실행), 라이선스 검사 |
-| `data/raw`, `data/build` | 원자료와 산출물. Git에 올리지 않는다(원자료는 `manifest.json`만). 동별 원자료는 `data/raw/<시도>/<시군구>/<구>/<동>/`, 여러 동이 함께 쓰는 자료는 `data/raw/_shared/` (ADR-0024) |
+| `data/raw`, `data/build` | 원자료와 산출물. Git에 올리지 않는다(원자료는 `manifest.json`과 건축물대장 `title.json`만, ADR-0026). 동별 원자료는 `data/raw/<시도>/<시군구>/<구>/<동>/`, 여러 동이 함께 쓰는 자료는 `data/raw/_shared/` (ADR-0024) |
 
 ## 변경 전후에 반드시 실행
 

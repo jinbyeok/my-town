@@ -89,7 +89,7 @@ sources:
     uses:
       photoReference: 해당 없음
       viewer: 해당 없음
-      redistribution: 가능 (제한 없음) — 이용 조건 확인 후 확정
+      redistribution: 가능 (제한 없음) — 이용 조건 확인 후 확정. 받은 title.json 을 Git 저장소에 둔다(ADR-0026) — 저장소를 공개하면 재배포이므로 출처 표기를 지키고, 제한이 확인되면 지운다
 
   - id: me-landcover
     name: 환경부 세분류 토지피복지도 (1/5,000)

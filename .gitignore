@@ -20,6 +20,8 @@ __pycache__/
 data/raw/**/*
 !data/raw/**/
 !data/raw/**/manifest.json
+# 건축물대장 표제부는 예외로 올립니다 (ADR-0026)
+!data/raw/**/building-register/title.json
 data/build/
 data/cache/
 # 잠근 등고선 보관본 (ADR-0018). 잠금 기록 registers/contour-lock.json 만 Git에 둡니다
