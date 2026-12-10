@@ -24,7 +24,7 @@ import { xy5179ToLonLat } from './geo';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { TilesRenderer } from '3d-tiles-renderer';
 import type { BuildingInfo, FacilityInfo, RegionEntry, SearchEntry } from '@my-town/schema';
-import { applyFacade, createDigitAtlas, createFacadeUniforms, hasFacade, koreaHour, windowLitShare } from './facade';
+import { applyFacade, createFacadeUniforms, hasFacade } from './facade';
 import { createLightPoolMaterial } from './lightPool';
 import { buildingAt, facilityAt, FEATURE_ID_ATTRIBUTE, isRoadMarkings } from './picking';
 import { BusTracks, busInfo, type BusInfo, type BusSnapshot } from './buses';
@@ -147,7 +147,7 @@ export class MapView {
   /** 불러온 타일의 등기구 발광면·빛 원판 재질. 점등 상태가 바뀌면 함께 바꾼다 */
   private readonly lampMaterials = new Set<MeshStandardMaterial>();
   private readonly poolMaterials = new Set<MeshBasicMaterial>();
-  /** 건물 창 셰이더가 함께 쓰는 값 (ADR-0019). 가로등이 켜지면 창 불빛도 켠다 */
+  /** 건물 벽 셰이더(현관 출입문, ADR-0024)가 함께 쓰는 값. 가로등이 켜지면 로비 불빛도 켠다 */
   private readonly facadeUniforms = createFacadeUniforms();
   private lightsOn = false;
   private lighting: LightingState | null = null;
@@ -198,7 +198,6 @@ export class MapView {
     this.setupScene();
     this.busLayer = new BusLayer((x, z) => this.groundAt(x, z), () => this.sceneOrigin);
     this.scene.add(this.busLayer.group);
-    this.facadeUniforms.uDigits.value = createDigitAtlas();
     this.controls = this.setupControls();
 
     const open = release.manifest.regions.filter((r) => r.status === '공개');
@@ -258,9 +257,8 @@ export class MapView {
     const look = sceneLook(this.environment, lon, lat, now, this.weather?.cloud ?? 0);
     (this.scene.background as Color).copy(look.sky);
     (this.scene.fog as Fog).color.copy(look.sky);
-    // 건물 유리에 비치는 하늘과 밤에 켜진 창 비율 (ADR-0019, 연출)
+    // 현관 출입문 유리에 비치는 하늘 (ADR-0023, 연출)
     this.facadeUniforms.uSkyColor.value.copy(look.sky);
-    this.facadeUniforms.uWindowShare.value = windowLitShare(koreaHour(now));
     this.ambient.intensity = look.ambientIntensity;
     this.sun.intensity = look.sunIntensity;
     this.sun.color.set(look.sunColor);
@@ -313,7 +311,7 @@ export class MapView {
     this.lightsOn = on;
     for (const m of this.lampMaterials) this.styleLamp(m);
     for (const m of this.poolMaterials) m.visible = on;
-    this.facadeUniforms.uWindowLights.value = on ? 1 : 0;
+    this.facadeUniforms.uNightLights.value = on ? 1 : 0;
   }
 
   private styleLamp(m: MeshStandardMaterial): void {
@@ -395,7 +393,7 @@ export class MapView {
           for (const m of [node.material].flat()) {
             if ('map' in m && m.map instanceof Texture) m.map.anisotropy = anisotropy;
           }
-          // 벽 정점에 창 속성이 있는 건물은 셰이더로 창을 그린다 (ADR-0019)
+          // 벽 정점에 외관 속성이 있는 건물은 셰이더로 관찰한 현관 출입문만 그린다 (추정 창·동 번호는 그리지 않음, ADR-0024)
           if (hasFacade(node.geometry)) for (const m of [node.material].flat()) applyFacade(m, this.facadeUniforms);
         }
       });
@@ -564,7 +562,6 @@ export class MapView {
     el.removeEventListener('pointerdown', this.onPointerDown);
     el.removeEventListener('pointerup', this.onPointerUp);
     this.controls.dispose();
-    this.facadeUniforms.uDigits.value?.dispose();
     this.busLayer.dispose();
     this.stopMarkers.dispose();
     for (const l of this.layers) l.tiles.dispose();
