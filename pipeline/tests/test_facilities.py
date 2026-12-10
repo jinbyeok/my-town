@@ -162,7 +162,7 @@ def test_build_puts_owned_signals_in_a_facility_table(repo: Path):
             if node["name"] != "facilities":
                 continue
             ex = node["extras"]
-            assert ex["kind"] == "facilities" and ex["schemaVersion"] == 8
+            assert ex["kind"] == "facilities" and ex["schemaVersion"] == 9
             found += [f["id"] for f in ex["features"]]
             prim = doc["meshes"][node["mesh"]]["primitives"][0]
             assert "_FEATURE_ID_0" in prim["attributes"] and "COLOR_0" in prim["attributes"]

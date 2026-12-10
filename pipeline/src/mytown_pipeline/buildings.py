@@ -12,7 +12,8 @@
 
 창 배열 (ADR-0019): 층수 근거가 있는 건물은 용도로 양식을, 높이 ÷ 층수로 층고를, 양식(공동주택은 세대수)으로 창 간격을
 정한다. 벽 정점에 칸·층 단위 좌표(_WALL)와 외관 값(_FACADE)을 넣고, 웹앱 셰이더가 창을 그린다. 모두 추정값이다.
-긴 판상형 공동주택의 측벽에는 건물 동 명칭('101동')의 번호를 쓴다(_LABEL, 출처 이름).
+다만 지역 보정 자료에 창 배열(복도 쪽·뒷면·세대 벽기둥)을 관찰한 건물만 창을 남긴다(keep_observed_facades, ADR-0024).
+관찰하지 않은 건물은 창 없는 민 벽이고, 측벽 동 번호(_LABEL)는 쓰지 않는다.
 
 지붕 (ADR-0023): 기본은 평지붕. 지역 보정 자료에 관찰한 지붕 형태가 있는 건물만 경사 지붕을 만들고(roofs.py),
 외벽 윗선이 지붕면을 따른다. 건물 최고점(높이)은 그대로이고 처마 아래 층에만 창을 그린다.
@@ -59,7 +60,8 @@ USE_COLORS = {
 
 # 창 배열 (ADR-0019). 정점 속성 _FACADE 의 양식 번호 = 이 순서 + 1 (0 = 창 없음). 웹앱 셰이더와 같은 순서
 FACADE_STYLES = ("apartment", "house", "shop", "office", "generic")
-FACADE_ALGORITHM = "facade-v1"
+FACADE_ALGORITHM = "facade-v2"  # v2: 창 배열을 관찰한 건물만 창을 남긴다 (ADR-0024)
+UNOBSERVED_FACADE_NOTE = "창 배열을 관찰한 지역 보정 자료가 없어 창을 그리지 않음 (ADR-0024)"
 FACADE_BAY_M = {"apartment": 3.3, "house": 3.2, "shop": 3.0, "office": 1.6, "generic": 3.4}  # 목표 창 간격
 FLOOR_HEIGHT_RANGE_M = (2.4, 6.0)  # 높이 ÷ 층수를 이 범위로 제한해 층고로 쓴다
 APARTMENT_BAY_RANGE_M = (2.4, 4.5)  # 세대수로 계산한 공동주택 창 간격의 범위
@@ -178,6 +180,7 @@ class Facade:
     unit_m: float = 0.0  # 대장 세대수로 계산한 세대 폭 (공동주택, 없으면 0)
     unit_cells: int = 0  # 세대 폭을 나눈 창 칸 수
     piers: bool = False  # 발코니 면을 세대마다 벽기둥으로 나눔 (ADR-0023)
+    observed: bool = False  # 지역 보정 자료에 창 배열 관찰 기록이 있음 (ADR-0023). 없으면 창을 그리지 않는다 (ADR-0024)
 
     @property
     def style_id(self) -> int:
@@ -621,7 +624,7 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
         return {"available": False}
     by_key = {b.key: b for b in buildings}
     applied = {s: 0 for s in ROOF_SHAPES}
-    looks = {"corridor": 0, "colors": 0, "rear": 0, "piers": 0, "piersWithoutUnit": []}
+    looks = {"windows": 0, "corridor": 0, "colors": 0, "rear": 0, "piers": 0, "piersWithoutUnit": []}
     flat_fallback, not_found = [], []
     voids = {"applied": 0, "areaM2": 0.0, "skipped": []}
     for bid in sorted(forms.forms):
@@ -666,6 +669,9 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
             looks["colors"] += int("colors" in value)
             note += ", 외관(" + "·".join(k for k, on in (("복도 쪽", app.corridor), ("색", "colors" in value),
                                                        ("뒷면", app.rear), ("벽기둥", app.piers)) if on) +                     ") 관찰 (ADR-0023)"
+            if (app.corridor or app.rear or app.piers) and b.facade is not None:
+                b.facade = replace(b.facade, observed=True)  # 창 배열을 관찰한 건물만 창을 남긴다 (ADR-0024)
+                looks["windows"] += 1
             if (app.rear or app.piers) and b.facade is not None:
                 fac = b.facade
                 extra = []
@@ -696,6 +702,29 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
             "flatFallback": flat_fallback, "notInRegion": not_found}
 
 
+def keep_observed_facades(buildings: list[Building]) -> int:
+    """창은 지역 보정 자료에 창 배열 관찰 기록이 있는 건물에만 남긴다 (ADR-0024). 남긴 건물 수를 돌려준다.
+
+    관찰 기록(복도 쪽·뒷면·세대 벽기둥, ADR-0023)이 없는 건물은 층수·용도로 추정한 창을 그리지 않는다. 건물 정보
+    facade 는 '정보 없음'이 되고, 타일에 창 벽 값이 들어가지 않는다. 남긴 건물도 측벽 동 번호는 쓰지 않는다.
+    보정을 모두 적용한 뒤(apply_forms·apply_entrances·apply_signs) 부른다.
+    """
+    kept = 0
+    for b in buildings:
+        if b.facade is None:
+            continue
+        if not b.facade.observed:
+            b.facade = None
+            b.info["facade"] = {"value": None, "basis": "missing", "note": UNOBSERVED_FACADE_NOTE}
+            continue
+        kept += 1
+        if b.facade.label:
+            b.facade = replace(b.facade, label=0)
+            fv = b.info["facade"]
+            b.info["facade"] = {**fv, "value": {k: v for k, v in fv["value"].items() if k != "sideLabel"}}
+    return kept
+
+
 def _facade_under_eave(fac: Facade, val: dict, info: dict, eave_h: float) -> tuple[Facade, dict]:
     """경사 지붕 건물의 창: 층고 = 처마 높이 ÷ 층수 (건물 높이에 지붕 높이가 들어 있으므로)."""
     floors = info["floors"]["value"]
@@ -711,7 +740,7 @@ def _facade_under_eave(fac: Facade, val: dict, info: dict, eave_h: float) -> tup
 def buildings_primitive(buildings: list[Building], material: int, simplify: float = 0.0,
                         facade: bool = True) -> Primitive | None:
     """건물 메시. facade 이면 창 속성 _WALL·_FACADE 를 넣는다 (ADR-0019, 창이 보이지 않는 원경은 False)."""
-    facade = facade and any(b.facade is not None for b in buildings)
+    facade = facade and any(b.facade is not None or b.entrances for b in buildings)
     pos, nor, col, fid, idx, walls, codes, labels = [], [], [], [], [], [], [], []
     offset = 0
     for i, b in enumerate(buildings):

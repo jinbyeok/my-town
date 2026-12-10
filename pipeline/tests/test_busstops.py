@@ -187,7 +187,7 @@ def _stop_features(result) -> list[dict]:
         for node in read_glb_json(path.read_bytes())["nodes"]:
             ex = node.get("extras") or {}
             if ex.get("kind") == "facilities":
-                assert ex["schemaVersion"] == 8
+                assert ex["schemaVersion"] == 9
                 out += [f for f in ex["features"] if f["kind"] == "busStop"]
     return out
 

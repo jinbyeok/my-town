@@ -34,7 +34,7 @@ import shapely
 
 from . import GUIDE_VERSION, PIPELINE_VERSION
 from .buildings import (FACADE_ALGORITHM, FACADE_STYLES, BuildingReader, apply_forms, buildings_primitive,
-                        footprints_union)
+                        footprints_union, keep_observed_facades)
 from .busstops import SOURCE_ID as STOPS_SOURCE_ID, BusStops, BusStopSource, StopData, stop_assembly
 from .config import Region
 from .crs import HORIZONTAL, VERTICAL, to_local, xy5179_to_lonlat
@@ -63,7 +63,9 @@ from .underground import OFFSET_DEPTH_M, OFFSET_MIN_WIDTH_M, OFFSET_WIDE_M, Unde
 # 8: 건물 정보 entrances(현관 문 위치)와 _FACADE 벽 종류 4(현관 상자) (ADR-0023), 같은 버전에 form 의 rear·balconyPiers,
 #    _FACADE 벽 종류 5(계단실 기둥)·창 벽 넷째 값 2 이상(세대 벽기둥) (ADR-0023), 건물 정보 wallSigns 와 근경 wallSigns 노드
 #    (ADR-0023)
-SCHEMA_VERSION = 8
+# 9: 창 배열을 관찰한 건물만 _FACADE 창 벽 값(벽 종류 1·3·5, 세대 벽기둥)을 넣고, 나머지 건물 정보 facade 는 missing.
+#    측벽 동 번호(_LABEL·sideLabel)는 넣지 않는다 (ADR-0024)
+SCHEMA_VERSION = 9
 
 # 노면표시 노드의 근거 (ADR-0011). 웹앱은 kind 로 노면표시를 알아보고(그림자·겹침 처리), 근거는 보고서와 같다.
 MARKINGS_EXTRAS = {
@@ -305,7 +307,7 @@ def build_region(
 ) -> BuildResult:
     P = region.params
     T = P.tile_size_m
-    raw_dir = region.raw_dir(raw_root)  # data/raw/<시도>/<시군구>/<구>/<동> (ADR-0024)
+    raw_dir = region.raw_dir(raw_root)  # data/raw/<시도>/<시군구>/<구>/<동> (ADR-0025)
     if not raw_dir.exists() and (raw_root / region.id).is_dir():
         raise FileNotFoundError(f"{region.id}: 원자료가 예전 위치({raw_root / region.id})에 있습니다. "
                                 "python -m mytown_pipeline migrate-raw 로 행정구역 단계 폴더로 옮겨 주세요.")
@@ -432,6 +434,7 @@ def build_region(
     forms_report = apply_forms(buildings, forms, origin)
     entrances_report = apply_entrances(buildings, entrances, origin, sample_local)
     signs_report = apply_signs(buildings, signs, origin, sample_local)
+    keep_observed_facades(all_buildings)  # 창 배열을 관찰한 건물만 창을 남긴다 (ADR-0024). 이웃 동 건물 포함
     nearby = [b for b in all_buildings if b.footprint.intersects(near)]
 
     # 지하 도로 (ADR-0015): 터널·지하차도 안의 도로 자료는 지면에 그리지 않는다
@@ -859,9 +862,9 @@ def build_region(
         facade_kinds[b.facade.style if b.facade is not None else "none"] += 1
     if len(buildings) > facade_kinds["none"]:
         estimates.append(
-            f"건물 창 배열: {len(buildings) - facade_kinds['none']}동에 층수(높이 ÷ 층수 = 층고)·주용도로 양식과 창 간격을"
-            " 추정해 그림, 공동주택은 대장 세대수로 간격 계산 (ADR-0019) — 실제 창 배열·발코니·외장재와 다르며 영상 대조 전."
-            f" 층수 정보가 없거나 창을 그리지 않는 용도 {facade_kinds['none']}동은 민 벽")
+            f"건물 창 배열: 지역 보정 자료로 창 배열을 관찰한 {len(buildings) - facade_kinds['none']}동만 창을 그림."
+            " 층고(높이 ÷ 층수)·양식(주용도)·창 간격(공동주택은 대장 세대수)은 추정 (ADR-0019·0023)."
+            f" 관찰하지 않은 {facade_kinds['none']}동은 창 없는 민 벽 (ADR-0024)")
     if forms_report.get("available"):
         sloped = sum(v for k, v in forms_report["applied"].items() if k != "flat")
         estimates.append(
