@@ -13,8 +13,10 @@
  * 8: 건물 정보 entrances 에 관찰한 현관 출입문 위치, 정점 속성 _FACADE 벽 종류 4(현관 상자, 넷째 값 1 = 출입문 면) — ADR-0023.
  *    같은 버전(배포 전)에 form 의 rear·balconyPiers, _FACADE 벽 종류 5(계단실 기둥)와 창 벽 넷째 값 2 이상(세대 벽기둥) — ADR-0023,
  *    건물 정보 wallSigns 와 근경 타일의 벽 글자 노드(kind 'wallSigns', WallSignsExtras) — ADR-0023
+ * 9: 정점 속성 _FACADE 의 창 벽 값(벽 종류 1·3·5, 세대 벽기둥)은 지역 보정 자료로 창 배열을 관찰한 건물에만 넣는다. 나머지
+ *    건물은 창 없는 민 벽이고 건물 정보 facade 가 missing. 측벽 동 번호(_LABEL, facade.sideLabel)는 넣지 않는다 — ADR-0024
  */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /** 값의 근거 (FR-05-3). 출처 값, 계산·판단으로 정한 추정값, 정보 없음을 구별한다. */
 export type Basis = 'source' | 'estimated' | 'missing';
@@ -43,7 +45,10 @@ export interface BuildingInfo {
    * 건물만 추정값(estimated, ADR-0023)으로 채우고, 없으면 null(missing)
    */
   entrances: Valued<[number, number, number][]>;
-  /** 창 배열 (ADR-0019). 층수·용도로 계산한 추정값. 형식 버전 3 이하 타일에는 없다 */
+  /**
+   * 창 배열 (ADR-0019). 층수·용도로 계산한 추정값. 형식 버전 9부터는 지역 보정 자료로 창 배열을 관찰한(ADR-0023) 건물만 값이
+   * 있고, 나머지는 창을 그리지 않아 missing 이다 (ADR-0024). 형식 버전 3 이하 타일에는 없다
+   */
   facade?: Valued<FacadeInfo>;
   /**
    * 관찰한 끝 벽 글자 (ADR-0023): 단지 이름·동 번호·시공사 이름 등 그린 글자열. 지역 보정 자료에 관찰 기록이 있는 건물만
@@ -98,7 +103,7 @@ export interface FacadeInfo {
   bayM: number;
   /** 1층 상점 유리면 */
   storefront: boolean;
-  /** 측벽에 쓴 동 번호. 건물 동 명칭(출처 값, 예: '101동')에서 — 긴 판상형 공동주택만 */
+  /** 측벽에 쓴 동 번호. 건물 동 명칭(출처 값, 예: '101동')에서 — 긴 판상형 공동주택만. 형식 버전 9부터 쓰지 않는다 (ADR-0024) */
   sideLabel?: number;
 }
 

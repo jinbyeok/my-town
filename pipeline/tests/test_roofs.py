@@ -110,6 +110,7 @@ def test_apply_forms_sets_info_windows_and_report():
     assert a.info["heightM"]["value"] == 12.0 and a.top_z == 12.0, "높이는 바꾸지 않음"
     # 처마 9.6 m ÷ 3층 = 층고 3.2 m, 창은 처마 아래 3개 층
     assert a.facade.floor_h == 3.2 and a.facade.floors == 3
+    assert not a.facade.observed, "지붕만 관찰한 건물은 창 배열 관찰이 아님 (ADR-0024)"
     assert a.info["facade"]["value"]["floorHeightM"] == 3.2 and "처마" in a.info["facade"]["note"]
     assert b.info["form"]["value"] == {"roof": "flat", "riseM": 0.0}
     assert c.info["form"]["value"] == {"roof": "flat", "riseM": 0.0} and "평지붕으로 그림" in c.info["form"]["note"]
@@ -185,9 +186,10 @@ def test_apply_forms_corridor_walls_and_colors():
     a, b = out["A"], out["B"]
     app = Appearance(corridor="north", wall=(230, 227, 220), roof=(154, 84, 70), roof_top=(116, 134, 94))
     rep = apply_forms([a, b], _forms(A=RoofForm("pitched-band", appearance=app), B=RoofForm("flat")))
-    assert a.facade.corridor == (0.0, 1.0)
-    assert b.facade is None or b.facade.corridor is None
-    assert rep["appearance"] == {"corridor": 1, "colors": 1, "rear": 0, "piers": 0, "piersWithoutUnit": []}
+    assert a.facade.corridor == (0.0, 1.0) and a.facade.observed
+    assert b.facade is None or (b.facade.corridor is None and not b.facade.observed)
+    assert rep["appearance"] == {"windows": 1, "corridor": 1, "colors": 1, "rear": 0, "piers": 0,
+                                 "piersWithoutUnit": []}
     assert a.info["form"]["value"]["corridor"] == "north" and a.info["form"]["value"]["colors"]["roofTop"] == "#74865e"
     assert "외관(복도 쪽·색)" in a.info["form"]["note"] and "복도식" in a.info["facade"]["note"]
     assert "corridor" not in b.info["form"]["value"]
@@ -269,7 +271,7 @@ def test_rear_and_balcony_piers(tmp_path):
                  base_z=0.0, top_z=28.0, color=(200, 200, 200), facade=fac)
     rep = apply_forms([b], _forms(A=RoofForm("flat", appearance=Appearance(rear="north", piers=True))))
     assert rep["appearance"]["rear"] == 1 and rep["appearance"]["piers"] == 1
-    assert b.facade.rear == (0.0, 1.0) and b.facade.piers
+    assert b.facade.rear == (0.0, 1.0) and b.facade.piers and b.facade.observed
     assert b.info["form"]["value"]["rear"] == "north" and b.info["form"]["value"]["balconyPiers"] is True
     prim = buildings_primitive([b], material=0)
     code, wall, pos, nor = prim.attributes["_FACADE"], prim.attributes["_WALL"], prim.positions, prim.normals

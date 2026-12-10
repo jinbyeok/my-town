@@ -23,7 +23,8 @@ from .crs import HORIZONTAL, VERTICAL
 # 7: form 의 복도 쪽·색과 _FACADE 벽 종류 3(복도 띠) (ADR-0023),
 # 8: 건물 정보 entrances(현관 문 위치)와 _FACADE 벽 종류 4(현관 상자) (ADR-0023), 같은 버전에 form 의 rear·balconyPiers,
 #    _FACADE 벽 종류 5(계단실 기둥)·창 벽 넷째 값 2 이상(세대 벽기둥) (ADR-0023)
-SCHEMA_VERSION = 8
+# 9: 창 배열을 관찰한 건물만 창 벽 값, 측벽 동 번호 없음 (ADR-0024)
+SCHEMA_VERSION = 9
 
 
 def _json_bytes(obj) -> bytes:

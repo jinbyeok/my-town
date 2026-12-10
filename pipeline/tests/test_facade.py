@@ -1,15 +1,19 @@
-"""건물 창 배열 추정과 벽 속성 (ADR-0019)."""
+"""건물 창 배열 추정과 벽 속성 (ADR-0019). 창은 창 배열을 관찰한 건물에만 남긴다 (ADR-0024)."""
 
 from __future__ import annotations
 
+import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import shapely
 
-from mytown_pipeline.buildings import BuildingReader, buildings_primitive, dong_number, facade_style
+from mytown_pipeline.buildings import (UNOBSERVED_FACADE_NOTE, WALL_WINDOWS, Building, BuildingReader, Facade,
+                                       buildings_primitive, dong_number, facade_style, keep_observed_facades)
 from mytown_pipeline.gltf import Material, Node, build_glb, read_glb_json
 from mytown_pipeline.register import Record, RegisterIndex
+from mytown_pipeline.roofs import FORMS_FILE
 from mytown_pipeline.sources import Feature
 
 from .test_build import _build, _tiles
@@ -135,20 +139,72 @@ def test_glb_writes_application_attributes():
     assert wall["count"] == code["count"] == doc["accessors"][attrs["POSITION"]]["count"]
 
 
-def test_build_puts_window_attributes_only_in_near_and_mid_tiles(repo: Path):
-    result = _build(repo)
+def test_keep_observed_facades_drops_estimated_windows_and_side_labels():
+    """관찰 기록이 없는 건물은 창을 지우고 facade 를 missing 으로, 관찰한 건물은 창을 남기되 측벽 동 번호는 쓰지 않는다."""
+    fac = Facade(style="apartment", floors=10, floor_h=2.8, bay=3.0, storefront=False, ground_z=0.0,
+                 slab_axis=(1.0, 0.0), label=101)
 
-    def facade_nodes(paths):
-        found = []
-        for path in paths:
-            doc = read_glb_json(path.read_bytes())
-            for node in doc["nodes"]:
-                if node["name"].startswith("buildings"):
-                    found.append("_FACADE" in doc["meshes"][node["mesh"]]["primitives"][0]["attributes"])
-        return found
+    def make(key, x, facade, value):
+        return Building(key=key, footprint=shapely.box(x, 0, x + 30, 10), base_z=0.0, top_z=28.0, color=(200, 200, 200),
+                        info={"id": key, "facade": value}, facade=facade)
 
-    assert any(facade_nodes(_tiles(result))), "근경 건물에 창 속성"
-    assert facade_nodes([result.build_dir / "root.glb", result.build_dir / "far.glb"]) in ([], [False], [False, False])
+    seen = make("S", 0, replace(fac, observed=True),
+                {"value": {"style": "apartment", "sideLabel": 101}, "basis": "estimated", "note": "n"})
+    guess = make("G", 50, fac, {"value": {"style": "apartment", "sideLabel": 101}, "basis": "estimated"})
+    none = make("N", 100, None, {"value": None, "basis": "missing", "note": "층수 정보 없음"})
+    assert keep_observed_facades([seen, guess, none]) == 1
+    assert guess.facade is None and guess.info["facade"] == {"value": None, "basis": "missing",
+                                                            "note": UNOBSERVED_FACADE_NOTE}
+    assert none.info["facade"]["note"] == "층수 정보 없음", "층수 근거가 없던 건물은 그 까닭 그대로"
+    assert seen.facade.label == 0 and seen.info["facade"] == {"value": {"style": "apartment"}, "basis": "estimated",
+                                                              "note": "n"}
+    prim = buildings_primitive([seen, guess, none], 0)
+    code, fid = prim.attributes["_FACADE"], prim.feature_ids
+    assert (code[fid == 0, 2] == WALL_WINDOWS).any(), "관찰한 건물은 창 벽"
+    assert not code[fid != 0].any(), "나머지는 민 벽"
+    assert "_LABEL" not in prim.attributes
+    assert buildings_primitive([guess, none], 0).attributes is None, "창을 그릴 건물이 없는 타일엔 속성이 없다"
+
+
+def _facade_nodes(paths):
+    found = []
+    for path in paths:
+        doc = read_glb_json(path.read_bytes())
+        for node in doc["nodes"]:
+            if node["name"].startswith("buildings"):
+                found.append("_FACADE" in doc["meshes"][node["mesh"]]["primitives"][0]["attributes"])
+    return found
+
+
+def _infos(result):
+    feats = {}
+    for path in _tiles(result):
+        for node in read_glb_json(path.read_bytes())["nodes"]:
+            if node.get("extras", {}).get("kind") == "buildings":
+                feats.update({f["id"]: f for f in node["extras"]["features"]})
+    return feats
+
+
+def test_build_draws_windows_only_on_observed_buildings(repo: Path):
+    """보정 자료에 창 배열 관찰(복도 쪽·뒷면·세대 벽기둥)이 있는 건물만 창 속성을 넣는다 (ADR-0024). 근경·중간 타일에만."""
+    plain = _build(repo, out="plain")
+    assert not any(_facade_nodes(_tiles(plain))), "관찰 자료가 없으면 어느 타일에도 창 속성이 없다"
+    feats = _infos(plain)
+    assert feats["B2"]["facade"] == {"value": None, "basis": "missing", "note": UNOBSERVED_FACADE_NOTE}
+    assert feats["B1"]["facade"]["note"] == "층수 정보 없음"
+    assert not any("창 배열" in e for e in plain.report["estimates"])
+
+    path = repo / "regions" / "test-dong" / FORMS_FILE
+    path.parent.mkdir()
+    path.write_text(json.dumps({"kind": "building-forms", "source": "test-viewer", "observedAt": "2026-12-10",
+                                "basis": "estimated", "items": [{"id": "B2", "roof": "flat", "rear": "north"}]}),
+                    encoding="utf-8")
+    result = _build(repo, out="seen")
+    assert any(_facade_nodes(_tiles(result))), "근경 건물에 창 속성"
+    assert _facade_nodes([result.build_dir / "root.glb", result.build_dir / "far.glb"]) in ([], [False], [False, False])
+    feats = _infos(result)
+    assert feats["B2"]["facade"]["basis"] == "estimated" and "뒷면" in feats["B2"]["facade"]["note"]
     styles = result.report["buildings"]["facade"]["styles"]
-    assert sum(styles.values()) == result.report["buildings"]["inRegion"]
-    assert any("창 배열" in e for e in result.report["estimates"])
+    assert sum(styles.values()) == result.report["buildings"]["inRegion"] and styles["none"] == sum(styles.values()) - 1
+    assert result.report["buildings"]["roofForms"]["appearance"]["windows"] == 1
+    assert any("창 배열을 관찰한 1동만" in e for e in result.report["estimates"])

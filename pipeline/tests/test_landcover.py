@@ -17,7 +17,7 @@ from mytown_pipeline.config import load_region
 from mytown_pipeline.groundtex import COLORS, LANDCOVER_COLORS, render_ground
 from mytown_pipeline.landcover import LandcoverSource
 
-from .conftest import X0, Y0
+from .conftest import TEST_RAW, X0, Y0
 
 TO_5186 = Transformer.from_crs("EPSG:5179", "EPSG:5186", always_xy=True)
 
@@ -147,7 +147,7 @@ def _add_vworld_layers(repo: Path) -> None:
 
     from .conftest import fc, poly_feature, square
 
-    vdir = repo / "data" / "raw" / "test-dong" / "vworld"
+    vdir = repo / TEST_RAW / "vworld"
     files = {  # 속성 이름·값은 실제 성남시 자료(2026-12-02 받음)의 형식을 따른다
         "LT_C_FSDIFRSTS.geojson": ("forest", "LT_C_FSDIFRSTS", [
             poly_feature(square(X0 + 200, Y0 + 150, 200, 150), {"toyanghyun": "B₂", "name": "갈색약건산림토양"}),
@@ -177,7 +177,7 @@ def test_vworld_layers_stand_in_without_landcover_map(repo: Path):
     from mytown_pipeline.sources import load_vworld
 
     _add_vworld_layers(repo)
-    vw = load_vworld(repo / "data" / "raw" / "test-dong")
+    vw = load_vworld(repo / TEST_RAW)
     lc = landcover_from_vworld(vw.layers)
     assert set(lc.classes) == {"forest_mixed", "field", "grass_artificial", "grass_natural", "paved"}
     forest, park, parking = lc.classes["forest_mixed"], lc.classes["grass_artificial"], lc.classes["paved"]

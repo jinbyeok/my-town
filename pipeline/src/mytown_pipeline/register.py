@@ -10,7 +10,7 @@
 2. 필지 1:1: 남은 도형과 남은 대장 건물이 하나씩이고 건축면적이 도형 면적과 3배 넘게 다르지 않음 → 출처 값
 3. 건축면적 대조: 남은 것끼리 면적비가 가장 가까운 쌍부터(2배 이내) → 연결이 추정이므로 추정값
 
-대장 폴더(`data/raw/<동>/building-register`)는 조회한 법정동 코드로 찾으므로 이웃 동 건물도 그 동의 대장으로
+대장 폴더(`data/raw/<시도>/<시군구>/<구>/<동>/building-register`, ADR-0025)는 조회한 법정동 코드로 찾으므로 이웃 동 건물도 그 동의 대장으로
 잇는다. 건물관리번호의 법정동 코드로 받은 대장이 없으면(예: 중앙동 건물이 옛 코드 41133102를 씀) 제작하는 동의
 대장에서 같은 지번을 찾는다. 짝을 못 찾은 건물은 브이월드 층수 → 1층 가정 순으로 그대로 둔다.
 """
@@ -22,6 +22,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .config import find_raw
 from .sources import sha256_file
 
 REGISTER_DIR = "building-register"
@@ -232,20 +233,19 @@ def _records(items: list[dict]) -> list[Record]:
 
 
 class BuildingRegister:
-    """data/raw/*/building-register 폴더를 조회한 법정동 코드(10자리)로 찾는다."""
+    """원자료의 동별 building-register 폴더를 조회한 법정동 코드(10자리)로 찾는다."""
 
     def __init__(self, raw_root: Path):
         self.dirs: dict[str, Path] = {}
-        if not raw_root.exists():
-            return
-        for d in sorted(p for p in raw_root.iterdir() if p.is_dir()):
-            mpath = d / REGISTER_DIR / "manifest.json"
-            if not (mpath.exists() and (d / REGISTER_DIR / "title.json").exists()):
+        self.ids: dict[str, str] = {}  # 법정동 코드 → 받은 동의 지역 ID (입력 해시 이름, 폴더 위치와 무관)
+        for rid, d in find_raw(raw_root, REGISTER_DIR):
+            if not (d / "title.json").exists():
                 continue
-            q = json.loads(mpath.read_text(encoding="utf-8")).get("query", {})
+            q = json.loads((d / "manifest.json").read_text(encoding="utf-8")).get("query", {})
             code = _text(q.get("sigunguCd")) + _text(q.get("bjdongCd"))
-            if len(code) == 10:
-                self.dirs.setdefault(code, d / REGISTER_DIR)
+            if len(code) == 10 and code not in self.dirs:
+                self.dirs[code] = d
+                self.ids[code] = rid
 
     def load(self, codes, fallback: str | None = None) -> RegisterIndex:
         """codes: 건물관리번호의 법정동 코드(10자리). fallback: 제작하는 동의 코드(10자리)."""
@@ -262,7 +262,7 @@ class BuildingRegister:
             recs = _records(items)
             for r in recs:
                 idx.by_pnu.setdefault(r.pnu, []).append(r)
-            name = f"{REGISTER_DIR}/{d.parent.name}/title.json"
+            name = f"{REGISTER_DIR}/{self.ids[code]}/title.json"
             idx.file_hashes[name] = sha256_file(title)
             idx.files.append({"name": name, "code": code, "rows": len(items), "linkable": len(recs),
                               "totalCount": manifest.get("totalCount"), "fetchedAt": manifest.get("fetchedAt"),

@@ -128,11 +128,50 @@ class Region:
     def config_text(self) -> str:
         return (self.directory / "region.json").read_text(encoding="utf-8")
 
+    def raw_dir(self, raw_root: Path) -> Path:
+        """이 동의 원자료 폴더: <raw_root>/<시도>/<시군구>/<구>/<읍면동> — region.json 의 parents·name 그대로 (ADR-0025)."""
+        return Path(raw_root).joinpath(*(raw_part(p, self.id) for p in (*self.parents, self.name)))
+
+
+# 원자료 폴더 이름으로 쓸 수 없는 글자 (Windows 파일 이름 금지 문자 포함)
+_BAD_PART_CHARS = set('/\\:*?"<>|')
+
+
+def raw_part(value: str, region_id: str) -> str:
+    """행정구역 이름 하나를 원자료 폴더 이름으로. '_' 로 시작하는 이름은 공용 폴더(_shared·_batch) 몫이라 쓰지 않는다."""
+    s = str(value)
+    if not s or s != s.strip() or s in (".", "..") or s.startswith("_") or _BAD_PART_CHARS & set(s):
+        raise ValueError(f"{region_id}: 원자료 폴더 이름으로 쓸 수 없는 행정구역 이름입니다: {value!r}")
+    return s
+
+
+def find_raw(raw_root: Path, kind: str) -> list[tuple[str, Path]]:
+    """받은 동마다 (지역 ID, <동 폴더>/<kind>) — 지역 ID 순. kind 는 'vworld'·'building-register' 같은 자료 폴더.
+
+    동 폴더는 깊이와 상관없이 <kind>/manifest.json 이 있는 곳이다. 지역 ID 는 그 manifest 의 region(없으면 동 폴더 이름)이라
+    폴더를 어디에 두든 입력 해시·색인 열쇠가 같다. 맨 위의 '_' 폴더(_shared·_batch)는 동 폴더가 아니다.
+    """
+    out: list[tuple[str, Path]] = []
+    if not raw_root.exists():
+        return out
+    for top in sorted(p for p in raw_root.iterdir() if p.is_dir() and not p.name.startswith("_")):
+        for mp in top.rglob(f"{kind}/manifest.json"):
+            rid = json.loads(mp.read_text(encoding="utf-8")).get("region") or mp.parent.parent.name
+            out.append((str(rid), mp.parent))
+    out.sort(key=lambda e: (e[0], e[1].as_posix()))
+    dup = sorted({rid for (rid, _), (nxt, _) in zip(out, out[1:]) if rid == nxt})
+    if dup:
+        where = ", ".join(d.relative_to(raw_root).as_posix() for rid, d in out if rid in dup)
+        raise ValueError(f"같은 지역의 원자료({kind})가 여러 곳에 있습니다: {where}. 하나만 남겨 주세요.")
+    return out
+
 
 def load_region(directory: str | Path) -> Region:
     directory = Path(directory)
     raw = json.loads((directory / "region.json").read_text(encoding="utf-8"))
     params = BuildParams(**raw.get("buildParams", {}))
+    for part in (*raw["parents"], raw["name"]):
+        raw_part(part, raw["id"])
     return Region(
         id=raw["id"],
         name=raw["name"],

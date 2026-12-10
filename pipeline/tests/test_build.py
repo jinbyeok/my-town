@@ -14,7 +14,7 @@ from mytown_pipeline.gltf import read_glb_json
 from mytown_pipeline.release import assemble_release
 from mytown_pipeline.sources import Dem
 
-from .conftest import X0, Y0
+from .conftest import TEST_RAW, X0, Y0
 
 
 def _build(repo: Path, out: str = "out", region_id: str = "test-dong", **kw):
@@ -258,7 +258,7 @@ def test_mid_levels_keep_buildings_of_their_detail_tiles(repo: Path):
 
 
 def test_missing_dem_needs_explicit_flag(repo: Path):
-    for p in (repo / "data" / "raw" / "test-dong" / "ngii-dem").iterdir():
+    for p in (repo / TEST_RAW / "ngii-dem").iterdir():
         p.unlink()
     with pytest.raises(FileNotFoundError):
         _build(repo)
@@ -269,7 +269,7 @@ def test_missing_dem_needs_explicit_flag(repo: Path):
 
 
 def test_dem_bilinear_sampling(repo: Path):
-    dem = Dem.from_directory(repo / "data" / "raw" / "test-dong" / "ngii-dem")
+    dem = Dem.from_directory(repo / TEST_RAW / "ngii-dem")
     x = np.array([X0 + 12.3, X0 + 301.7])
     y = np.array([Y0 + 45.1, Y0 + 222.2])
     expected = 80.0 + 0.05 * (x - X0) + 0.02 * (y - Y0)
@@ -295,7 +295,7 @@ def test_wfs_layer_in_3857_is_reprojected(repo: Path):
     """WFS로 받은 EPSG:3857 레이어(차도구간)도 지역 좌표로 맞게 들어온다."""
     from pyproj import Transformer
 
-    vdir = repo / "data" / "raw" / "test-dong" / "vworld"
+    vdir = repo / TEST_RAW / "vworld"
     tr = Transformer.from_crs("EPSG:5179", "EPSG:3857", always_xy=True)
     ring = [[X0 + 100, Y0 + 90], [X0 + 300, Y0 + 90], [X0 + 300, Y0 + 110], [X0 + 100, Y0 + 110], [X0 + 100, Y0 + 90]]
     xs, ys = tr.transform([p[0] for p in ring], [p[1] for p in ring])
@@ -309,7 +309,7 @@ def test_wfs_layer_in_3857_is_reprojected(repo: Path):
 
     from mytown_pipeline.sources import load_vworld
 
-    data = load_vworld(repo / "data" / "raw" / "test-dong")
+    data = load_vworld(repo / TEST_RAW)
     poly = data.layers["carriageway"][0].geom
     assert abs(poly.bounds[0] - (X0 + 100)) < 0.01 and abs(poly.bounds[3] - (Y0 + 110)) < 0.01
     result = _build(repo)

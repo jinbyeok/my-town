@@ -9,6 +9,7 @@
   python -m mytown_pipeline index-safetydata                                  전국 가로등·보안등 색인 (받은 뒤 한 번)
   python -m mytown_pipeline build   --region … --bus-stops none             버스 정류소 없이 (기본: 받은 동에 놓음, ADR-0020)
   python -m mytown_pipeline contour-lock                                      제작 상태의 등고선 잠그기 (운영자 승인 뒤에만, ADR-0018)
+  python -m mytown_pipeline migrate-raw                                       원자료를 data/raw/<시도>/<시군구>/<구>/<동>/ 로 옮기기 (ADR-0025)
   python -m mytown_pipeline verify
 """
 
@@ -119,11 +120,53 @@ def _bus_stops(root: Path, args):
 def cmd_survey(args) -> int:
     root = _repo_root()
     region = load_region(resolve_region(root, args.region))
-    result = survey_region(root, root / args.raw / region.id)
+    result = survey_region(root, root / args.raw, region)
     out = root / "registers" / "surveys" / f"{region.id}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"조사 기록: {out.relative_to(root)} ({len(result['items'])}개 자료)")
+    return 0
+
+
+def cmd_migrate_raw(args) -> int:
+    """예전 구조(data/raw/<지역 ID>/)의 동 폴더를 행정구역 단계 폴더(data/raw/<시도>/<시군구>/<구>/<동>/)로 옮긴다 (ADR-0025).
+
+    같은 드라이브 안에서 이름만 바꾸므로 파일 내용·시각이 그대로이고, 입력 해시·색인 열쇠는 지역 ID 로 정해진다.
+    여러 번 실행해도 된다(이미 옮긴 동은 건너뜀). 옮길 곳에 같은 내용의 파일이 이미 있으면(Git 이 추적하는 manifest.json 을
+    pull 이 먼저 옮겨 둔 경우) 합치고, 내용이 다른 파일이 있으면 아무것도 옮기지 않고 멈춘다.
+    """
+    root = _repo_root()
+    raw_root = root / args.raw
+    plans = []
+    for cfg in sorted((root / "regions").glob("*/region.json")):
+        region = load_region(cfg.parent)
+        src, dst = raw_root / region.id, region.raw_dir(raw_root)
+        if not src.is_dir() or src == dst:
+            continue
+        files = sorted(p for p in src.rglob("*") if p.is_file())
+        clash = [p.relative_to(src).as_posix() for p in files
+                 if (dst / p.relative_to(src)).exists() and (dst / p.relative_to(src)).read_bytes() != p.read_bytes()]
+        if clash:
+            raise SystemExit(f"{region.id}: 옮길 곳({dst.relative_to(root).as_posix()})에 내용이 다른 파일이 있습니다: "
+                             f"{', '.join(clash[:5])}. 어느 쪽을 남길지 정한 뒤 다시 실행해 주세요. 아무것도 옮기지 않았습니다.")
+        plans.append((src, dst, files))
+    for src, dst, files in plans:
+        if not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            src.rename(dst)
+        else:
+            for p in files:
+                t = dst / p.relative_to(src)
+                if t.exists():
+                    p.unlink()  # 같은 내용 (위에서 확인)
+                else:
+                    t.parent.mkdir(parents=True, exist_ok=True)
+                    p.rename(t)
+            for d in sorted((p for p in src.rglob("*") if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
+                d.rmdir()
+            src.rmdir()
+        print(f"{src.relative_to(root).as_posix()} → {dst.relative_to(root).as_posix()}")
+    print(f"옮긴 동 {len(plans)}개")
     return 0
 
 
@@ -154,9 +197,14 @@ def resolve_region(root: Path, name: str) -> Path:
 
 def _targets(root: Path, args) -> list[Path]:
     if args.all:
-        dirs = [p.parent for p in sorted((root / "regions").glob("*/region.json"))]
-        ready = [d for d in dirs if (root / args.raw / d.name / "vworld" / "manifest.json").exists()]
-        return ready
+        raw_root = root / args.raw
+        regions = [load_region(p.parent) for p in sorted((root / "regions").glob("*/region.json"))]
+        old = [r.id for r in regions
+               if r.raw_dir(raw_root) != raw_root / r.id and (raw_root / r.id / "vworld" / "manifest.json").exists()]
+        if old:
+            raise SystemExit(f"원자료가 예전 위치(data/raw/<지역 ID>/)에 있는 동이 {len(old)}개 있습니다(예: {old[0]}). "
+                             "python -m mytown_pipeline migrate-raw 로 행정구역 단계 폴더로 옮긴 뒤 다시 실행해 주세요.")
+        return [r.directory for r in regions if (r.raw_dir(raw_root) / "vworld" / "manifest.json").exists()]
     if not args.region:
         raise SystemExit("--region 또는 --all 이 필요합니다.")
     return [resolve_region(root, r) for r in args.region]
@@ -496,6 +544,10 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--cache", default="data/cache")
     sc.add_argument("--replace", action="store_true", help="이미 잠근 등고선을 바꿔 다시 잠그기 (운영자 승인 필요)")
     sc.set_defaults(fn=cmd_contour_lock)
+
+    sm = sub.add_parser("migrate-raw", help="예전 구조(data/raw/<지역 ID>/)의 원자료를 행정구역 단계 폴더로 옮긴다 (ADR-0025)")
+    sm.add_argument("--raw", default="data/raw")
+    sm.set_defaults(fn=cmd_migrate_raw)
 
     sv = sub.add_parser("verify")
     sv.add_argument("--out", default="data/build/tiles")

@@ -11,7 +11,8 @@
 //   VWORLD_KEY=발급받은 인증키
 //   VWORLD_DOMAIN=http://localhost        # 인증키 발급 때 적은 서비스 URL
 //
-// 결과: data/raw/<지역 ID>/vworld/*.geojson, wfs-capabilities.xml, manifest.json
+// 결과: data/raw/<시도>/<시군구>/<구>/<동>/vworld/*.geojson, wfs-capabilities.xml, manifest.json
+//       (폴더는 region.json 의 parents·name, ADR-0025. 예: data/raw/경기도/성남시/분당구/구미동/vworld)
 //       --city · --national 이면 regions/<지역 ID>/region.json 도 동마다 만들고, data/raw/_batch/<시 ID|national>.json 에 진행 기록
 //       같은 명령을 다시 실행하면 이미 받은 동은 건너뛰고 이어서 받습니다.
 // 인증키는 어떤 파일에도 기록하지 않습니다.
@@ -20,6 +21,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { regionRawDir } from './region-paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // VWORLD_API_BASE는 시험용 모의 서버를 가리킬 때만 씁니다.
@@ -214,7 +216,7 @@ function regionBoundaryQuery(region) {
 }
 
 async function fetchRegion(region, { capabilities = true, log = console.log } = {}) {
-  const outDir = join(ROOT, 'data', 'raw', region.id, 'vworld');
+  const outDir = join(regionRawDir(ROOT, region), 'vworld');
   mkdirSync(outDir, { recursive: true });
 
   const manifest = {
@@ -450,7 +452,7 @@ async function runPlan(plan, batchId, { force }) {
       mkdirSync(regionDir, { recursive: true });
       writeFileSync(regionPath, JSON.stringify(planned, null, 2) + '\n');
     }
-    const manifestPath = join(ROOT, 'data', 'raw', region.id, 'vworld', 'manifest.json');
+    const manifestPath = join(regionRawDir(ROOT, region), 'vworld', 'manifest.json');
     const head = `[${String(n + 1).padStart(String(plan.length).length)}/${plan.length}] ${planned.parents.slice(-1)[0]} ${planned.name} (${region.id})`;
     if (!force && existsSync(manifestPath)) {
       const prev = JSON.parse(readFileSync(manifestPath, 'utf8'));
@@ -521,7 +523,7 @@ async function main() {
   const region = JSON.parse(readFileSync(join(regionDir, 'region.json'), 'utf8'));
   console.log(`${region.parents.join(' ')} ${region.name}`);
   const m = await fetchRegion(region);
-  console.log(`\n완료: ${join(ROOT, 'data', 'raw', region.id, 'vworld')}`);
+  console.log(`\n완료: ${join(regionRawDir(ROOT, region), 'vworld')}`);
   if (m.errors.length) console.log(`실패 ${m.errors.length}건은 manifest.json에 기록했습니다.`);
 }
 

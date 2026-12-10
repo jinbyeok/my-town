@@ -34,6 +34,7 @@ FIT_TOL_M = 0.05  # 글자 끝이 벽 끝을 넘어도 되는 여유
 OFFSET_M = 0.04  # 글자 사각형을 벽 앞으로 띄우는 거리 (벽과 깊이가 겹쳐 깜빡이지 않게)
 TEXT_MAX = 12  # 글자 수 한도
 SIZE_RANGE_M = (0.3, 12.0)  # 받아들이는 글자 상자 높이·폭
+WALL_MERGE_M = 0.05  # 벽 변을 고를 때 이만큼 안에서 한 직선 위에 있는 꼭짓점은 지워 변을 합친다 (entrances 와 같은 값)
 EPS = 1e-6
 
 
@@ -125,10 +126,13 @@ def load_signs(region_dir: Path) -> SignSet | None:
 
 
 def _locate(obs: SignObs, footprint, origin: tuple[float, float]):
-    """at 에서 가장 가까운 외곽 변. (거리, 변 시작점, 변 방향, 변 길이, 변 위 거리 s, 변 번호) 또는 None."""
+    """at 에서 가장 가까운 외곽 변. (거리, 변 시작점, 변 방향, 변 길이, 변 위 거리 s, 변 번호) 또는 None.
+
+    원자료 도형은 한 벽이 한 직선 위의 여러 변으로 나뉘기도 해서(꼭짓점이 벽 가운데에 있음), 그대로 재면 벽이 짧아 글자가
+    빠진다. WALL_MERGE_M 안에서 한 직선 위에 있는 꼭짓점은 지워 변을 합친 뒤 고른다."""
     ox, oy = origin
     p = np.array([obs.at[0] - ox, obs.at[1] - oy])
-    ring = np.asarray(orient(footprint, sign=1.0).exterior.coords)
+    ring = np.asarray(orient(footprint.simplify(WALL_MERGE_M), sign=1.0).exterior.coords)
     best = None
     for k, (a, c) in enumerate(zip(ring[:-1], ring[1:])):
         e = c - a

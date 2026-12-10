@@ -56,6 +56,17 @@ def test_vestibule_in_recess_and_far_square():
     assert v is None and "떨어짐" in why
 
 
+def test_vestibule_in_front_of_core_recess_faces_out():
+    """계단실 홈(북쪽 벽이 x 9~11 에서 1.5 m 들어감) 바로 앞 상자: 홈 모서리가 가장 가깝지만 문은 홈 옆이 아니라
+    본 벽 바깥(북쪽)을 향한다."""
+    # 홈 옆벽이 첫 변이 되도록 꼭짓점 순서를 잡고, 본 벽 동쪽은 한 직선 위에서 두 변(11→12.5, 12.5→20)으로 나눔
+    fp = orient(shapely.Polygon([(11, 10), (11, 8.5), (9, 8.5), (9, 10), (0, 10), (0, 0), (20, 0), (20, 10),
+                                 (12.5, 10.02)]), sign=1.0)
+    v, why = vestibule_of(EntranceObs("E7", _sq(8.5, 10, 11.5, 12.6), top=4.4), fp, (0.0, 0.0), flat)
+    assert why is None
+    assert v.door == (10.0, 12.6, 10.0), "문은 바깥(북쪽) 면 가운데"
+
+
 def test_origin_shift():
     """보정 자료는 EPSG:5179, 건물은 지역 좌표: 원점을 빼서 맞춘다."""
     b = _building()

@@ -14,7 +14,7 @@ from mytown_pipeline.register import (
     pnu_of_record,
 )
 
-from .conftest import X0, Y0, fc, poly_feature, square
+from .conftest import TEST_RAW, X0, Y0, fc, poly_feature, square
 from .test_build import _build, _tiles
 from mytown_pipeline.gltf import read_glb_json
 
@@ -128,7 +128,7 @@ def test_implausible_register_height_is_not_used():
 
 
 def _add_register(repo: Path, items) -> None:
-    raw = repo / "data" / "raw" / "test-dong"
+    raw = repo / TEST_RAW
     vdir = raw / "vworld"
     (vdir / "LT_C_SPBD.geojson").write_text(json.dumps(fc([
         poly_feature(square(X0 + 50, Y0 + 50, 30, 20), {"BD_MGT_SN": P1 + "000001", "BULD_NM": "가동",
