@@ -684,7 +684,7 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
             if b.facade is None:
                 looks["facesWithoutFacade"].append(bid)
             else:
-                b.facade, b.info["facade"] = _observed_window_faces(b.facade, b.info["facade"], seen)
+                b.facade, b.info["facade"] = _observed_windows_faces(b.facade, b.info["facade"], seen)
                 looks["faces"] += 1
         roof, why = make_roof(form, b.footprint, height, b.top_z)
         if why:
@@ -740,6 +740,13 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
     return {"available": True, **forms.report(), "applied": {k: v for k, v in applied.items() if v},
             "appearance": looks, **({"voids": voids} if voids["applied"] or voids["skipped"] else {}),
             "flatFallback": flat_fallback, "notInRegion": not_found}
+
+
+def _observed_faces(fac: Facade, val: dict, footprint, toward: str | None) -> tuple[Facade, dict]:
+    // TO DO
+
+def _observed_windows_faces(fac: Facade, val: dict, app: Appearance) -> tuple[Facade, dict]:
+    // TO DO
     
 
 def keep_observed_facades(buildings: list[Building]) -> int:
