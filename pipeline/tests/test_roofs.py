@@ -189,7 +189,7 @@ def test_apply_forms_corridor_walls_and_colors():
     assert a.facade.corridor == (0.0, 1.0) and a.facade.observed
     assert b.facade is None or (b.facade.corridor is None and not b.facade.observed)
     assert rep["appearance"] == {"windows": 1, "corridor": 1, "colors": 1, "rear": 0, "piers": 0,
-                                 "piersWithoutUnit": []}
+                                 "piersWithoutUnit": [], "faces": 0, "facesWithoutFacade": []}
     assert a.info["form"]["value"]["corridor"] == "north" and a.info["form"]["value"]["colors"]["roofTop"] == "#74865e"
     assert "외관(복도 쪽·색)" in a.info["form"]["note"] and "복도식" in a.info["facade"]["note"]
     assert "corridor" not in b.info["form"]["value"]
@@ -287,6 +287,146 @@ def test_rear_and_balcony_piers(tmp_path):
                  encoding="utf-8")
     with pytest.raises(ValueError, match="함께"):
         load_forms(tmp_path)
+
+
+def _tower(poly, households=60, floors=15):
+    """길이가 폭의 2.5배가 안 되는 아파트 한 동 (대장: 15층, 층당 4세대)."""
+    from mytown_pipeline.register import Record, RegisterIndex
+    p = "4113511400102110000"
+    rec = Record(order=0, pnu=p, dong="110", dong_name="110동", height=45.0, floors=floors, use="공동주택",
+                 arch_area=float(poly.area), main=True, etc_use="공동주택(아파트)", households=households)
+    r = BuildingReader(source_id="t", floor_height=3.0, register=RegisterIndex(by_pnu={p: [rec]}))
+    return r.read([Feature(poly, {"bd_mgt_sn": p + "000001", "buld_nm_dc": "110동"})], lambda g: g,
+                  lambda x, y: np.zeros(np.shape(x)))[0]
+
+
+def _wall_kinds(b):
+    """벽 변마다 (바깥 법선, 길이, 벽 종류, 양식, 넷째 값). 벽 정점은 변마다 4개 — 아래 시작·아래 끝·위 끝·위 시작."""
+    prim = buildings_primitive([b], 0)
+    code, pos, nor = prim.attributes["_FACADE"], prim.positions, prim.normals
+    n = len(np.asarray(orient(b.footprint, sign=1.0).exterior.coords)) - 1
+    rows = slice(0, 4 * n, 4)
+    length = np.hypot(*(pos[1:4 * n:4, :2] - pos[rows, :2]).T)
+    return nor[rows, :2], length, code[rows, 2], code[rows, 0], code[rows, 3]
+
+
+def test_observed_building_has_blank_end_walls_whatever_its_aspect():
+    """창 배열을 관찰한 건물은 관찰한 두 면에만 창을 그린다 (ADR-0027).
+
+    무지개마을 110동처럼 길이가 폭의 2.5배가 안 되는 동은 판상형 기준(ADR-0019)에 들지 않아 끝 벽에도 창이 그려졌다.
+    """
+    from mytown_pipeline.buildings import FACADE_STYLES, OBSERVED_FACES_NOTE, PIER_CODE_OFFSET, REAR_STYLE, WALL_BLANK
+    b = _tower(_box(0, 0, 28, 14))
+    # 관찰 전(층수·용도 추정): 판상형이 아니라 네 벽 모두 창, 세대 폭 = 둘레의 절반 42 m ÷ 4세대
+    assert b.facade.slab_axis is None and b.facade.unit_m == 10.5
+    assert (_wall_kinds(b)[2] == WALL_WINDOWS).all()
+
+    apply_forms([b], _forms(**{b.key: RoofForm("flat", appearance=Appearance(rear="north", piers=True))}))
+    normal, length, kind, style, extra = _wall_kinds(b)
+    ends = np.abs(normal[:, 0]) > 0.9
+    assert ends.sum() == 2 and (kind[ends] == WALL_BLANK).all(), "동·서 끝 벽은 민 벽"
+    north, south = normal[:, 1] > 0.9, normal[:, 1] < -0.9
+    assert (kind[north | south] == WALL_WINDOWS).all()
+    assert (style[north] == FACADE_STYLES.index(REAR_STYLE) + 1).all(), "북쪽 긴 면은 뒷면 작은 창"
+    # 세대 폭 = 긴 면 28 m ÷ 층당 4세대 = 7 m → 2칸. 끝 벽 길이를 빼므로 벽기둥이 세대 경계에 선다
+    assert b.facade.unit_m == 7.0 and b.facade.unit_cells == 2 and b.facade.bay == 3.5
+    assert (extra[south] == 2 + PIER_CODE_OFFSET).all()
+    fv = b.info["facade"]
+    assert fv["basis"] == "estimated" and fv["value"]["bayM"] == 3.5
+    assert "세대 폭 약 7.0 m를 2칸으로" in fv["note"] and OBSERVED_FACES_NOTE in fv["note"]
+    assert "10.5" not in fv["note"], "둘레로 계산한 세대 폭 note 는 남지 않는다"
+
+    # 긴 판상형(장단비 2.5 이상)은 이미 끝 벽이 민 벽이라 값이 그대로다
+    slab = _tower(_box(0, 0, 56, 14))
+    before, note = slab.facade, slab.info["facade"]["note"]
+    apply_forms([slab], _forms(**{slab.key: RoofForm("flat", appearance=Appearance(rear="north"))}))
+    assert slab.facade.slab_axis == before.slab_axis and slab.facade.unit_m == before.unit_m
+    assert OBSERVED_FACES_NOTE not in slab.info["facade"]["note"] and slab.info["facade"]["note"].startswith(note)
+
+
+def test_observed_end_wall_of_tilted_building_gets_no_rear_windows():
+    """45° 기운 동은 북서 긴 벽을 'north'로 적는다. 맞닿은 북동 끝 벽도 'north'와 60° 안쪽이지만 끝 벽이라 민 벽이다."""
+    from shapely import affinity
+    from mytown_pipeline.buildings import FACADE_STYLES, REAR_STYLE, WALL_BLANK
+    b = _tower(orient(affinity.rotate(shapely.box(0, 0, 28, 14), 45, origin=(0, 0)), sign=1.0))
+    apply_forms([b], _forms(**{b.key: RoofForm("flat", appearance=Appearance(rear="north", piers=True))}))
+    normal, length, kind, style, _ = _wall_kinds(b)
+    long_walls = length > 20
+    assert long_walls.sum() == 2 and (kind[long_walls] == WALL_WINDOWS).all()
+    assert (kind[~long_walls] == WALL_BLANK).all(), "끝 벽 둘은 민 벽 (뒷면 작은 창이 붙지 않는다)"
+    rear = style == FACADE_STYLES.index(REAR_STYLE) + 1
+    assert rear.sum() == 1 and normal[rear][0] @ np.array([-1.0, 1.0]) > 1.4, "북서쪽 긴 면만 뒷면"
+
+
+def test_observed_direction_picks_the_faces_when_it_runs_along_the_long_axis():
+    """관찰한 방위가 긴 축 쪽이면 그 방위를 보는 짧은 변 쪽이 앞·뒤 면이다 (정사각형에 가까운 탑상형)."""
+    from mytown_pipeline.buildings import WALL_BLANK
+    b = _tower(_box(0, 0, 20, 24))  # 긴 축이 남북, 뒷면은 북쪽
+    apply_forms([b], _forms(**{b.key: RoofForm("flat", appearance=Appearance(rear="north"))}))
+    normal, _, kind, _, _ = _wall_kinds(b)
+    faces = np.abs(normal[:, 1]) > 0.9
+    assert (kind[faces] == WALL_WINDOWS).all() and (kind[~faces] == WALL_BLANK).all()
+    assert b.facade.unit_m == 5.0, "세대 폭 = 앞·뒤 면 20 m ÷ 층당 4세대"
+    # 방위를 적지 않았으면(세대 벽기둥만) 긴 축이 두 면의 축이다
+    c = _tower(_box(0, 0, 20, 24))
+    apply_forms([c], _forms(**{c.key: RoofForm("flat", appearance=Appearance(piers=True))}))
+    normal, _, kind, _, _ = _wall_kinds(c)
+    assert (kind[np.abs(normal[:, 0]) > 0.9] == WALL_WINDOWS).all() and (kind[np.abs(normal[:, 1]) > 0.9] == WALL_BLANK).all()
+
+
+def test_window_faces_on_non_apartment_buildings(tmp_path):
+    """아파트가 아닌 건물은 창이 보이는 면(windows, 여덟 갈래)에만 창을 그린다 (ADR-0028).
+
+    양식(windowStyle)·1층 상점 유리면(storefront)은 관찰 값이 있으면 그것, 없으면 주용도 기준. 형식이 틀리면 제작을 멈춘다.
+    """
+    from shapely import affinity
+    from mytown_pipeline.buildings import FACADE_STYLES, WALL_BLANK
+    path = tmp_path / FORMS_FILE
+    path.parent.mkdir()
+    doc = {"kind": "building-forms", "source": "v", "observedAt": "2026-12-11", "basis": "estimated",
+           "items": [{"id": "S", "roof": "flat", "windows": ["north", "east"], "windowStyle": "shop", "storefront": True},
+                     {"id": "K", "roof": "flat", "windows": ["northeast"]},
+                     {"id": "X", "roof": "flat", "windows": ["south"]}]}
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    fs = load_forms(tmp_path)
+    assert fs.forms["S"].appearance == Appearance(faces=("north", "east"), style="shop", storefront=True)
+    assert fs.forms["S"].appearance.value() == {}, "형식 값은 바꾸지 않는다 (note 에만 남김)"
+
+    out = _read([Feature(shapely.box(0, 0, 20, 12), {"bd_mgt_sn": "S", "gro_flo_co": "3", "bdtyp_cd_nm": "공동주택"}),
+                 Feature(affinity.rotate(shapely.box(100, 0, 116, 12), 45, origin=(100, 0)),
+                         {"bd_mgt_sn": "K", "gro_flo_co": "2", "bdtyp_cd_nm": "교육연구시설"}),
+                 Feature(shapely.box(200, 0, 210, 10), {"bd_mgt_sn": "X"})])
+    s, k, x = out["S"], out["K"], out["X"]
+    assert s.facade.style == "house" and not s.facade.storefront, "관찰 전: 주용도 기준 추정"
+    rep = apply_forms([s, k, x], fs)
+    assert rep["appearance"]["faces"] == 2 and rep["appearance"]["windows"] == 2
+    assert rep["appearance"]["facesWithoutFacade"] == ["X"], "층수 근거가 없는 건물은 그릴 창이 없다"
+    assert x.facade is None
+
+    # S: 북·동 면만 창, 양식 shop·1층 상점 유리면, 창 간격은 shop 목표 간격
+    assert s.facade.observed and s.facade.style == "shop" and s.facade.storefront and s.facade.bay == 3.0
+    normal, _, kind, style, extra = _wall_kinds(s)
+    seen = (normal[:, 1] > 0.9) | (normal[:, 0] > 0.9)
+    assert (kind[seen] == WALL_WINDOWS).all() and (kind[~seen] == WALL_BLANK).all()
+    assert (style[seen] == FACADE_STYLES.index("shop") + 1).all() and (extra[seen] == 1).all()
+    fv = s.info["facade"]
+    assert fv["basis"] == "estimated" and fv["value"]["style"] == "shop" and fv["value"]["storefront"] is True
+    assert fv["value"]["bayM"] == 3.0 and "창이 보이는 면(북·동)" in fv["note"] and "ADR-0028" in fv["note"]
+    assert "창 면" in s.info["form"]["note"] and "windows" not in s.info["form"]["value"]
+
+    # K: 45° 기운 건물은 북동쪽 면 하나만. 양식은 주용도 기준 그대로
+    assert k.facade.style == "generic"
+    normal, _, kind, _, _ = _wall_kinds(k)
+    ne = normal @ np.array([1.0, 1.0]) > 1.4
+    assert ne.sum() == 1 and (kind[ne] == WALL_WINDOWS).all() and (kind[~ne] == WALL_BLANK).all()
+
+    for bad, msg in (({"windows": []}, "windows"), ({"windows": ["up"]}, "windows"), ({"windows": ["north", "north"]}, "두 번"),
+                     ({"windows": ["north"], "rear": "south"}, "함께"), ({"windowStyle": "shop"}, "함께"),
+                     ({"windows": ["north"], "windowStyle": "glass"}, "windowStyle"),
+                     ({"windows": ["north"], "storefront": "yes"}, "storefront")):
+        path.write_text(json.dumps({**doc, "items": [{"id": "S", "roof": "flat", **bad}]}), encoding="utf-8")
+        with pytest.raises(ValueError, match=msg):
+            load_forms(tmp_path)
 
 
 def test_voids_cut_open_courtyard(tmp_path):
