@@ -33,7 +33,8 @@ from shapely.geometry.polygon import orient
 from .entrances import WALL_ENTRANCE, Vestibule, vestibule_walls
 from .gltf import Primitive
 from .register import SOURCE_ID as REGISTER_SOURCE, Match, RegisterIndex, pnu_of_building_id
-from .roofs import COMPASS, SHAPES as ROOF_SHAPES, Appearance, FormSet, Roof, cut_voids, make_roof, roof_mesh, split_ring
+from .roofs import (COMPASS, COMPASS8, SHAPES as ROOF_SHAPES, WINDOW_STYLES, Appearance, FormSet, Roof, cut_voids, make_roof,
+                    roof_mesh, split_ring)
 from .sources import Feature, FieldPick
 
 # 원자료 속성 후보(소문자). 실제로 고른 필드는 보고서에 남는다.
