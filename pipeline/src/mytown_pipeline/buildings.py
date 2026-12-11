@@ -168,6 +168,20 @@ def _long_axis(poly) -> tuple[tuple[float, float] | None, float, float]:
     return (float(e[0] / length), float(e[1] / length)), length, length / min(l0, l1)
 
 
+def _unit_bays(span: float, households: int, floors: int) -> tuple[float, int, float, str]:
+    """공동주택 창 간격 (ADR-0019): 창 벽 길이 span 을 층당 세대수로 나눈 세대 폭을 목표 간격에 가까운 칸으로 나눈다.
+
+    (세대 폭 m, 세대당 칸 수, 창 간격 m, 건물 정보 note) 를 돌려준다.
+    """
+    per_floor = households / floors
+    unit = span / per_floor
+    k = max(1, int(round(unit / FACADE_BAY_M["apartment"])))
+    bay = min(max(unit / k, APARTMENT_BAY_RANGE_M[0]), APARTMENT_BAY_RANGE_M[1])
+    note = (f"건축물대장 세대수 {households} ÷ 지상 {floors}층 = 층당 {per_floor:.1f}세대,"
+            f" 세대 폭 약 {unit:.1f} m를 {k}칸으로")
+    return unit, k, bay, note
+
+
 def _num(value) -> float | None:
     try:
         v = float(value)
