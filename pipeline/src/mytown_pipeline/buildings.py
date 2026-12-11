@@ -62,13 +62,19 @@ USE_COLORS = {
 
 # 창 배열 (ADR-0019). 정점 속성 _FACADE 의 양식 번호 = 이 순서 + 1 (0 = 창 없음). 웹앱 셰이더와 같은 순서
 FACADE_STYLES = ("apartment", "house", "shop", "office", "generic")
-FACADE_ALGORITHM = "facade-v2"  # v2: 창 배열을 관찰한 건물만 창을 남긴다 (ADR-0024)
+assert FACADE_STYLES == WINDOW_STYLES  # 보정 자료 windowStyle 이 받는 값 (roofs.py, ADR-0028)
+# v2: 창 배열을 관찰한 건물만 창을 남긴다 (ADR-0024). v3: 그 건물도 관찰한 두 면에만 창, 끝 벽은 민 벽 (ADR-0027)
+# v4: 아파트가 아닌 건물은 창이 보이는 면(windows)을 관찰해 그 면에만 창 (ADR-0028)
+FACADE_ALGORITHM = "facade-v4"
 UNOBSERVED_FACADE_NOTE = "창 배열을 관찰한 지역 보정 자료가 없어 창을 그리지 않음 (ADR-0024)"
+OBSERVED_FACES_NOTE = "창은 창 배열을 관찰한 두 면에만 그리고 끝 벽은 창 없는 민 벽 (ADR-0027)"
 FACADE_BAY_M = {"apartment": 3.3, "house": 3.2, "shop": 3.0, "office": 1.6, "generic": 3.4}  # 목표 창 간격
 FLOOR_HEIGHT_RANGE_M = (2.4, 6.0)  # 높이 ÷ 층수를 이 범위로 제한해 층고로 쓴다
 APARTMENT_BAY_RANGE_M = (2.4, 4.5)  # 세대수로 계산한 공동주택 창 간격의 범위
-SLAB_ASPECT = 2.5  # 최소 외접 사각형 장단비가 이 이상인 공동주택 = 긴 판상형 (짧은 옆면은 창 없는 측벽)
-SIDE_WALL_DEG = 30.0  # 짧은 축과 이 각도 안으로 나란한 변을 측벽으로 본다
+# 최소 외접 사각형 장단비가 이 이상인 공동주택 = 긴 판상형 (짧은 옆면은 창 없는 측벽). 층수·용도로 추정할 때의 기준이고,
+# 창 배열을 관찰한 건물은 장단비를 보지 않는다 (_observed_faces, ADR-0027)
+SLAB_ASPECT = 2.5
+SIDE_WALL_DEG = 30.0  # 짧은 축과 이 각도 안으로 나란한 변을 측벽으로 본다. 관찰 방위가 긴 축과 이 각도 안이면 짧은 변 쪽이 앞·뒤
 # 창을 그리지 않는 주용도 (창이 드물거나 모양을 짐작할 근거가 없음)
 NO_WINDOW_USES = ("공장", "창고", "자동차", "위험물", "동물", "식물", "자원순환", "분뇨", "발전", "묘지", "장례",
                   "교정", "국방", "군사", "방송통신")
@@ -84,6 +90,10 @@ WALL_BLANK, WALL_WINDOWS, WALL_SIDE, WALL_CORRIDOR = 0, 1, 2, 3  # _FACADE 셋�
 assert WALL_ENTRANCE == 4  # 4 = 현관 상자 벽 (entrances.py, ADR-0023)
 WALL_CORE = 5  # 계단실 기둥 (ADR-0023): 현관 위 세로 띠, 층마다 작은 계단 창
 CORRIDOR_MIN_COS = 0.5  # 바깥 법선이 복도 쪽 방위와 60° 안쪽인 창 벽을 복도 벽으로 본다
+# 창이 보이는 면 (ADR-0028): 바깥 법선에 가장 가까운 여덟 갈래 방위가 관찰 목록에 있는 벽만 창 벽 (22.5° 안쪽)
+FACE_MIN_COS = float(np.cos(np.radians(22.5))) - 1e-9
+FACE_NAMES = {"north": "북", "northeast": "북동", "east": "동", "southeast": "남동", "south": "남", "southwest": "남서",
+              "west": "서", "northwest": "북서"}
 REAR_STYLE = "generic"  # 계단식 뒷면(ADR-0023)의 작은 창 양식
 PIER_CODE_OFFSET = 1  # _FACADE 넷째 값 = 세대당 칸 수 + 1 (2 이상이면 세대 벽기둥, 1 = 1층 상점 유리면, ADR-0023)
 CORE_MIN_M = 1.0  # 계단실 기둥 띠가 벽에 걸치는 최소 길이
