@@ -491,8 +491,11 @@ def _wall_attributes(d: np.ndarray, length: np.ndarray, z0: float, z1s: np.ndarr
     """벽 정점의 칸·층 좌표(_WALL), 외관 값(_FACADE: 양식, 층 수, 벽 종류, 1층 상점 유리면), 동 번호(_LABEL) (ADR-0019).
 
     - 창 벽: 변마다 round(길이 ÷ 목표 간격)칸으로 똑같이 나눠 가로 좌표가 0 → 칸 수. 칸이 하나도 안 되는 짧은 변은 민 벽.
-    - 측벽(긴 판상형 공동주택의 짧은 옆면): 창 없음. 동 번호가 들어갈 폭이면 가로 좌표를 변 가운데 0, 층고 단위로 두고
-      번호를 쓴다(바깥에서 보아 오른쪽이 +).
+    - 측벽(긴 판상형 공동주택의 짧은 옆면, 창 배열을 관찰한 건물의 끝 벽 — facade.slab_axis 와 60° 넘게 벌어진 변):
+      창 없음. 동 번호가 들어갈 폭이면 가로 좌표를 변 가운데 0, 층고 단위로 두고 번호를 쓴다(바깥에서 보아 오른쪽이 +).
+      복도 띠·뒷면 작은 창·세대 벽기둥은 창 벽에만 적용하므로 끝 벽에는 붙지 않는다.
+    - 창이 보이는 면(ADR-0028): facade.faces 가 있으면 바깥 법선에 가장 가까운 여덟 갈래 방위가 그 목록에 있는 벽만
+      창 벽이고 나머지는 민 벽.
     - 복도 벽(ADR-0023): 복도식 공동주택에서 바깥 법선이 복도 쪽 방위를 향한 창 벽. 칸 좌표는 창 벽과 같고 셰이더가
       층마다 난간 띠와 그늘진 복도를 그린다.
     - 계단식 뒷면(ADR-0023): 바깥 법선이 뒷면 방위를 향한 창 벽은 작은 창 양식(REAR_STYLE)으로.
@@ -523,6 +526,8 @@ def _wall_attributes(d: np.ndarray, length: np.ndarray, z0: float, z1s: np.ndarr
             u0, u1 = np.where(labelled, -half, u0), np.where(labelled, half, u1)
             label[np.repeat(labelled, 4)] = facade.label
     outward = np.column_stack([d[:, 1], -d[:, 0]]) / length[:, None]  # 반시계 고리의 바깥 법선
+    if facade.faces is not None:  # 창이 보이는 면만 창 벽 (ADR-0028)
+        kind[(outward @ np.asarray(facade.faces).T).max(axis=1) < FACE_MIN_COS] = WALL_BLANK
     if facade.corridor is not None:
         kind[(kind == WALL_WINDOWS) & (outward @ np.asarray(facade.corridor) > CORRIDOR_MIN_COS)] = WALL_CORRIDOR
     style = np.full(m, facade.style_id)
