@@ -15,6 +15,8 @@
 외관 보정(ADR-0023): 같은 항목에 복도식 공동주택의 복도 쪽(corridor, 방위)과 관찰한 색(colors: 외벽·경사 지붕·평평한
 지붕면, #rrggbb)을 적을 수 있다. 화면 표현용 추정값이며 형태와 함께 건물 정보 form 에 남는다.
 창 배열 보정(ADR-0023): 계단식 공동주택의 뒷면 방위(rear, 작은 창)와 발코니 면의 세대 벽기둥(balconyPiers)도 적을 수 있다.
+창이 보이는 면(ADR-0028): 아파트가 아닌 건물(상가·유치원·관리동 등)은 창이 보이는 면의 방위 목록(windows, 여덟 갈래)과
+가장 가까운 창 양식(windowStyle)·1층 상점 유리면(storefront)을 적는다. 그 면에만 창을 그린다.
 뚫린 마당(ADR-0023 7장): 경기장 그라운드·중정처럼 건물 도형 안에 있지만 지붕이 없는 곳(voids, EPSG:5179 다각형)을
 도형에서 뺀다. 원자료 도형이 관람석 바깥선까지 한 덩이로 그려진 경기장이 상자로 서는 것을 막는다.
 """
@@ -48,6 +50,10 @@ MIN_FILL = 0.7  # 도형 면적 ÷ 최소 외접 사각형 면적이 이보다 �
 EPS = 1e-9
 # 복도 쪽 방위 → EPSG:5179 단위 벡터 (도북 기준, 이 지역에서 진북과 1° 안쪽)
 COMPASS = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+# 창이 보이는 면의 방위 (ADR-0028): 여덟 갈래. 45° 기운 건물의 면을 하나씩 가리킬 수 있다
+_D = math.sqrt(0.5)
+COMPASS8 = {**COMPASS, "northeast": (_D, _D), "southeast": (_D, -_D), "southwest": (-_D, -_D), "northwest": (-_D, _D)}
+WINDOW_STYLES = ("apartment", "house", "shop", "office", "generic")  # buildings.FACADE_STYLES 와 같은 값
 COLOR_KEYS = {"wall": "wall", "roof": "roof", "roofTop": "roof_top"}  # 보정 자료 키 → Appearance 필드
 
 
@@ -60,9 +66,15 @@ class Appearance:
     roof_top: tuple[int, int, int] | None = None  # 평평한 지붕면
     rear: str | None = None  # 계단식 공동주택의 뒷면 방위 (COMPASS 키) — 작은 창 (ADR-0023)
     piers: bool = False  # 발코니 면을 세대마다 벽기둥으로 나눔 (ADR-0023)
+    faces: tuple[str, ...] = ()  # 창이 보이는 면의 방위 (COMPASS8 키, ADR-0028) — 아파트가 아닌 건물
+    style: str | None = None  # 관찰한 모습에 가장 가까운 창 양식 (WINDOW_STYLES, ADR-0028). 없으면 주용도 기준
+    storefront: bool | None = None  # 1층 상점 유리면이 보이는지 (ADR-0028). 없으면 주용도 기준
 
     def value(self) -> dict:
-        """건물 정보 form 값에 더할 항목 (packages/schema BuildingFormInfo corridor·colors·rear·balconyPiers)."""
+        """건물 정보 form 값에 더할 항목 (packages/schema BuildingFormInfo corridor·colors·rear·balconyPiers).
+
+        창이 보이는 면(faces·style·storefront)은 넣지 않는다 — 형식을 바꾸지 않고 건물 정보 note 에만 남긴다 (ADR-0028).
+        """
         v: dict = {}
         if self.corridor:
             v["corridor"] = self.corridor
@@ -154,9 +166,32 @@ def _appearance(path, bid, item: dict) -> Appearance | None:
     piers = item.get("balconyPiers", False)
     if not isinstance(piers, bool):
         raise ValueError(f"{path}: {bid} 의 balconyPiers 는 true·false")
-    if corridor is None and not rgb and rear is None and not piers:
+    faces, style, storefront = _window_faces(path, bid, item, corridor is not None or rear is not None or piers)
+    if corridor is None and not rgb and rear is None and not piers and not faces:
         return None
-    return Appearance(corridor=corridor, rear=rear, piers=piers, **rgb)
+    return Appearance(corridor=corridor, rear=rear, piers=piers, faces=faces, style=style, storefront=storefront, **rgb)
+
+
+def _window_faces(path, bid, item: dict, apartment_values: bool) -> tuple[tuple[str, ...], str | None, bool | None]:
+    """창이 보이는 면 관찰 (ADR-0028): windows(방위 목록)·windowStyle·storefront. 틀리면 제작을 멈춘다."""
+    faces = item.get("windows")
+    style = item.get("windowStyle")
+    storefront = item.get("storefront")
+    if faces is None:
+        if style is not None or storefront is not None:
+            raise ValueError(f"{path}: {bid} 의 windowStyle·storefront 는 windows(창이 보이는 면)와 함께 적어야 함")
+        return (), None, None
+    if apartment_values:
+        raise ValueError(f"{path}: {bid} 는 windows(창이 보이는 면)와 corridor·rear·balconyPiers 를 함께 적을 수 없음")
+    if not isinstance(faces, list) or not faces or any(f not in COMPASS8 for f in faces):
+        raise ValueError(f"{path}: {bid} 의 windows {faces!r} 는 {tuple(COMPASS8)} 가운데 하나 이상의 목록이어야 함")
+    if len(set(faces)) != len(faces):
+        raise ValueError(f"{path}: {bid} 의 windows 에 같은 방위가 두 번 있음")
+    if style is not None and style not in WINDOW_STYLES:
+        raise ValueError(f"{path}: {bid} 의 windowStyle {style!r} 는 {WINDOW_STYLES} 가 아님")
+    if storefront is not None and not isinstance(storefront, bool):
+        raise ValueError(f"{path}: {bid} 의 storefront 는 true·false")
+    return tuple(faces), style, storefront
 
 
 def _voids(path, bid, items) -> tuple:
