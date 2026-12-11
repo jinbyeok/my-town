@@ -207,4 +207,4 @@ def test_build_draws_windows_only_on_observed_buildings(repo: Path):
     styles = result.report["buildings"]["facade"]["styles"]
     assert sum(styles.values()) == result.report["buildings"]["inRegion"] and styles["none"] == sum(styles.values()) - 1
     assert result.report["buildings"]["roofForms"]["appearance"]["windows"] == 1
-    assert any("창 배열을 관찰한 1동만" in e for e in result.report["estimates"])
+    assert any("창을 관찰한 1동만" in e for e in result.report["estimates"])
