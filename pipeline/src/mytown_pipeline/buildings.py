@@ -735,6 +735,7 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
             "flatFallback": flat_fallback, "notInRegion": not_found}
 
 
+
 def keep_observed_facades(buildings: list[Building]) -> int:
     """창은 지역 보정 자료에 창 배열 관찰 기록이 있는 건물에만 남긴다 (ADR-0024). 남긴 건물 수를 돌려준다.
 
