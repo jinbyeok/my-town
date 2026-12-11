@@ -646,18 +646,12 @@ def core_segments(poly, entrances, through: bool) -> list:
 
 
 def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[float, float] | None = None) -> dict:
-    """지역 보정 자료의 지붕 형태를 건물에 적용한다 (ADR-0023). 보고서 항목을 돌려준다.
-
-    뚫린 마당(voids)이 있으면 먼저 건물 도형에서 뺀다(origin: 지역 원점, EPSG:5179). 빼지 못하면 보고서에 남긴다.
-
-    건물 정보에 form(추정값, 출처·관찰일)을 넣고, 경사 지붕이면 처마 높이로 층고를 다시 계산해 처마 아래 층에만 창을
-    그린다. 이 동의 건물에서 찾지 못한 ID, 경사 지붕을 만들지 못한 건물(평지붕으로 둠)은 보고서에 남긴다.
-    """
     if forms is None:
         return {"available": False}
     by_key = {b.key: b for b in buildings}
     applied = {s: 0 for s in ROOF_SHAPES}
-    looks = {"windows": 0, "corridor": 0, "colors": 0, "rear": 0, "piers": 0, "piersWithoutUnit": []}
+    looks = {"windows": 0, "corridor": 0, "colors": 0, "rear": 0, "piers": 0, "piersWithoutUnit": [],
+             "faces": 0, "facesWithoutFacade": []}
     flat_fallback, not_found = [], []
     voids = {"applied": 0, "areaM2": 0.0, "skipped": []}
     for bid in sorted(forms.forms):
@@ -679,6 +673,19 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
                 voids["applied"] += 1
                 voids["areaM2"] = round(voids["areaM2"] + removed, 1)
                 note += f", 뚫린 마당 {len(form.voids)}곳({removed:.0f} m²)을 도형에서 뺌"
+        seen = form.appearance
+        if seen is not None and (seen.corridor or seen.rear or seen.piers) and b.facade is not None:
+            # 창 배열을 관찰한 건물만 창을 남기고 (ADR-0024), 그 창도 관찰한 두 면에만 둔다 (ADR-0027).
+            # 처마 높이로 층고를 고치기(_facade_under_eave) 전에 한다 — 건물 정보 note 를 세대 폭부터 다시 쓰므로
+            b.facade, b.info["facade"] = _observed_faces(b.facade, b.info["facade"], b.footprint,
+                                                         seen.corridor or seen.rear)
+        elif seen is not None and seen.faces:
+            # 아파트가 아닌 건물: 창이 보이는 면에만 창 (ADR-0028). 층수 근거가 없거나 창을 그리지 않는 용도면 그릴 창이 없다
+            if b.facade is None:
+                looks["facesWithoutFacade"].append(bid)
+            else:
+                b.facade, b.info["facade"] = _observed_window_faces(b.facade, b.info["facade"], seen)
+                looks["faces"] += 1
         roof, why = make_roof(form, b.footprint, height, b.top_z)
         if why:
             flat_fallback.append({"id": bid, "observed": form.shape, "reason": why})
@@ -701,10 +708,10 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
             value = {**value, **app.value()}
             looks["colors"] += int("colors" in value)
             note += ", 외관(" + "·".join(k for k, on in (("복도 쪽", app.corridor), ("색", "colors" in value),
-                                                       ("뒷면", app.rear), ("벽기둥", app.piers)) if on) +                     ") 관찰 (ADR-0023)"
-            if (app.corridor or app.rear or app.piers) and b.facade is not None:
-                b.facade = replace(b.facade, observed=True)  # 창 배열을 관찰한 건물만 창을 남긴다 (ADR-0024)
-                looks["windows"] += 1
+                                                       ("뒷면", app.rear), ("벽기둥", app.piers),
+                                                       ("창 면", app.faces)) if on) + ") 관찰 (ADR-0023)"
+            if (app.corridor or app.rear or app.piers or app.faces) and b.facade is not None:
+                looks["windows"] += 1  # 창을 관찰한 건물 (_observed_faces·_observed_window_faces 가 observed 로 표시함)
             if (app.rear or app.piers) and b.facade is not None:
                 fac = b.facade
                 extra = []
@@ -733,8 +740,7 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
     return {"available": True, **forms.report(), "applied": {k: v for k, v in applied.items() if v},
             "appearance": looks, **({"voids": voids} if voids["applied"] or voids["skipped"] else {}),
             "flatFallback": flat_fallback, "notInRegion": not_found}
-
-
+    
 
 def keep_observed_facades(buildings: list[Building]) -> int:
     """창은 지역 보정 자료에 창 배열 관찰 기록이 있는 건물에만 남긴다 (ADR-0024). 남긴 건물 수를 돌려준다.
