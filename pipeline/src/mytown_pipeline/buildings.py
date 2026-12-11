@@ -199,12 +199,17 @@ class Facade:
     bay: float  # 목표 창 간격 m
     storefront: bool  # 1층 상점 유리면
     ground_z: float  # 0층 바닥 (건물 기준면)
-    slab_axis: tuple[float, float] | None = None  # 긴 판상형 공동주택의 긴 축 (측벽 판정)
+    # 창을 그리는 두 면이 놓인 축. 이 축과 60° 넘게 벌어진 변은 창 없는 끝 벽(측벽)이다. 긴 판상형 공동주택은 긴 축
+    # (ADR-0019), 창 배열을 관찰한 건물은 관찰한 두 면의 축 (ADR-0027). None 이면 모든 변이 창 벽
+    slab_axis: tuple[float, float] | None = None
     label: int = 0  # 측벽에 쓸 동 번호 (0 = 없음)
     corridor: tuple[float, float] | None = None  # 복도식 공동주택의 복도 쪽 방위 단위 벡터 (ADR-0023)
     rear: tuple[float, float] | None = None  # 계단식 공동주택의 뒷면 방위 단위 벡터 (ADR-0023)
     unit_m: float = 0.0  # 대장 세대수로 계산한 세대 폭 (공동주택, 없으면 0)
     unit_cells: int = 0  # 세대 폭을 나눈 창 칸 수
+    register_units: tuple[int, int] | None = None  # 세대 폭 계산 근거: (대장 세대수, 대장 지상층수). 공동주택만
+    # 창이 보이는 면의 바깥 방위 단위 벡터들 (ADR-0028, 아파트가 아닌 건물). 있으면 이 면들에만 창을 그린다
+    faces: tuple[tuple[float, float], ...] | None = None
     piers: bool = False  # 발코니 면을 세대마다 벽기둥으로 나눔 (ADR-0023)
     observed: bool = False  # 지역 보정 자료에 창 배열 관찰 기록이 있음 (ADR-0023). 없으면 창을 그리지 않는다 (ADR-0024)
 
@@ -425,21 +430,18 @@ class BuildingReader:
         axis, long_side, aspect = _long_axis(footprint)
         bay = FACADE_BAY_M[style]
         note = None
+        units = None
         if style == "apartment" and rec is not None and rec.households > 0 and rec.floors > 0:
-            per_floor = rec.households / rec.floors
+            units = (int(rec.households), int(rec.floors))
             span = long_side if aspect >= SLAB_ASPECT else footprint.exterior.length / 2
-            unit = span / per_floor
-            k = max(1, int(round(unit / FACADE_BAY_M["apartment"])))
-            bay = min(max(unit / k, APARTMENT_BAY_RANGE_M[0]), APARTMENT_BAY_RANGE_M[1])
-            note = (f"건축물대장 세대수 {rec.households} ÷ 지상 {rec.floors}층 = 층당 {per_floor:.1f}세대,"
-                    f" 세대 폭 약 {unit:.1f} m를 {k}칸으로")
+            unit, k, bay, note = _unit_bays(span, *units)
         storefront = style == "shop" and any(k in str(use) for k in STOREFRONT_USES)
         slab = axis if style == "apartment" and aspect >= SLAB_ASPECT else None
         label = label if slab is not None and drawn >= LABEL_MIN_FLOORS else 0
         unit_m, unit_cells = (round(unit, 3), k) if note else (0.0, 0)
         fac = Facade(style=style, floors=drawn, floor_h=round(floor_h, 3), bay=round(bay, 3),
                      storefront=storefront, ground_z=ground_z, slab_axis=slab, label=label,
-                     unit_m=unit_m, unit_cells=unit_cells)
+                     unit_m=unit_m, unit_cells=unit_cells, register_units=units)
         self.counts["facade_" + style] += 1
         val = {"value": {"style": style, "floors": drawn, "floorHeightM": round(floor_h, 2), "bayM": round(bay, 2),
                          "storefront": storefront}, "basis": "estimated"}
