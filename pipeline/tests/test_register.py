@@ -1,4 +1,4 @@
-"""건축물대장 표제부로 건물 높이 근거 잇기 (ADR-0009). 합성 자료이며 실제 건물이 아니다."""
+"""건축물대장 표제부로 건물 높이 근거 잇기 (ADR-0009, ADR-0030). 합성 자료이며 실제 건물이 아니다."""
 
 from __future__ import annotations
 
@@ -8,6 +8,8 @@ from pathlib import Path
 from mytown_pipeline.register import (
     RegisterIndex,
     _records,
+    address_key,
+    address_of_record,
     norm_dong,
     norm_name,
     pnu_of_building_id,
@@ -22,10 +24,11 @@ P1 = "4113599900101230004"  # 시험동(41135-99900) 123-4번지
 P2 = "4113599900101250000"
 
 
-def rec(bun="0123", ji="0004", dong=" ", heit=0, floors=0, area=0, purpose="공동주택", gb="0", main="0", name=""):
+def rec(bun="0123", ji="0004", dong=" ", heit=0, floors=0, area=0, purpose="공동주택", gb="0", main="0", name="",
+        road=""):
     return {"sigunguCd": "41135", "bjdongCd": "99900", "platGbCd": gb, "bun": bun, "ji": ji, "dongNm": dong,
             "heit": heit, "grndFlrCnt": floors, "archArea": area, "mainPurpsCdNm": purpose, "mainAtchGbCd": main,
-            "bldNm": name}
+            "bldNm": name, "newPlatPlc": f"경기도 성남시 분당구 {road} (시험동)" if road else " "}
 
 
 def index(items) -> RegisterIndex:
@@ -122,12 +125,86 @@ def test_area_match_is_estimated_and_bounded():
     assert "tiny" not in got  # 면적이 2배 넘게 다르면 잇지 않는다
 
 
+def test_road_address_keys_line_up():
+    assert address_key("41135", "미금로", "45") == address_key("41135", "미금로 ", 45.0) == "41135|미금로|45"
+    assert address_key("41135", "미금일로74번길", "13-1") == address_key("41135", "미금일로74번길", 13, "1") \
+        == "41135|미금일로74번길|13-1"
+    assert address_key("41135", "미금로", "45-0") == "41135|미금로|45"
+    assert address_key("41135", "", "45") is None and address_key("41135", "미금로", "가45") is None
+    assert address_key(None, "미금로", "45") is None
+    assert address_of_record(rec(road="미금로 45")) == "41135|미금로|45"
+    assert address_of_record(rec(road="미금일로74번길 13-1")) == "41135|미금일로74번길|13-1"
+    assert address_of_record(rec(road="미금로 지하 45")) is None  # 지하 주소는 읽지 않는다
+    assert address_of_record(rec()) is None
+
+
+def test_match_by_road_address_when_lot_differs():
+    """구미동 203-3(건물관리번호) ↔ 203-2(대장)처럼 지번이 다르고 도로명주소가 같은 건물 (ADR-0030)."""
+    addr = "41135|미금로|45"
+    idx = index([rec(ji="0002", dong="진도프라자", heit=26.45, floors=5, area=600, purpose="제2종근린생활시설",
+                     road="미금로 45")])
+    got = idx.match([("a", P1, "", 610.0, "", addr)])  # 건물 지번 123-4, 대장 123-2
+    m = got["a"]
+    assert m.record.height == 26.45 and m.method == "parcel-1to1" and m.via == "address" and m.exact
+    assert m.describe() == "건축물대장 표제부 — 같은 도로명주소의 하나뿐인 건물(대장 지번 123-2)로 연결"
+    assert idx.counts["address-1to1"] == 1 and idx.counts["parcel-1to1"] == 0
+    assert idx.counts["noParcel"] == idx.counts["unmatched"] == 0
+    # 주소가 없거나 다르면 잇지 않는다 (지금처럼 대장에 없는 필지)
+    idx = index([rec(ji="0002", heit=26.45, floors=5, area=600, road="미금로 45")])
+    got = idx.match([("a", P1, "", 610.0, "", None), ("b", P2, "", 610.0, "", "41135|미금로|47")])
+    assert got == {} and idx.counts["noParcel"] == 2
+
+
+def test_road_address_uses_only_register_buildings_left_over():
+    # 필지 단계에서 이미 이어진 대장 건물은 주소 단계에서 다시 쓰지 않는다
+    idx = index([rec(heit=12, floors=4, area=300, road="미금로 45")])
+    got = idx.match([("a", P1, "", 300.0, "", "41135|미금로|45"), ("b", P2, "", 300.0, "", "41135|미금로|45")])
+    assert got["a"].via == "parcel" and "b" not in got
+    assert idx.counts["parcel-1to1"] == 1 and idx.counts["noParcel"] == 1
+    # 필지에서 잇지 못한 건물(필지는 대장에 있음)도 주소로 다시 본다: 면적 대조 2배 한도 밖 → 주소 1:1 3배 한도 안
+    idx = index([rec(heit=9, floors=3, area=100), rec(ji="0007", heit=30, floors=10, area=250, road="미금로 50")])
+    got = idx.match([("a", P1, "", 230.0, "", "41135|미금로|50"), ("b", P1, "", 10.0, "", "41135|미금로|52")])
+    assert got["a"].record.height == 30 and got["a"].via == "address"
+    assert "b" not in got and idx.counts["unmatched"] == 1
+    # 주소 무리 안에서도 같은 순서·한도: 동 명칭 → 1:1/면적(추정), 면적 3배 넘게 다르면 1:1도 잇지 않음
+    idx = index([rec(ji="0001", dong="101동", heit=45, floors=15, area=600, road="미금로 60"),
+                 rec(ji="0001", dong="102동", heit=60, floors=20, area=600, road="미금로 60"),
+                 rec(ji="0002", heit=5, floors=1, area=1000, road="미금로 70")])
+    got = idx.match([("x", P2, "102동", 600.0, "", "41135|미금로|60"), ("y", P2, "", 590.0, "", "41135|미금로|60"),
+                     ("z", P2, "", 100.0, "", "41135|미금로|70")])
+    assert got["x"].record.height == 60 and got["x"].method == "dong-name" and got["x"].via == "address"
+    assert got["y"].record.height == 45 and got["y"].method == "parcel-1to1"
+    assert "z" not in got
+    assert idx.counts["address-dong-name"] == 1 and idx.counts["address-1to1"] == 1 and idx.counts["noParcel"] == 1
+
+
+def test_sure_links_by_address_come_before_area_guesses_in_the_parcel():
+    """까치마을처럼 단지 대장이 한 지번(63)에 있고 몇 동의 도형만 다른 지번(65)에 놓인 경우.
+
+    필지 면적 대조(추정)가 먼저 돌면 상가동이 면적이 비슷한 410동(22층) 대장을 가져가고 410동 도형은 남은 상가 대장과
+    이어진다. 주소의 동 명칭(확실)을 면적 대조보다 먼저 한다 (ADR-0030).
+    """
+    road = "미금일로 58"
+    addr = "41135|미금일로|58"
+    idx = index([rec(dong="410동", heit=69, floors=22, area=501.05, road=road),
+                 rec(dong="근린상가동", heit=9.27, floors=2, area=430.02, road=road),
+                 rec(dong="412동", heit=39.43, floors=11, area=300.24, road=road),
+                 rec(dong="관리.노인정", heit=5.09, floors=1, area=241.11, road=road)])
+    got = idx.match([("shop", P1, "상가동", 468.3, "까치마을", addr), ("office", P1, "노인정,관리사무소", 299.9, "까치마을", addr),
+                     ("t410", P2, "410동", 501.9, "까치마을", addr), ("t412", P2, "412동", 312.4, "까치마을", addr)])
+    assert got["t410"].record.height == 69 and got["t410"].method == "dong-name" and got["t410"].via == "address"
+    assert got["t412"].record.height == 39.43 and got["t412"].via == "address"
+    assert got["shop"].record.dong_name == "근린상가동" and got["shop"].method == "area" and got["shop"].via == "parcel"
+    assert got["office"].record.dong_name == "관리.노인정" and not got["office"].exact
+    assert idx.counts["address-dong-name"] == 2 and idx.counts["area"] == 2
+
+
 def test_implausible_register_height_is_not_used():
     bad = _records([rec(heit=300, floors=2), rec(heit=3, floors=10), rec(heit=31.5, floors=10)])
     assert [r.height_ok() for r in bad] == [False, False, True]
 
 
-def _add_register(repo: Path, items) -> None:
+def _add_register(repo: Path, items, third: dict | None = None) -> None:
     raw = repo / TEST_RAW
     vdir = raw / "vworld"
     (vdir / "LT_C_SPBD.geojson").write_text(json.dumps(fc([
@@ -135,7 +212,7 @@ def _add_register(repo: Path, items) -> None:
                                                          "BULD_NM_DC": "101동", "GRO_FLO_CO": "15"}),
         poly_feature(square(X0 + 200, Y0 + 120, 20, 20), {"BD_MGT_SN": P2 + "000002", "GRO_FLO_CO": None}),
         poly_feature(square(X0 + 260, Y0 + 200, 10, 10), {"BD_MGT_SN": "4113599900109990000000003",
-                                                           "GRO_FLO_CO": None}),
+                                                           "GRO_FLO_CO": None, **(third or {})}),
     ]), ensure_ascii=False), encoding="utf-8")
     rdir = raw / "building-register"
     rdir.mkdir()
@@ -182,6 +259,22 @@ def test_build_uses_register_heights_and_credits_source(repo: Path):
     again = _build(repo, out="out2")
     assert again.build == result.build
     assert (again.build_dir / "build.json").read_bytes() == (result.build_dir / "build.json").read_bytes()
+
+
+def test_build_links_register_by_road_address_when_lot_differs(repo: Path):
+    """지번 999(건물관리번호)와 998(대장)이 다르고 도로명주소가 같은 건물 → 대장 높이, 출처 값 (ADR-0030)."""
+    _add_register(repo, [
+        rec(dong="101동", heit=47.3, floors=16, area=600, purpose="공동주택"),
+        rec(bun="0998", ji="0000", heit=13.2, floors=4, area=110, purpose="제2종근린생활시설", road="시험로 7"),
+    ], third={"RD_NM": "시험로", "BULD_NO": "7"})
+    result = _build(repo)
+    c = _features(result)["4113599900109990000000003"]
+    assert c["heightM"]["value"] == 13.2 and c["heightM"]["basis"] == "source"
+    assert "같은 도로명주소의 하나뿐인 건물(대장 지번 998)" in c["heightM"]["note"]
+    assert c["floors"]["value"] == 4 and c["use"]["value"] == "제2종근린생활시설"
+    match = result.report["buildings"]["register"]
+    assert match["algorithm"] == "bldrgst-title-v3"
+    assert match["match"]["address-1to1"] == 1 and match["match"]["noParcel"] == 1  # P2 건물(대장 없음)
 
 
 def test_old_dong_code_falls_back_to_the_dong_being_built(tmp_path: Path):

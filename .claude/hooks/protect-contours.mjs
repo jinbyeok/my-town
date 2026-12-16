@@ -17,9 +17,43 @@ const PROTECTED_PATHS = [
   [/\.claude\/settings(\.local)?\.json$/, '훅 설정'],
 ];
 
+// 통합 ADR 문서(docs/adr.md)는 등고선 절(ADR-0007·0017·0018)과 그 색인 줄을 건드릴 때만 묻는다
+const ADR_FILE = /(^|\/)docs\/adr\.md$/i;
+const CONTOUR_HEADING = /^## ADR-00(07|17|18)\b/;
+const CONTOUR_LINE = /^\| 00(07|17|18) \||등고선 절/;
+
+function touchesContourAdr(file, ti) {
+  if (tool !== 'Edit' && tool !== 'MultiEdit') return true; // 파일을 통째로 다시 쓰면 묻는다
+  const lf = (s) => String(s ?? '').replace(/\r\n/g, '\n');
+  let text;
+  try {
+    text = lf(readFileSync(file, 'utf8'));
+  } catch {
+    return true;
+  }
+  const ranges = [];
+  let pos = 0;
+  let inside = false;
+  for (const line of text.split('\n')) {
+    if (line.startsWith('## ')) inside = CONTOUR_HEADING.test(line);
+    if (inside || CONTOUR_LINE.test(line)) ranges.push([pos, pos + line.length + 1]);
+    pos += line.length + 1;
+  }
+  for (const e of ti.edits ?? [ti]) {
+    const old = lf(e.old_string);
+    if (!old || lf(e.new_string).split('\n').some((l) => CONTOUR_HEADING.test(l))) return true;
+    let at = text.indexOf(old);
+    if (at < 0) return true;
+    for (; at >= 0; at = text.indexOf(old, at + 1)) {
+      if (ranges.some(([a, b]) => at < b && at + old.length > a)) return true;
+    }
+  }
+  return false;
+}
+
 // 셸 명령에서 보면 묻는 낱말 (쓰기 동작과 함께 나올 때)
 const PROTECTED_WORDS =
-  /contours\.py|contourlock\.py|roadheights\.py|terrain\.py|test_contours\.py|test_contour_lock\.py|test_roadheights\.py|contour-lock|data\/cache\/contour|data\/cache\/roadheights|ngii-contour|00(07|17|18)-|protect-contours|\.claude\/settings/i;
+  /contours\.py|contourlock\.py|roadheights\.py|terrain\.py|test_contours\.py|test_contour_lock\.py|test_roadheights\.py|contour-lock|data\/cache\/contour|data\/cache\/roadheights|ngii-contour|00(07|17|18)-|docs\/adr\.md|protect-contours|\.claude\/settings/i;
 const WRITE_OPS =
   /\b(rm|mv|cp|tee|truncate|unlink|del|copy|move|ren)\b|\bsed\s+-[a-z]*i|\bperl\s+-[a-z]*i|>|\b(Remove|Move|Copy|Rename|New|Set|Clear)-Item\b|\b(Set|Add|Clear)-Content\b|\bOut-File\b|\bgit\s+(checkout|restore|rm|mv|reset|apply|stash|clean)\b|write_text|write_bytes|\.write\(|open\([^)]*['"][wa+]|shutil\.|os\.(remove|unlink|rename|replace)|rmtree|savez/i;
 // 잠금을 만들거나 끄는 명령은 그 자체로 등고선을 바꾸는 일이다
@@ -50,6 +84,9 @@ if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(tool)) {
   const file = String(ti.file_path ?? ti.notebook_path ?? '').replace(/\\/g, '/');
   for (const [re, what] of PROTECTED_PATHS) {
     if (re.test(file)) ask(`${what}(${file})를 고치려 합니다`);
+  }
+  if (ADR_FILE.test(file) && touchesContourAdr(file, ti)) {
+    ask(`등고선 설계 결정(ADR-0007·0017·0018, ${file})을 고치려 합니다`);
   }
 } else if (tool === 'Bash' || tool === 'PowerShell') {
   const cmd = String(ti.command ?? '').replace(/\\/g, '/');

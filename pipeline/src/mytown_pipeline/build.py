@@ -49,6 +49,7 @@ from .register import BuildingRegister, codes_of_buildings
 from .registers import load_sources, source_entry
 from .roads import MarkingMesh, RoadModel, drape
 from .entrances import ENTRANCES_FILE, apply_entrances, load_entrances
+from .drawings import DRAWINGS_FILE, apply_drawings, drawings_estimate, load_drawings
 from .wallsigns import SIGNS_FILE, apply_signs, load_signs, signs_primitive
 from .roofs import FORMS_FILE, load_forms
 from .sitefeatures import SITE_FILE, load_site_features, zebra_lines
@@ -147,7 +148,7 @@ def _json_bytes(obj) -> bytes:
 
 
 # 동 빌드 산출물에 영향을 주지 않는 모듈 (명령줄·릴리스 조립·조사). 바꿔도 동을 다시 만들지 않는다.
-_NOT_OUTPUT_CODE = {"__main__.py", "cli.py", "release.py", "survey.py"}
+_NOT_OUTPUT_CODE = {"__main__.py", "cli.py", "release.py", "survey.py", "trial.py"}
 
 
 def code_hash() -> str:
@@ -394,6 +395,10 @@ def build_region(
     signs = load_signs(region.directory)
     if signs is not None:
         raw_hashes[SIGNS_FILE] = signs.file_hash
+    # 도면 기반 건물 (ADR-0031): 환경영향평가서 등 공개 도면에서 읽은 모양. 원자료 건물을 바꾸거나 더한다
+    drawings = load_drawings(region.directory)
+    if drawings is not None:
+        raw_hashes[DRAWINGS_FILE] = drawings.file_hash
     ih = inputs_hash(region, raw_hashes)
     build_id = f"b{ih[:10]}"
     build_dir = out_root / "regions" / region.id / build_id
@@ -431,10 +436,14 @@ def build_region(
     else:
         owners = np.array([], dtype=object)
     buildings = sorted((b for b, o in zip(all_buildings, owners) if o == region_code), key=lambda b: b.key)
+    drawings_report = apply_drawings(buildings, drawings, origin, sample_local)
+    if drawings is not None:  # 지면 그림·시설 자리 판정에 쓰는 전체 건물도 같게
+        gone = set(drawings_report["replaced"])
+        all_buildings = [b for b in all_buildings if b.key not in gone] + [b for b in buildings if b.solid]
     forms_report = apply_forms(buildings, forms, origin)
     entrances_report = apply_entrances(buildings, entrances, origin, sample_local)
     signs_report = apply_signs(buildings, signs, origin, sample_local)
-    keep_observed_facades(all_buildings)  # 창 배열을 관찰한 건물만 창을 남긴다 (ADR-0024). 이웃 동 건물 포함
+    keep_observed_facades(all_buildings)  # 창을 관찰한 건물만 창을 남긴다 (ADR-0024·0028). 이웃 동 건물 포함
     nearby = [b for b in all_buildings if b.footprint.intersects(near)]
 
     # 지하 도로 (ADR-0015): 터널·지하차도 안의 도로 자료는 지면에 그리지 않는다
@@ -645,7 +654,7 @@ def build_region(
             zhi = max([st["zmax"]] + [b.top_z for b in tb] + fac_top) + 1.0
             zmin_all, zmax_all = min(zmin_all, zlo), max(zmax_all, zhi)
             level[(i, j)] = {
-                "boundingVolume": {"box": _box(ext, zlo, zhi)},
+                "boundingVolume": {"box": _box(_solid_extent(ext, tb), zlo, zhi)},
                 "geometricError": 0,
                 "content": {"uri": name},
             }
@@ -680,7 +689,7 @@ def build_region(
             zlo = min([z[0] for z in zs] + ([st["zmin"] - 1.0] if terr is not None else []))
             zhi = max([z[1] for z in zs] + ([st["zmax"] + 1.0] if terr is not None else []))
             upper[(bi, bj)] = {
-                "boundingVolume": {"box": _box(ext, zlo, zhi)},
+                "boundingVolume": {"box": _box(_solid_extent(ext, tb), zlo, zhi)},
                 "geometricError": m_per_px * P.lod_error_per_m_per_px,
                 "refine": "REPLACE",
                 "content": {"uri": name},
@@ -759,7 +768,7 @@ def build_region(
         sources.append(source_entry(reg["me-landcover"], None))
     height_kinds = {k: 0 for k in ("register", "register-estimated", "source", "floors", "assumed")}
     for b in buildings:
-        height_kinds[b.height_kind] += 1
+        height_kinds[b.height_kind] = height_kinds.get(b.height_kind, 0) + 1
     if height_kinds["register"] + height_kinds["register-estimated"] and "molit-building-register" in reg:
         sources.append(source_entry(reg["molit-building-register"], None))
     lights_report = lights.report(region_code) if lights is not None else {}
@@ -767,6 +776,8 @@ def build_region(
         used = {l.kind.dataset for l in street.lamps}
         fetched = sorted(str(v["fetchedOn"]) for k, v in lights_report.items() if k in used and v.get("fetchedOn"))
         sources.append(source_entry(reg[LIGHTS_SOURCE_ID], fetched[-1] if fetched else None))
+    if drawings is not None and drawings.source in reg:
+        sources.append(source_entry(reg[drawings.source], drawings.observed_at))
     if stops.stops and STOPS_SOURCE_ID in reg:
         sources.append(source_entry(reg[STOPS_SOURCE_ID], stop_data.fetched_on))
 
@@ -856,15 +867,18 @@ def build_region(
         f"건물 높이: 층수 기반 추정 {est_floors}동, 1층 가정 {height_kinds['assumed']}동",
     ]
     if height_kinds["register-estimated"]:
-        estimates.append(f"건물 높이: 건축물대장 건물과 도형을 같은 필지의 건축면적 대조로 이음 {height_kinds['register-estimated']}동")
+        estimates.append(f"건물 높이: 건축물대장 건물과 도형을 같은 필지(또는 도로명주소)의 건축면적 대조로 이음 {height_kinds['register-estimated']}동")
     facade_kinds = {k: 0 for k in ("none", *FACADE_STYLES)}
     for b in buildings:
         facade_kinds[b.facade.style if b.facade is not None else "none"] += 1
     if len(buildings) > facade_kinds["none"]:
         estimates.append(
-            f"건물 창 배열: 지역 보정 자료로 창 배열을 관찰한 {len(buildings) - facade_kinds['none']}동만 창을 그림."
+            f"건물 창 배열: 지역 보정 자료로 창을 관찰한 {len(buildings) - facade_kinds['none']}동만 창을 그림."
+            " 공동주택의 창은 관찰한 두 면(앞·뒤)에만 그리고 끝 벽은 민 벽 (ADR-0027)."
             " 층고(높이 ÷ 층수)·양식(주용도)·창 간격(공동주택은 대장 세대수)은 추정 (ADR-0019·0023)."
             f" 관찰하지 않은 {facade_kinds['none']}동은 창 없는 민 벽 (ADR-0024)")
+    if drawings_report["available"]:
+        estimates.append(drawings_estimate(drawings_report))
     if forms_report.get("available"):
         sloped = sum(v for k, v in forms_report["applied"].items() if k != "flat")
         estimates.append(
@@ -881,6 +895,13 @@ def build_region(
                 f"건물 창 배열 보정: 같은 보정 자료의 관찰로 계단식 {looks.get('rear', 0)}동은 뒷면을 작은 창으로,"
                 f" {looks.get('piers', 0)}동은 발코니 면을 대장 세대수로 계산한 세대 폭마다 벽기둥으로 나눠 그림. 관찰한 현관 위에는"
                 " 계단실 기둥(층마다 작은 창)을 그림 (ADR-0023) — 칸 수·벽기둥 폭·창 모양은 추정")
+        if looks.get("faces") or looks.get("facesWithoutFacade"):
+            missed = looks.get("facesWithoutFacade") or []
+            estimates.append(
+                f"건물 창 면 보정: 같은 보정 자료의 관찰로 아파트가 아닌 {looks.get('faces', 0)}동은 창이 보이는 면(여덟 갈래 방위)"
+                "에만 창을 그리고 나머지 면은 민 벽. 관찰한 양식·1층 상점 유리면이 있으면 그것, 없으면 주용도 기준 (ADR-0028)"
+                " — 면 전체를 양식의 보통 칸으로 채우므로 창 모양·칸 수·층마다의 배열은 추정"
+                + (f". 층수 근거가 없거나 창을 그리지 않는 용도라 창을 그리지 못한 {len(missed)}동은 보고서 참고" if missed else ""))
         vd = forms_report.get("voids")
         if vd and vd.get("applied"):
             estimates.append(
@@ -956,6 +977,7 @@ def build_region(
             "heightAssumedOneFloor": height_kinds["assumed"],
             "facade": {"algorithm": FACADE_ALGORITHM, "styles": facade_kinds},
             "roofForms": forms_report,
+            **({"drawings": drawings_report} if drawings_report["available"] else {}),
             "entrances": entrances_report,
             "wallSigns": signs_report,
             "register": register.report() if register else {"available": False,
@@ -1016,6 +1038,16 @@ def build_region(
 
 def _box_z(box) -> tuple[float, float]:
     return box[2] - box[11], box[2] + box[11]
+
+
+def _solid_extent(ext, buildings):
+    """도면 기반 건물(ADR-0031)은 타일보다 클 수 있어 경계 상자를 그 범위까지 넓힌다. 없으면 그대로."""
+    solids = [mesh[0] for b in buildings for mesh, _ in b.solid or ()]
+    if not solids:
+        return ext
+    lo = np.min([v.min(axis=0) for v in solids], axis=0)
+    hi = np.max([v.max(axis=0) for v in solids], axis=0)
+    return (min(ext[0], float(lo[0])), min(ext[1], float(lo[1])), max(ext[2], float(hi[0])), max(ext[3], float(hi[1])))
 
 
 def _box(ext, zlo, zhi):

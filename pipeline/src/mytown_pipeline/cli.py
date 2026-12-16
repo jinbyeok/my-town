@@ -10,6 +10,7 @@
   python -m mytown_pipeline build   --region … --bus-stops none             버스 정류소 없이 (기본: 받은 동에 놓음, ADR-0020)
   python -m mytown_pipeline contour-lock                                      제작 상태의 등고선 잠그기 (운영자 승인 뒤에만, ADR-0018)
   python -m mytown_pipeline migrate-raw                                       원자료를 data/raw/<시도>/<시군구>/<구>/<동>/ 로 옮기기 (ADR-0025)
+  python -m mytown_pipeline trial   lotte-jamsil                             도면 기반 건물 시험 지도 — 공개 지도와 따로 (ADR-0031)
   python -m mytown_pipeline verify
 """
 
@@ -440,6 +441,23 @@ def cmd_index_safetydata(args) -> int:
     return 0 if built else 1
 
 
+def cmd_trial(args) -> int:
+    """도면 기반 건물 시험 지도 (ADR-0031). 제작 상태·현재 릴리스·등고선은 건드리지 않는다."""
+    from .trial import TRIALS_DIR, TRIAL_FILE, build_trial
+
+    root = _repo_root()
+    trial_dir = root / TRIALS_DIR / args.name
+    if not (trial_dir / TRIAL_FILE).exists():
+        raise SystemExit(f"{TRIALS_DIR}/{args.name}/{TRIAL_FILE} 이 없습니다.")
+    out = root / args.out / args.name
+    r = build_trial(root, trial_dir, out)
+    for d in r["report"]["drawings"]["drawn"]:
+        print(f"  {d['id']}: 높이 {d['heightM']} m, 부품 {d['parts']}개, 바닥 {d['footprintM2']:,.0f} m²")
+    print(f"시험 지도 {args.name}: 빌드 {r['build']}, 릴리스 {r['release']}, 삼각형 {r['triangles']:,}개,"
+          f" {r['bytes'] / 1024:,.0f} KB → {args.out}/{args.name}")
+    return 0
+
+
 def cmd_verify(args) -> int:
     """릴리스 구조 검사: 포인터, manifest, tileset이 가리키는 모든 파일, GLB 헤더."""
     root = _repo_root()
@@ -548,6 +566,11 @@ def main(argv: list[str] | None = None) -> int:
     sm = sub.add_parser("migrate-raw", help="예전 구조(data/raw/<지역 ID>/)의 원자료를 행정구역 단계 폴더로 옮긴다 (ADR-0025)")
     sm.add_argument("--raw", default="data/raw")
     sm.set_defaults(fn=cmd_migrate_raw)
+
+    st = sub.add_parser("trial", help="도면 기반 건물 시험 지도를 공개 지도와 따로 만든다 (ADR-0031)")
+    st.add_argument("name", help="regions/_trials/<이름>")
+    st.add_argument("--out", default="data/build/trials")
+    st.set_defaults(fn=cmd_trial)
 
     sv = sub.add_parser("verify")
     sv.add_argument("--out", default="data/build/tiles")

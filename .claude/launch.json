@@ -6,6 +6,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--workspace", "apps/web", "--", "--port", "5173", "--strictPort"],
       "port": 5173
+    },
+    {
+      "name": "web-trial-lotte",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview", "--workspace", "apps/web", "--", "--outDir", "../../data/build/trials/_web", "--port", "5174", "--strictPort"],
+      "env": { "TILES_DIR": "../../data/build/trials/lotte-jamsil" },
+      "port": 5174
     }
   ]
 }

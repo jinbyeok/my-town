@@ -2,6 +2,7 @@
 
 높이 근거 (앞의 것이 있으면 그것을 쓴다, ADR-0009):
 - 건축물대장 표제부 높이(m). 대장 건물과 도형의 연결이 확실하면 출처 값, 면적 대조로 이었으면 추정값.
+  같은 필지에서 잇지 못하면 같은 도로명주소로 잇는다(지번이 다른 건물, ADR-0030).
 - 원자료(브이월드)에 높이(m)가 있으면 출처 값(source).
 - 대장 지상층수 → 브이월드 지상층수 × 층고로 계산한 추정값(estimated).
 - 모두 없으면 1층으로 가정한 추정값(estimated) + '층수 정보 없음' 메모.
@@ -15,9 +16,14 @@
 다만 지역 보정 자료에 창 배열(복도 쪽·뒷면·세대 벽기둥)을 관찰한 건물만 창을 남긴다(keep_observed_facades, ADR-0024).
 관찰하지 않은 건물은 창 없는 민 벽이고, 측벽 동 번호(_LABEL)는 쓰지 않는다.
 관찰한 건물도 창은 관찰한 두 면(앞·뒤)에만 그린다. 끝 벽은 도형의 장단비와 상관없이 민 벽이다(_observed_faces, ADR-0027).
+아파트가 아닌 건물(상가동·유치원·관리동 등)은 창이 보이는 면(windows, 여덟 갈래 방위)을 관찰해 그 면에만 창을 그린다
+(_observed_window_faces, ADR-0028).
 
 지붕 (ADR-0023): 기본은 평지붕. 지역 보정 자료에 관찰한 지붕 형태가 있는 건물만 경사 지붕을 만들고(roofs.py),
 외벽 윗선이 지붕면을 따른다. 건물 최고점(높이)은 그대로이고 처마 아래 층에만 창을 그린다.
+
+도면 기반 형태 (ADR-0031): 환경영향평가서 같은 공개 도면에서 모양을 읽은 건물은 외곽 돌출 대신 drawings.py 가 만든
+메시 조각(Building.solid)을 그대로 쓴다. 그런 건물이 없으면 산출물은 전과 같다.
 """
 
 from __future__ import annotations
@@ -32,7 +38,7 @@ from shapely.geometry.polygon import orient
 
 from .entrances import WALL_ENTRANCE, Vestibule, vestibule_walls
 from .gltf import Primitive
-from .register import SOURCE_ID as REGISTER_SOURCE, Match, RegisterIndex, pnu_of_building_id
+from .register import SOURCE_ID as REGISTER_SOURCE, Match, RegisterIndex, address_key, pnu_of_building_id
 from .roofs import (COMPASS, COMPASS8, SHAPES as ROOF_SHAPES, WINDOW_STYLES, Appearance, FormSet, Roof, cut_voids, make_roof,
                     roof_mesh, split_ring)
 from .sources import Feature, FieldPick
@@ -232,6 +238,8 @@ class Building:
     appearance: Appearance | None = None  # 관찰한 복도 쪽·색 (ADR-0023). None 이면 용도별 기본색
     entrances: list[Vestibule] = field(default_factory=list)  # 관찰한 1층 현관 상자 (ADR-0023)
     signs: list = field(default_factory=list)  # 관찰한 벽 글자 사각형 (wallsigns.WallSign, ADR-0023)
+    # 도면에서 읽은 입체 (drawings.py, ADR-0031): (메시 6개 값, 색) 조각들. 있으면 외곽 돌출 대신 이것을 그린다
+    solid: list | None = None
 
 
 class BuildingReader:
@@ -287,8 +295,11 @@ class BuildingReader:
                 raw_id = self.picks["id"].get(f.props)
                 if raw_id is None or f.geom.is_empty:
                     continue
-                items.append((f"{idx:08d}", pnu_of_building_id(raw_id), self.picks["detail"].get(f.props) or "",
-                              float(f.geom.area), self.picks["name"].get(f.props) or ""))
+                pnu = pnu_of_building_id(raw_id)
+                addr = address_key(pnu[:5], self.picks["road"].get(f.props), self.picks["main_no"].get(f.props),
+                                   self.picks["sub_no"].get(f.props)) if pnu else None
+                items.append((f"{idx:08d}", pnu, self.picks["detail"].get(f.props) or "",
+                              float(f.geom.area), self.picks["name"].get(f.props) or "", addr))
             matches = self.register.match(items)
         for idx, f in enumerate(features):
             polys = [g for g in getattr(f.geom, "geoms", [f.geom]) if g.geom_type == "Polygon" and g.area > 1.0]
@@ -646,6 +657,17 @@ def core_segments(poly, entrances, through: bool) -> list:
 
 
 def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[float, float] | None = None) -> dict:
+    """지역 보정 자료의 지붕 형태를 건물에 적용한다 (ADR-0023). 보고서 항목을 돌려준다.
+
+    뚫린 마당(voids)이 있으면 먼저 건물 도형에서 뺀다(origin: 지역 원점, EPSG:5179). 빼지 못하면 보고서에 남긴다.
+
+    창 배열(복도 쪽·뒷면·세대 벽기둥)을 관찰한 건물은 관찰한 두 면에만 창을 남기고 끝 벽은 민 벽으로 둔다(ADR-0027).
+    아파트가 아닌 건물은 창이 보이는 면(windows)에만 창을 둔다(ADR-0028). 창 추정값이 없어 그리지 못한 건물은 보고서
+    appearance.facesWithoutFacade 에 남긴다.
+
+    건물 정보에 form(추정값, 출처·관찰일)을 넣고, 경사 지붕이면 처마 높이로 층고를 다시 계산해 처마 아래 층에만 창을
+    그린다. 이 동의 건물에서 찾지 못한 ID, 경사 지붕을 만들지 못한 건물(평지붕으로 둠)은 보고서에 남긴다.
+    """
     if forms is None:
         return {"available": False}
     by_key = {b.key: b for b in buildings}
@@ -684,7 +706,7 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
             if b.facade is None:
                 looks["facesWithoutFacade"].append(bid)
             else:
-                b.facade, b.info["facade"] = _observed_windows_faces(b.facade, b.info["facade"], seen)
+                b.facade, b.info["facade"] = _observed_window_faces(b.facade, b.info["facade"], seen)
                 looks["faces"] += 1
         roof, why = make_roof(form, b.footprint, height, b.top_z)
         if why:
@@ -743,16 +765,65 @@ def apply_forms(buildings: list[Building], forms: FormSet | None, origin: tuple[
 
 
 def _observed_faces(fac: Facade, val: dict, footprint, toward: str | None) -> tuple[Facade, dict]:
-    // TO DO
+    """창 배열을 관찰한 건물의 창 벽 (ADR-0027): 관찰한 두 면(앞·뒤)에만 창을 그리고 끝 벽은 민 벽이다.
 
-def _observed_windows_faces(fac: Facade, val: dict, app: Appearance) -> tuple[Facade, dict]:
-    // TO DO
-    
+    두 면이 놓인 축은 도형의 최소 외접 사각형으로 정한다. 관찰한 방위 toward(복도 쪽·뒷면, COMPASS 키)가 긴 축과
+    SIDE_WALL_DEG 안쪽이면 그 방위를 보는 짧은 변 쪽 두 면이고, 그 밖(방위가 없을 때 포함)에는 긴 변 쪽 두 면이다.
+    장단비는 보지 않는다. 세대 폭은 그 두 면의 길이(사각형의 그 변) ÷ 층당 세대수로 다시 계산한다(끝 벽 길이 빼고).
+    긴 판상형이라 이미 같은 축으로 그리던 건물은 값을 바꾸지 않는다. 돌려주는 Facade 는 관찰한 건물이다(ADR-0024).
+    """
+    axis, long_side, aspect = _long_axis(footprint)
+    if axis is None:  # 외접 사각형이 납작해 축을 정할 수 없음 — 창 벽은 그대로
+        return replace(fac, observed=True), val
+    span = long_side
+    if toward is not None and abs(float(np.dot(COMPASS[toward], axis))) >= np.cos(np.radians(SIDE_WALL_DEG)):
+        axis, span = (-axis[1], axis[0]), long_side / aspect  # 그 방위를 보는 짧은 변 쪽이 앞·뒤
+    if fac.slab_axis is not None and abs(float(np.dot(axis, fac.slab_axis))) > 1.0 - 1e-9:
+        return replace(fac, observed=True), val  # 긴 판상형: 이미 같은 축의 두 면에만 창 (ADR-0019)
+    fac = replace(fac, slab_axis=(float(axis[0]), float(axis[1])), observed=True)
+    value = dict(val.get("value") or {})
+    note = val.get("note")
+    if fac.register_units is not None:
+        unit, k, bay, note = _unit_bays(span, *fac.register_units)  # 둘레로 계산한 세대 폭 note 를 바꾼다
+        fac = replace(fac, bay=round(bay, 3), unit_m=round(unit, 3), unit_cells=k)
+        value["bayM"] = round(bay, 2)
+    return fac, {**val, "value": value, "note": f"{note}; {OBSERVED_FACES_NOTE}" if note else OBSERVED_FACES_NOTE}
+
+
+def _observed_window_faces(fac: Facade, val: dict, app: Appearance) -> tuple[Facade, dict]:
+    """아파트가 아닌 건물의 창 (ADR-0028): 창이 보이는 면(app.faces, 여덟 갈래 방위)에만 창을 그린다.
+
+    벽마다 바깥 법선에 가장 가까운 여덟 갈래 방위가 목록에 있는 벽만 창 벽이다(_wall_attributes, FACE_MIN_COS).
+    판상형 측벽 판정(ADR-0019 4장, ADR-0027)은 쓰지 않는다. 관찰한 양식(app.style)이 있으면 그 양식과 목표 창 간격으로,
+    1층 상점 유리면(app.storefront)이 있으면 그 값으로 바꾸고, 없으면 주용도로 고른 값 그대로다. 층수·층고는 그대로.
+    돌려주는 Facade 는 관찰한 건물이다(ADR-0024). 건물 정보 facade 는 추정값이고 note 에 창 면·바꾼 양식을 적는다.
+    """
+    style = app.style or fac.style
+    restyled = style != fac.style
+    # 주용도 기준 상점 유리면 = 양식이 shop 이고 주용도가 근린·판매 (BuildingReader._facade). 양식만 바꾸면 주용도로 다시 따진다
+    storefront = app.storefront if app.storefront is not None else (fac.storefront and style == "shop")
+    new = replace(fac, style=style, storefront=storefront, faces=tuple(COMPASS8[f] for f in app.faces),
+                  slab_axis=None, label=0, observed=True)
+    value = {k: v for k, v in (val.get("value") or {}).items() if k != "sideLabel"}
+    value.update(style=style, storefront=storefront)
+    note = val.get("note")
+    if restyled:  # 창 간격은 그 양식의 목표 간격 (ADR-0019 2장). 주용도 양식의 세대 폭 근거는 쓰지 않는다
+        new = replace(new, bay=FACADE_BAY_M[style], unit_m=0.0, unit_cells=0, register_units=None)
+        value["bayM"] = round(FACADE_BAY_M[style], 2)
+        note = None
+    parts = ["창은 창이 보이는 면(" + "·".join(name for k, name in FACE_NAMES.items() if k in app.faces) + ")에만 그림"]
+    if restyled:
+        parts.append(f"양식은 보이는 모습에 가까운 {style} (주용도 기준 {fac.style})")
+    if app.storefront is not None:
+        parts.append("1층 상점 유리면 " + ("있음" if storefront else "없음") + " 관찰")
+    msg = ", ".join(parts) + " (ADR-0028)"
+    return new, {**val, "value": value, "basis": "estimated", "note": f"{note}; {msg}" if note else msg}
+
 
 def keep_observed_facades(buildings: list[Building]) -> int:
     """창은 지역 보정 자료에 창 배열 관찰 기록이 있는 건물에만 남긴다 (ADR-0024). 남긴 건물 수를 돌려준다.
 
-    관찰 기록(복도 쪽·뒷면·세대 벽기둥, ADR-0023)이 없는 건물은 층수·용도로 추정한 창을 그리지 않는다. 건물 정보
+    관찰 기록(복도 쪽·뒷면·세대 벽기둥, ADR-0023, 창이 보이는 면, ADR-0028)이 없는 건물은 층수·용도로 추정한 창을 그리지 않는다. 건물 정보
     facade 는 '정보 없음'이 되고, 타일에 창 벽 값이 들어가지 않는다. 남긴 건물도 측벽 동 번호는 쓰지 않는다.
     보정을 모두 적용한 뒤(apply_forms·apply_entrances·apply_signs) 부른다.
     """
@@ -787,10 +858,22 @@ def _facade_under_eave(fac: Facade, val: dict, info: dict, eave_h: float) -> tup
 def buildings_primitive(buildings: list[Building], material: int, simplify: float = 0.0,
                         facade: bool = True) -> Primitive | None:
     """건물 메시. facade 이면 창 속성 _WALL·_FACADE 를 넣는다 (ADR-0019, 창이 보이지 않는 원경은 False)."""
-    facade = facade and any(b.facade is not None or b.entrances for b in buildings)
+    facade = facade and any(b.facade is not None or b.entrances or b.solid for b in buildings)
     pos, nor, col, fid, idx, walls, codes, labels = [], [], [], [], [], [], [], []
     offset = 0
     for i, b in enumerate(buildings):
+        for (v, n, t, w, c4, lb), rgb in b.solid or ():  # 도면 기반 형태 (ADR-0031)
+            pos.append(v)
+            nor.append(n)
+            col.append(np.tile(np.array([*rgb, 255], dtype=np.uint8), (len(v), 1)))
+            fid.append(np.full(len(v), i, dtype=np.float32))
+            walls.append(w)
+            codes.append(c4)
+            labels.append(lb)
+            idx.append(t + offset)
+            offset += len(v)
+        if b.solid:
+            continue
         poly = b.footprint.simplify(simplify, preserve_topology=True) if simplify else b.footprint
         if poly.is_empty or poly.geom_type != "Polygon":
             poly = b.footprint
