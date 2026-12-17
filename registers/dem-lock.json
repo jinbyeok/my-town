@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "rule": "운영자 승인 없이 지형(DEM 타일)을 바꾸지 않습니다 (ADR-0018·0032)",
+ "source": "vworld-3d-dem",
+ "algorithm": "vworld-dem15-v1",
+ "fadeM": 120.0,
+ "tiles": 13590,
+ "missing": 183,
+ "digest": "1f3843d5171c5d3611a75087b40c87136450d911c37b91586507072ae5486a1a",
+ "excluded": "62f513cd143a47d7da6a2fe68b4bf4f65a196748bcc7a4d1e656116d3e46f96c"
+}

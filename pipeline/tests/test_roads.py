@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import struct
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -193,9 +194,11 @@ def _markings_of(result):
     return (np.vstack(centers) if centers else np.zeros((0, 3))), extras
 
 
-def test_build_draws_estimated_markings_on_terrain(repo: Path):
+@pytest.mark.parametrize("roadbed", [True, False])
+def test_build_draws_estimated_markings_on_terrain(repo: Path, roadbed: bool):
     _add_centerlines(repo / TEST_RAW)
     region = load_region(repo / "regions" / "test-dong")
+    region = replace(region, params=replace(region.params, roadbed=roadbed))
     kw = dict(repo_root=repo, raw_root=repo / "data" / "raw")
     a = build_region(region, out_root=repo / "out_a", **kw)
     b = build_region(region, out_root=repo / "out_b", **kw)
@@ -205,8 +208,16 @@ def test_build_draws_estimated_markings_on_terrain(repo: Path):
     assert all(e["kind"] == "roadMarkings" and e["basis"] == "estimated"
                and e["source"] == "vworld-2d:LT_L_N3A0020000" for e in extras)
     # 시험 DEM 은 평면 → 노면표시는 평면 + 띄운 높이에 있다
-    plane = 80.0 + 0.05 * (centers[:, 0] - X0) + 0.02 * (centers[:, 1] - Y0)
-    assert np.allclose(centers[:, 2], plane + region.params.marking_lift_m, atol=2e-3)
+    x, y = centers[:, 0] - X0, centers[:, 1] - Y0
+    lift = 80.0 + region.params.marking_lift_m
+    if roadbed:  # 교차로(x = 150, y = 100)에서 먼 곳: 4차로는 평면 그대로, 2차로는 가로로 평평하다 (ADR-0033)
+        main = (np.abs(y - 100) < 10) & (np.abs(x - 150) > 40)
+        cross = (np.abs(x - 150) < 5) & (np.abs(y - 100) > 40)
+        assert main.any() and cross.any()
+        assert np.allclose(centers[main, 2], lift + 0.05 * x[main] + 0.02 * y[main], atol=2e-2)
+        assert np.allclose(centers[cross, 2], lift + 0.05 * 150 + 0.02 * y[cross], atol=2e-2)
+    else:
+        assert np.allclose(centers[:, 2], lift + 0.05 * x + 0.02 * y, atol=2e-3)
     # 공개 범위(동 경계) 안의 칸에만
     assert (centers[:, 0] > X0 - 16).all() and (centers[:, 0] < X0 + 416).all()
     m = a.report["roads"]["markings"]

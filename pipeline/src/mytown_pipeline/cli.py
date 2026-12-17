@@ -71,6 +71,16 @@ def _refuse_without_contours(lock, why: str) -> None:
                          "운영자가 승인한 경우에만 --contour-lock none 을 붙입니다.")
 
 
+def _terrain_dem(root: Path, args, log, verify: bool = False):
+    """등고선 지형 위에 브이월드 DEM 타일을 얹는다 (ADR-0032). --dem none 이면 등고선 지형만."""
+    from .vworlddem import DemLockError, open_dem
+
+    try:
+        return open_dem(root, _contour_dem(root, args, log), getattr(args, "dem", None), verify=verify)
+    except DemLockError as e:
+        raise SystemExit(str(e)) from None
+
+
 def _road_heights(root: Path, args):
     """정밀도로지도 일반도로 높이 (ADR-0017). 받은 동의 주행경로링크를 모두 모은 색인. 'none' 이면 등고선만."""
     from .roadheights import RoadHeights
@@ -218,11 +228,11 @@ _WORKER: dict = {}
 
 
 def _worker_init(root: str, contours, cache: str, landcover, allow_missing_dem: bool, lights=None,
-                 raw: str = "data/raw", road_heights=None, contour_lock=None, bus_stops=None) -> None:
+                 raw: str = "data/raw", road_heights=None, contour_lock=None, bus_stops=None, dem=None) -> None:
     r = Path(root)
     opts = argparse.Namespace(contours=contours, cache=cache, landcover=landcover, lights=lights, raw=raw,
-                              road_heights=road_heights, contour_lock=contour_lock, bus_stops=bus_stops)
-    _WORKER.update(root=r, contour_dem=_contour_dem(r, opts, _log), landcover=_landcover(r, opts),
+                              road_heights=road_heights, contour_lock=contour_lock, bus_stops=bus_stops, dem=dem)
+    _WORKER.update(root=r, contour_dem=_terrain_dem(r, opts, _log), landcover=_landcover(r, opts),
                    lights=_lights(r, opts), bus_stops=_bus_stops(r, opts), allow_missing_dem=allow_missing_dem)
 
 
@@ -274,7 +284,8 @@ def cmd_build(args) -> int:
     targets = _targets(root, args)
     jobs = max(1, min(args.jobs or default_jobs(), len(targets)))
     init = (str(root), args.contours, args.cache, args.landcover, args.allow_missing_dem, args.lights, args.raw,
-            args.road_heights, args.contour_lock, args.bus_stops)
+            args.road_heights, args.contour_lock, args.bus_stops, args.dem)
+    _terrain_dem(root, args, _log, verify=True)  # 타일 묶음이 잠금 기록과 같은지 제작 전에 한 번 본다 (ADR-0032)
     roads = _road_heights(root, args) if args.contours != "none" else None
     if roads is not None:  # 표고 블록이 함께 읽는 색인 — 작업 프로세스보다 먼저 여기서 맞춘다 (ADR-0017)
         meta = roads.ensure(_log)
@@ -533,6 +544,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--contour-lock", default=None,
                        help="등고선 잠금 (기본: registers/contour-lock.json 이 있으면 씀). "
                             "'none' 은 운영자가 등고선 변경을 승인했을 때만 (ADR-0018)")
+        p.add_argument("--dem", default=None, choices=("none",),
+                       help="브이월드 DEM 타일 지형 (기본: data/raw/_shared/vworld-dem 이 있으면 씀). "
+                            "'none' 은 등고선 지형으로 되돌려 견줄 때만 (ADR-0032)")
 
     sb = sub.add_parser("build")
     sb.add_argument("--region", action="append", help="regions/<지역 ID>, 지역 ID, ID 끝 이름(gumi) 또는 동 이름(구미동) (여러 번 줄 수 있음)")

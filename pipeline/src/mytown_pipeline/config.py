@@ -54,6 +54,14 @@ class BuildParams:
     lane_gap_m: float = 5.0  # 차선 점선: 빈 길이
     junction_margin_m: float = 2.0  # 교차로에서 만나는 도로의 가장자리(도로폭/2)보다 더 비우는 거리
     marking_lift_m: float = 0.04  # 지형 메시 위로 띄우는 높이 (겹침 깜빡임 방지)
+    # 도로면을 펴서 지형 메시에 끼워 넣기 (ADR-0033). 표고 자료와 격자 간격은 그대로다 (ADR-0018·0032). False 는 견줄 때만
+    roadbed: bool = True
+    roadbed_min_width_m: float = 3.0  # 이보다 좁은 길과 비포장 길은 지형에 칠하기만 한다
+    roadbed_shoulder_m: float = 0.5  # 도로폭 바깥으로 더 펴는 폭
+    roadbed_smooth_m: float = 16.0  # 종단 높이를 고르는 창의 절반 길이
+    roadbed_bridge_max_m: float = 80.0  # 이 길이 안에서 꺼졌다 올라오는 곳은 다리로 보고 양 끝 높이로 잇는다
+    roadbed_mid_steps: int = 1  # 도로면을 끼워 넣을 중간 단계 수 (근경에 가까운 단계부터)
+    roadbed_mid_min_lanes: int = 2  # 중간 단계에서는 이 차로 수 이상 도로만
     # 정밀도로지도 노면 (ADR-0013). 위치는 출처 도형, 아래 값은 규격의 일반값으로 가정한 값이며 보고서에 남는다.
     stop_line_width_m: float = 0.45  # 정지선 폭
     crosswalk_stripe_m: float = 0.5  # 횡단보도 줄무늬 폭

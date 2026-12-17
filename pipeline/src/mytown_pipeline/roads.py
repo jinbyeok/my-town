@@ -49,6 +49,7 @@ STYLE_COLOR = {
 
 PARTNER_MAX_DEG = 40.0  # 교차점에서 이 각도 안으로 이어지는 도로는 같은 도로가 계속되는 것으로 본다
 MIN_PIECE_M = 0.3
+ROADBED_PIECE_M = 2.0  # 끼워 넣은 도로면(ADR-0033) 위에서 노면표시를 끊는 길이
 
 
 @dataclass
@@ -362,6 +363,17 @@ def split_at_grid(coords: np.ndarray, step: float) -> np.ndarray:
     return p[keep]
 
 
+def subdivide(p: np.ndarray, max_len: float) -> np.ndarray:
+    """이은 점 사이가 max_len 을 넘지 않게 고르게 끊는다."""
+    seg = np.hypot(*np.diff(p, axis=0).T)
+    n = np.maximum(np.ceil(seg / max_len - 1e-9).astype(np.int64), 1)
+    if (n == 1).all():
+        return p
+    k = np.repeat(np.arange(len(n)), n)
+    t = (np.arange(len(k)) - np.repeat(np.cumsum(n) - n, n)) / n[k]
+    return np.vstack([p[k] + t[:, None] * (p[k + 1] - p[k]), p[-1:]])
+
+
 def _strip(p: np.ndarray, hw: float) -> tuple[np.ndarray, np.ndarray]:
     d = np.diff(p, axis=0)
     d /= np.hypot(d[:, 0], d[:, 1])[:, None]
@@ -435,7 +447,8 @@ class MarkingMesh:
     (폭은 쓰지 않는다). 면은 지형 칸보다 충분히 작아야 한다 — 칸 경계에서 끊지 않는다.
     """
 
-    def __init__(self, pieces: list[tuple], params: BuildParams, sample):
+    def __init__(self, pieces: list[tuple], params: BuildParams, sample, bed=None):
+        """bed: 도로면을 끼워 넣은 칸의 삼각형 (roadbed.RoadbedMesh, ADR-0033). 있으면 그 위에 붙인다."""
         P = params
         step = P.terrain_step_m
         self.step = step
@@ -459,6 +472,8 @@ class MarkingMesh:
                 n += len(v)
                 continue
             p = split_at_grid(coords, step)
+            if bed is not None and len(p) > 1:  # 도로면 삼각형은 격자와 달라 촘촘히 끊어 높이를 맞춘다
+                p = subdivide(p, ROADBED_PIECE_M)
             if len(p) < 2:
                 continue
             left, right = _strip(p, width / 2.0)
@@ -481,7 +496,7 @@ class MarkingMesh:
             self.mids = np.zeros((0, 2))
             return
         xy = np.vstack(xy)
-        z, normals = drape(xy[:, 0], xy[:, 1], step, sample)
+        z, normals = drape(xy[:, 0], xy[:, 1], step, sample) if bed is None else bed.drape(xy[:, 0], xy[:, 1], sample)
         quads = np.vstack(quads)
         mids = np.vstack(mids)
         ok = np.isfinite(z[quads]).all(axis=1)

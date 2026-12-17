@@ -1,7 +1,7 @@
 """시험 지도 (ADR-0031): 공개 지도와 따로, 도면 기반 건물을 한 단지만 그려 본다.
 
   regions/_trials/<이름>/trial.json                          자리, 이웃 건물(외곽과 높이)
-  regions/_trials/<이름>/corrections/drawing-buildings.json  도면에서 읽은 건물 (drawings.py)
+  regions/_trials/<이름>/corrections/drawing-buildings/<단지 ID>.json  도면에서 읽은 건물 (drawings.py)
   → data/build/trials/<이름>/  current.json, releases/, regions/  (웹앱은 TILES_DIR 로 이 폴더를 본다)
 
 동 제작(build.py)과 달리 원자료를 쓰지 않는다. 땅은 높이 0 m 평면이라 등고선(ADR-0018)을 읽지도 바꾸지도 않고,
@@ -27,7 +27,7 @@ from . import GUIDE_VERSION, PIPELINE_VERSION
 from .build import SCHEMA_VERSION, _box, _json_bytes, _write, code_hash, environment
 from .buildings import USE_COLORS, Building, buildings_primitive
 from .crs import geom_to_5179, lonlat_to_5179, to_local, xy5179_to_lonlat
-from .drawings import DRAWINGS_FILE, _local_px, apply_drawings, drawings_estimate, load_drawings
+from .drawings import DRAWINGS_DIR, _local_px, apply_drawings, drawings_estimate, load_drawings
 from .gltf import Material, Node, Primitive, build_glb
 from .registers import load_sources, source_entry
 from .release import assemble_release
@@ -65,7 +65,7 @@ def _context_buildings(ctx: dict, origin) -> tuple[list[Building], list[str]]:
     return out, guessed
 
 
-def _ground(ext, site: np.ndarray | None, buildings: list[Building]) -> tuple[Primitive, bytes]:
+def _ground(ext, sites: list[np.ndarray], buildings: list[Building]) -> tuple[Primitive, bytes]:
     """평평한 땅 한 장과 그림 (대지와 건물 자리만 칠한다)."""
     x0, y0, x1, y1 = ext
     w, h = round((x1 - x0) / TEXTURE_M_PER_PX), round((y1 - y0) / TEXTURE_M_PER_PX)
@@ -75,7 +75,7 @@ def _ground(ext, site: np.ndarray | None, buildings: list[Building]) -> tuple[Pr
     def px(ring):
         return [((x - x0) / (x1 - x0) * w, (y1 - y) / (y1 - y0) * h) for x, y in np.asarray(ring).tolist()]
 
-    if site is not None:
+    for site in sites:
         draw.polygon(px(site), fill=SITE_COLOR, outline=SITE_LINE, width=2)
     for b in buildings:
         draw.polygon(px(np.asarray(b.footprint.exterior.coords)), fill=(176, 178, 176))
@@ -90,20 +90,20 @@ def build_trial(repo_root: Path, trial_dir: Path, out_root: Path) -> dict:
     """시험 지도 하나를 만들고 {release, build, report} 를 돌려준다."""
     raw = (trial_dir / TRIAL_FILE).read_bytes()
     cfg = json.loads(raw.decode("utf-8"))
-    ds = load_drawings(trial_dir)
-    if ds is None:
-        raise ValueError(f"{trial_dir / DRAWINGS_FILE} 이 없음")
+    sets = load_drawings(trial_dir)
+    if not sets:
+        raise ValueError(f"{trial_dir / DRAWINGS_DIR} 에 도면 자료가 없음")
     ox, oy = (round(float(v)) for v in lonlat_to_5179(*cfg["anchorLonLat"]))
     origin = (ox, oy)
 
     ctx = cfg.get("context") or {}
     buildings, guessed = _context_buildings(ctx, origin)
     n_context = len(buildings)
-    report = apply_drawings(buildings, ds, origin, lambda x, y: np.zeros(np.shape(x)))
-    anchor = ds.frame.anchor_5179() - np.asarray(origin)
-    site = _local_px(ds, ds.references["site"], anchor) if "site" in ds.references else None
+    report = apply_drawings(buildings, sets, origin, lambda x, y: np.zeros(np.shape(x)))
+    sites = [_local_px(ds, ds.references["site"], ds.frame.anchor_5179() - np.asarray(origin))
+             for ds in sets if "site" in ds.references]
 
-    shapes = [b.footprint for b in buildings] + ([Polygon(site)] if site is not None else [])
+    shapes = [b.footprint for b in buildings] + [Polygon(s) for s in sites]
     bounds = shapely.union_all(shapes).bounds
     m = float(cfg.get("marginM", 60))
     ext = (bounds[0] - m, bounds[1] - m, bounds[2] + m, bounds[3] + m)
@@ -112,10 +112,12 @@ def build_trial(repo_root: Path, trial_dir: Path, out_root: Path) -> dict:
     h.update(f"code={code_hash()};schema={SCHEMA_VERSION};pipeline={PIPELINE_VERSION};guide={GUIDE_VERSION}\n".encode())
     h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
     h.update(json.dumps(environment(), sort_keys=True).encode())
-    h.update(hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest().encode() + ds.file_hash.encode())
+    h.update(hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest().encode())
+    for ds in sets:
+        h.update(f"{ds.file}={ds.file_hash}\n".encode())
     build_id = "t" + h.hexdigest()[:10]
 
-    ground, png = _ground(ext, site, buildings)
+    ground, png = _ground(ext, sites, buildings)
     mesh = buildings_primitive(buildings, 1)
     glb = build_glb([Node("terrain", [ground]),
                      Node("buildings", [mesh], extras={"kind": "buildings", "schemaVersion": SCHEMA_VERSION,
@@ -131,7 +133,8 @@ def build_trial(repo_root: Path, trial_dir: Path, out_root: Path) -> dict:
     _write(build_dir / "tileset.json", _json_bytes(tileset), files, build_dir)
 
     reg = load_sources(repo_root)
-    used = [(ds.source, ds.observed_at)] + ([(ctx["source"], ctx.get("observedAt"))] if n_context else [])
+    used = [(s, max(ds.observed_at for ds in sets if ds.source == s)) for s in sorted({ds.source for ds in sets})] \
+        + ([(ctx["source"], ctx.get("observedAt"))] if n_context else [])
     unknown = [s for s, _ in used if s not in reg]
     if unknown:
         raise ValueError(f"자료 대장(registers/data-sources.yaml)에 없는 자료: {unknown}")
@@ -140,7 +143,7 @@ def build_trial(repo_root: Path, trial_dir: Path, out_root: Path) -> dict:
     entry = {"id": cfg["id"], "name": cfg["name"], "parents": list(cfg["parents"]), "code": cfg["code"], "status": "공개",
              "origin5179": [ox, oy, 0.0], "center": [0.0, 0.0, 0.0],  # 처음 볼 곳 = trial.json 의 anchorLonLat
              "bounds": [round(v, 2) for v in ext], "lonLat": [round(lon, 6), round(lat, 6)],
-             "referenceDate": ds.observed_at}
+             "referenceDate": max(ds.observed_at for ds in sets)}
     meta_report = {"trial": True, "note": NOTE, "drawings": report,
                    "context": {"source": ctx.get("source"), "buildings": n_context, "heightMissing": guessed},
                    "estimates": [drawings_estimate(report)]

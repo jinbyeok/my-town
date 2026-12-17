@@ -47,9 +47,10 @@ from .lights import (SOURCE_ID as LIGHTS_SOURCE_ID, StreetLights, lamp_assembly,
 from .linear import ROAD_WIDTH, STREAM_WIDTH, SurfaceBuilder, union_polygons
 from .register import BuildingRegister, codes_of_buildings
 from .registers import load_sources, source_entry
+from .roadbed import Roadbed, RoadbedMesh
 from .roads import MarkingMesh, RoadModel, drape
 from .entrances import ENTRANCES_FILE, apply_entrances, load_entrances
-from .drawings import DRAWINGS_FILE, apply_drawings, drawings_estimate, load_drawings
+from .drawings import apply_drawings, drawings_estimate, load_drawings
 from .wallsigns import SIGNS_FILE, apply_signs, load_signs, signs_primitive
 from .roofs import FORMS_FILE, load_forms
 from .sitefeatures import SITE_FILE, load_site_features, zebra_lines
@@ -57,6 +58,7 @@ from .sources import Dem, fill_nan, load_vworld, sha256_file
 from .surface import RoadDirections, SurfaceMarks
 from .terrain import cell_centers, grid_axis, terrain_primitive
 from .underground import OFFSET_DEPTH_M, OFFSET_MIN_WIDTH_M, OFFSET_WIDE_M, Underground, read_tunnel_heights
+from .vworlddem import SOURCE_ID as DEM_SOURCE_ID
 
 # 2: 시설 표 (ADR-0014), 3: 가로등·보안등 시설 종류와 주소 (ADR-0016), 4: 건물 외관 (ADR-0019),
 # 5: 버스 정류소 시설 종류와 정류소번호 (ADR-0020), 6: 건물 지붕 형태 form (ADR-0023),
@@ -345,6 +347,11 @@ def build_region(
     if contour_dem is not None:
         raw_hashes["ngii-contour/blocks"] = contour_dem.prepare(
             (full_abs[0] - T, full_abs[1] - T, full_abs[2] + T, full_abs[3] + T))
+    # 브이월드 DEM 타일 (ADR-0032): 이 동 범위의 타일과 빈 칸 보정만 — 다른 동 타일이 늘어도 이 동은 그대로 (DR-05)
+    dem_tiles = contour_dem.tiles_hash(
+        (full_abs[0] - T, full_abs[1] - T, full_abs[2] + T, full_abs[3] + T)) if hasattr(contour_dem, "tiles_hash") else None
+    if dem_tiles is not None:
+        raw_hashes["vworld-dem/tiles"] = dem_tiles
     if raster is not None:
         dem_dir = raw_dir / "ngii-dem"
         for p in raster.paths:
@@ -397,8 +404,8 @@ def build_region(
         raw_hashes[SIGNS_FILE] = signs.file_hash
     # 도면 기반 건물 (ADR-0031): 환경영향평가서 등 공개 도면에서 읽은 모양. 원자료 건물을 바꾸거나 더한다
     drawings = load_drawings(region.directory)
-    if drawings is not None:
-        raw_hashes[DRAWINGS_FILE] = drawings.file_hash
+    for ds in drawings:
+        raw_hashes[ds.file] = ds.file_hash
     ih = inputs_hash(region, raw_hashes)
     build_id = f"b{ih[:10]}"
     build_dir = out_root / "regions" / region.id / build_id
@@ -437,7 +444,7 @@ def build_region(
         owners = np.array([], dtype=object)
     buildings = sorted((b for b, o in zip(all_buildings, owners) if o == region_code), key=lambda b: b.key)
     drawings_report = apply_drawings(buildings, drawings, origin, sample_local)
-    if drawings is not None:  # 지면 그림·시설 자리 판정에 쓰는 전체 건물도 같게
+    if drawings:  # 지면 그림·시설 자리 판정에 쓰는 전체 건물도 같게
         gone = set(drawings_report["replaced"])
         all_buildings = [b for b in all_buildings if b.key not in gone] + [b for b in buildings if b.solid]
     forms_report = apply_forms(buildings, forms, origin)
@@ -479,18 +486,26 @@ def build_region(
     water_b = SurfaceBuilder(P.default_stream_width_m, STREAM_WIDTH)
     water_all = water_b.build(vw.layers.get("water", []), loc)
     water = water_all.intersection(near)
+    # 도로면 끼워 넣기 (ADR-0033): 표고 자료에서 읽은 노면 높이로 도로가 지나는 지형 칸만 다시 나눈다
+    bed, bed_meshes = None, {}  # 지형 칸 간격 → 도로 칸 삼각형
+    if P.roadbed and dem_ok:
+        bed = Roadbed(road_model.roads, P, sample_pad, inside.buffer(3 * P.terrain_step_m + 50), water_all)
+        bed_meshes[P.terrain_step_m] = RoadbedMesh(bed, P.terrain_step_m, sample_mid)
+        for step in P.mid_terrain_steps_m[:P.roadbed_mid_steps]:
+            bed_meshes[step] = RoadbedMesh(bed, step, sample_mid, P.roadbed_mid_min_lanes)
+    near_bed = bed_meshes.get(P.terrain_step_m)
     # 정밀도로지도 노면 (ADR-0013): 출처 차선·정지선·횡단보도·과속방지턱. 출처 차선이 있는 곳은 추정 차선을 긋지 않는다
     surf = SurfaceMarks(P)
     directions = RoadDirections([r.coords for r in road_model.roads], P.road_direction_max_m)
     covered = surf.coverage(surface_lines_all, loc)  # 지하 선 포함: 지하 구간에 추정 차선을 대신 긋지 않게
-    marks = MarkingMesh(road_model.markings(exclude=water_all, covered=covered), P, sample_pad)
+    marks = MarkingMesh(road_model.markings(exclude=water_all, covered=covered), P, sample_pad, near_bed)
     src_marks = MarkingMesh(surf.lines(surface_lines, loc, exclude=water_all)
-                            + surf.crosswalks(surface_marks, loc, directions), P, sample_pad)
-    bump_marks = MarkingMesh(surf.bumps(speed_bumps, loc, directions), P, sample_pad)
+                            + surf.crosswalks(surface_marks, loc, directions), P, sample_pad, near_bed)
+    bump_marks = MarkingMesh(surf.bumps(speed_bumps, loc, directions), P, sample_pad, near_bed)
     site_cw = sites.crosswalks(origin) if sites is not None else []
     site_marks = MarkingMesh([(np.asarray(seg.coords, dtype=np.float64), "white", P.crosswalk_stripe_m)
                               for poly in site_cw for seg in zebra_lines(poly, P.crosswalk_stripe_m, P.crosswalk_gap_m)],
-                             P, sample_pad)
+                             P, sample_pad, near_bed)
     site_marks_extras = {**SITE_MARKINGS_EXTRAS, **({"source": sites.source} if sites is not None else {})}
     markings_extras = {**MARKINGS_EXTRAS, "source": "vworld-2d:" + vw.layer_ids.get(centerline_role, "?")}
     surface_layers = {role: vw.layer_ids[role] for role in ("surfaceLines", "surfaceMarks", "speedBumps")
@@ -564,17 +579,17 @@ def build_region(
 
     def ground_z(x, y) -> float:
         """근경 지형 메시 위 높이 (시설물을 세울 자리). 결측은 채우고 세지 않는다."""
-        return float(drape(np.array([x], dtype=np.float64), np.array([y], dtype=np.float64), P.terrain_step_m,
-                           sample_mid)[0][0])
+        return float(ground_many([x], [y])[0])
 
     def ground_many(x, y) -> np.ndarray:
-        return drape(np.asarray(x, dtype=np.float64), np.asarray(y, dtype=np.float64), P.terrain_step_m, sample_mid)[0]
+        x, y = np.asarray(x, dtype=np.float64), np.asarray(y, dtype=np.float64)
+        return (near_bed.drape(x, y, sample_mid) if near_bed is not None else drape(x, y, P.terrain_step_m, sample_mid))[0]
 
     def owned_cells(ext, step):
         cx, cy = cell_centers(ext, step)
         return (own.owners(cx, cy) == region_code).reshape(cx.shape)
 
-    def ground(ext, step, m_per_px, sample, max_px=None):
+    def ground(ext, step, m_per_px, sample, max_px=None, roadbed=None):
         """이 동 소유 칸의 지형과 지면 그림. 그림은 소유 칸을 감싸는 사각형만 m_per_px 로 그린다.
 
         잘라 낸 사각형도 같은 전역 칸 경계 위에 있으므로 지형 정점은 자르지 않았을 때와 같다.
@@ -582,7 +597,13 @@ def build_region(
         crop, owned = _owned_crop(ext, step, owned_cells(ext, step))
         if crop is None:
             return None, {"zmin": math.inf, "zmax": -math.inf, "vertices": 0, "cells": 0}, None
-        terr, st = terrain_primitive(crop, step, sample, terrain_mat, owned=owned, sample_pad=sample_pad)
+        if roadbed is None:
+            terr, st = terrain_primitive(crop, step, sample, terrain_mat, owned=owned, sample_pad=sample_pad)
+        else:  # 도로가 지나는 칸은 도로면을 끼워 넣은 삼각형으로 (ADR-0033)
+            cx, cy = cell_centers(crop, step)
+            terr, st = terrain_primitive(crop, step, sample, terrain_mat, owned=owned & ~roadbed.is_road_cell(cx, cy),
+                                         sample_pad=sample_pad)
+            terr, st = roadbed.merge(terr, st, crop, cx, cy, owned, terrain_mat)
         tex = render_ground(crop, _texture_px(crop, m_per_px, max_px), ground_layers, origin)
         return terr, st, tex
 
@@ -598,7 +619,7 @@ def build_region(
             if not box.intersects(near):
                 continue
             tb = [b for b in buildings if box.contains(b.footprint.representative_point())]
-            terr, st, tex = ground(ext, P.terrain_step_m, P.texture_m_per_px, sample_local)
+            terr, st, tex = ground(ext, P.terrain_step_m, P.texture_m_per_px, sample_local, roadbed=near_bed)
             fg = fac_by_tile.get((i, j), [])
             lg = lamp_by_tile.get((i, j), [])
             sg = stop_by_tile.get((i, j), [])
@@ -675,7 +696,7 @@ def build_region(
         for (bi, bj), keys in sorted(groups.items()):
             ext = (bi * size - ox, bj * size - oy, (bi + 1) * size - ox, (bj + 1) * size - oy)
             tb = sorted((b for key in keys for b in members[key]), key=lambda b: b.key)
-            terr, st, tex = ground(ext, step, m_per_px, sample_mid)
+            terr, st, tex = ground(ext, step, m_per_px, sample_mid, roadbed=bed_meshes.get(step) if k <= P.roadbed_mid_steps else None)
             nodes = [Node("terrain", [terr])] if terr is not None else []
             shown = [b for b in tb if b.footprint.area >= min_area]
             bp = buildings_primitive(shown, building_mat, simplify=simplify)
@@ -762,6 +783,8 @@ def build_region(
     sources = [source_entry(reg["vworld-2d"], ref_date)]
     if contour_dem is not None and "ngii-contour" in reg:
         sources.append(source_entry(reg["ngii-contour"], None))
+    if dem_tiles is not None and DEM_SOURCE_ID in reg:
+        sources.append(source_entry(reg[DEM_SOURCE_ID], contour_dem.manifest.get("fetchedAt")))
     if raster is not None and (contour_dem is None or contour_dem.fallback_blocks):
         sources.append(source_entry(reg["ngii-dem"], None))
     if lc_local and lc.source == "me-landcover" and "me-landcover" in reg:
@@ -776,8 +799,11 @@ def build_region(
         used = {l.kind.dataset for l in street.lamps}
         fetched = sorted(str(v["fetchedOn"]) for k, v in lights_report.items() if k in used and v.get("fetchedOn"))
         sources.append(source_entry(reg[LIGHTS_SOURCE_ID], fetched[-1] if fetched else None))
-    if drawings is not None and drawings.source in reg:
-        sources.append(source_entry(reg[drawings.source], drawings.observed_at))
+    unknown = sorted({ds.source for ds in drawings} - set(reg))
+    if unknown:
+        raise ValueError(f"도면의 자료가 자료 대장(registers/data-sources.yaml)에 없음: {unknown}")
+    for sid in sorted({ds.source for ds in drawings}):
+        sources.append(source_entry(reg[sid], max(ds.observed_at for ds in drawings if ds.source == sid)))
     if stops.stops and STOPS_SOURCE_ID in reg:
         sources.append(source_entry(reg[STOPS_SOURCE_ID], stop_data.fetched_on))
 
@@ -934,7 +960,10 @@ def build_region(
             + (". 놀이터·운동장·트랙·체육 코트 바닥은 관찰한 자리에 대표색으로 칠함 — 트랙·필드 크기는 화면에서 잰 중심·방향에"
                " 경기장 규격 일반값을 맞춘 것" if any(sr["byClass"].get(c) for c in ("playground", "field", "track", "court"))
                else ""))
-    if contour_dem is not None:
+    if dem_tiles is not None:
+        estimates.append("지형: 브이월드 DEM 15레벨(약 1.5 × 1.9 m)을 8 m 격자로 읽음 — 옹벽·턱은 8 m 폭 비탈로 나타남. 15레벨 자료가"
+                         " 없는 칸은 등고선 보간 지형에 둘레 높이를 맞춰 이은 추정 (ADR-0032)")
+    elif contour_dem is not None:
         estimates.append("지형: 1/5,000 등고선 사이를 조화 보간으로 추정 — 산꼭대기·골짜기 바닥은 가장 가까운 등고선 높이로 평평")
         rh = dem_desc.get("roadHeights")
         if rh and rh.get("blocksWithRoads"):
@@ -942,6 +971,14 @@ def build_region(
                 "지형: 정밀도로지도 일반도로(주행경로링크 유형 1) 높이값에 맞추고 그 도로에서"
                 f" {rh['releaseM']:g} m 안의 등고선은 쓰지 않음 (ADR-0017) — 정밀도로지도가 없는 생활도로·단지 안과"
                 " 교량·고가 아래, 터널·지하차도 위는 등고선 보간 그대로. 도로 옆 옹벽·절토면은 경사면으로 이어짐")
+    if bed is not None:
+        bc = bed.report()["counts"]
+        estimates.append(
+            f"도로면: 폭 {P.roadbed_min_width_m:g} m 이상 포장도로는 표고 자료에서 중심선을 따라 읽은 노면 높이로 펴서 지형에"
+            " 끼워 넣음 — 가로 기울기는 4차로쯤 이상만 표고 자료에서 읽고 좁은 길은 0으로 둠. 도로폭 안에 높이가 다른 면이 있는 자리는"
+            " 펴지 않고 지형 그대로 둠. 다리 밑 땅 높이라 짧게 꺼진"
+            f" {bc['bridgedDips']:g}곳 {bc['bridgedM']:g} m는 양 끝 높이로 이은 추정이고, 그 밑을 지나는 길은 다리(ADR-0019 보류)를"
+            " 그리기 전까지 막혀 보임 (ADR-0033)")
     if lc_local and lc.source == "me-landcover":
         estimates.append("지면 색: 토지피복지도 영상 판독 기준일의 피복 — 이후 공사·개발 미반영, 도로·건물 경계와 수 m 어긋날 수 있음")
     elif lc_local:
@@ -997,6 +1034,8 @@ def build_region(
                   "markings": {**road_model.report(), "quadsInRegion": marking_quads},
                   "surfaceSource": {**surf.report(surface_layers),
                                     "quadsInRegion": {k: v for k, v in decal_quads.items() if k != "road-markings"}},
+                  **({"roadbed": {**bed.report(), "cells": {f"{s:g}": int(len(m.keys)) for s, m in sorted(bed_meshes.items())}}}
+                     if bed is not None else {}),
                   "underground": under.report()},
         "facilities": {"trafficLights": {**signals.report({role: vw.layer_ids[role] for role in (
             "trafficLights", "posts", "laneLinks") if vw.layer_ids.get(role)}), "inRegion": dict(sorted(fac_in_region.items())),

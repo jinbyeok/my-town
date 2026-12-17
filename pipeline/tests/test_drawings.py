@@ -16,7 +16,7 @@ from shapely.geometry import Polygon, box
 from mytown_pipeline.buildings import Building, buildings_primitive
 from mytown_pipeline.cli import main
 from mytown_pipeline.crs import lonlat_to_5179, xy5179_to_lonlat
-from mytown_pipeline.drawings import (DRAWINGS_FILE, Frame, _by_angle, _curve, _inset, apply_drawings, load_drawings)
+from mytown_pipeline.drawings import (DRAWINGS_DIR, OLD_DRAWINGS_FILE, Frame, _by_angle, _curve, _inset, apply_drawings, load_drawings)
 
 from .conftest import REPO, X0, Y0
 from .test_build import _build, _glb_arrays, _tiles
@@ -45,8 +45,8 @@ def _doc(parts, outlines=None, height=40.0, **kw):
                            "parts": parts, **kw}]}
 
 
-def _write(region_dir: Path, doc) -> Path:
-    path = region_dir / DRAWINGS_FILE
+def _write(region_dir: Path, doc, site="s1") -> Path:
+    path = region_dir / DRAWINGS_DIR / f"{site}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     return region_dir
@@ -87,9 +87,9 @@ PRISM = [{"id": "p", "outline": "a", "z": [0, 40], "color": "#808080"}]
 
 
 def test_no_file_changes_nothing(tmp_path: Path):
-    assert load_drawings(tmp_path) is None
+    assert load_drawings(tmp_path) == []
     buildings = [object()]
-    assert apply_drawings(buildings, None, ORIGIN, _flat) == {"available": False}
+    assert apply_drawings(buildings, [], ORIGIN, _flat) == {"available": False}
     assert len(buildings) == 1
 
 
@@ -194,7 +194,7 @@ def test_replaces_and_reports_overlaps(tmp_path: Path):
     assert rep["replaced"] == ["A"] and rep["replaceNotFound"] == ["Z"]
     assert rep["overlapNotReplaced"] == [{"id": "B", "share": 0.25}]
     assert got["d1"].info["heightM"]["basis"] == "estimated" and got["d1"].info["use"]["basis"] == "missing"
-    # 비탈: 한 문서의 건물은 1층 바닥 높이 하나(윤곽 지면 높이의 중앙값)를 함께 쓰고 바닥은 최저 지면 아래까지 내린다
+    # 비탈: 한 단지의 건물은 1층 바닥 높이 하나(윤곽 지면 높이의 중앙값)를 함께 쓰고 바닥은 최저 지면 아래까지 내린다
     slope, _ = _apply(tmp_path, _doc(PRISM), ground=lambda x, y: np.asarray(x) * 0.1 + 50)
     assert slope["d1"].top_z == pytest.approx(90, abs=0.01)
     assert slope["d1"].base_z == pytest.approx(49 - 0.3, abs=0.01)
@@ -227,6 +227,49 @@ def test_rejects_bad_files(tmp_path: Path):
         _apply(tmp_path, floating)
 
 
+def _second(dx=200.0, bid="d2", outline=20, **kw):
+    """다른 배치도(축척 0.5 m/화소, 90° 회전)를 쓰는 둘째 단지. 기준점은 첫 단지에서 동쪽으로 dx m."""
+    doc = _doc(PRISM, {"a": {"px": _sq(outline * 2, outline)}}, **kw)
+    lon, lat = xy5179_to_lonlat(ORIGIN[0] + dx, ORIGIN[1])
+    doc["frame"] = {"anchorPx": [0, 0], "anchorLonLat": [float(lon), float(lat)], "rotationDeg": 90, "mPerPx": 0.5}
+    doc["buildings"][0]["id"] = bid
+    return doc
+
+
+def test_each_site_has_its_own_plan_and_floor(tmp_path: Path):
+    """단지마다 배치도(자리·축척·회전)와 1층 바닥 높이가 따로이고, 한 단지를 더해도 다른 단지는 그대로다."""
+    slope = lambda x, y: np.asarray(x) * 0.1 + 50  # noqa: E731
+    alone, _ = _apply(tmp_path, _doc(PRISM), ground=slope)
+    _write(tmp_path, _second(replaces=["A"]), "s2")
+    old = Building(key="A", footprint=box(195, -5, 205, 5), info={"id": "A"}, base_z=0, top_z=3, color=(1, 2, 3))
+    got, rep = _apply(tmp_path, _doc(PRISM), [old], ground=slope)
+    assert sorted(got) == ["d1", "d2"] and rep["replaced"] == ["A"]
+    assert got["d1"].top_z == alone["d1"].top_z and got["d1"].base_z == alone["d1"].base_z
+    assert got["d1"].footprint.equals(alone["d1"].footprint)
+    assert got["d2"].top_z == pytest.approx(50 + 20 + 40, abs=0.01)  # 동쪽 200 m 는 20 m 높다
+    x0, y0, x1, y1 = got["d2"].footprint.bounds
+    assert (x0 + x1) / 2 == pytest.approx(200, abs=0.01)
+    assert x1 - x0 == pytest.approx(10, abs=0.2) and y1 - y0 == pytest.approx(20, abs=0.2)  # 90° 돌아 있다
+    assert [(s["id"], s["file"]) for s in rep["sites"]] == [(s, f"{DRAWINGS_DIR}/{s}.json") for s in ("s1", "s2")]
+    assert {d["id"]: d["site"] for d in rep["drawn"]} == {"d1": "s1", "d2": "s2"}
+    assert rep["overlapBetweenSites"] == []
+    _write(tmp_path, _second(dx=5), "s2")
+    assert _apply(tmp_path, _doc(PRISM))[1]["overlapBetweenSites"][0]["ids"] == ["d1", "d2"]
+
+
+def test_sites_must_not_share_buildings(tmp_path: Path):
+    _write(tmp_path, _doc(PRISM, replaces=["A"]))
+    _write(tmp_path, _second(bid="d1"), "s2")
+    with pytest.raises(ValueError, match="건물 id d1 가 두 단지"):
+        load_drawings(tmp_path)
+    _write(tmp_path, _second(replaces=["A"]), "s2")
+    with pytest.raises(ValueError, match="replaces.*두 단지"):
+        load_drawings(tmp_path)
+    (tmp_path / OLD_DRAWINGS_FILE).write_text("{}", encoding="utf-8")  # 옛 자리의 파일은 말없이 지나치지 않는다
+    with pytest.raises(ValueError, match="옮겨야"):
+        load_drawings(tmp_path)
+
+
 def test_region_build_draws_the_building(repo: Path):
     """동 제작: 도면 건물을 더하고 원자료 건물을 바꾼다. 경계 상자가 건물을 감싸고, 다시 만들어도 같다."""
     before = _build(repo, "before")
@@ -245,16 +288,26 @@ def test_region_build_draws_the_building(repo: Path):
     assert "d1" in ids and "B2" not in ids
     meta = json.loads((a.build_dir / "build.json").read_text(encoding="utf-8"))
     assert "seoul-eims-2009-9" in {s["id"] for s in meta["sources"]}
+    # 단지를 하나 더 넣으면 새 빌드이고 두 단지가 함께 그려진다
+    second = _second(dx=-35, bid="d2", outline=6)
+    _write(repo / "regions" / "test-dong", second, "s2")
+    c = _build(repo, "c")
+    assert c.build != a.build
+    assert {d["site"] for d in c.report["buildings"]["drawings"]["drawn"]} == {"s1", "s2"}
+    second["source"] = "없는-자료"
+    _write(repo / "regions" / "test-dong", second, "s2")
+    with pytest.raises(ValueError, match="자료 대장"):
+        _build(repo, "d")
 
 
 def test_lotte_trial_matches_the_documents():
     """롯데 단지 시험 자료: 도면에서 읽지 않은 값(대지면적, 타워 폭의 축척)과 맞는지."""
-    ds = load_drawings(TRIAL)
+    (ds,) = load_drawings(TRIAL)
     origin = tuple(ds.frame.anchor_5179())
     local = ds.frame.to_5179(ds.references["site"]) - origin
     assert Polygon(local).area == pytest.approx(87182.80, rel=0.01)  # 사업 개요의 대지면적
     buildings: list[Building] = []
-    apply_drawings(buildings, ds, origin, _flat)
+    apply_drawings(buildings, [ds], origin, _flat)
     by = {b.key: b for b in buildings}
     assert len(by) == 4 and by["eia-2009-9-tower"].top_z == 555.0
     tower = ds.outlines["tower"]

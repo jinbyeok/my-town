@@ -1,9 +1,11 @@
 """도면 기반 건물 형태 (ADR-0031, DR-03-2).
 
-환경영향평가서·환경보전방안서처럼 공개된 문서의 배치도·입면도·단면도에서 읽은 건물 모양을 지역별 자료
-`regions/<동>/corrections/drawing-buildings.json` 에 적고, 제작 때마다 다시 적용한다(원자료와 분리, AG-05).
+환경영향평가서·환경보전방안서처럼 공개된 문서의 배치도·입면도·단면도에서 읽은 건물 모양을 단지마다 파일 하나
+`regions/<동>/corrections/drawing-buildings/<단지 ID>.json` 에 적고, 제작 때마다 다시 적용한다(원자료와 분리, AG-05).
 외곽 하나를 높이만큼 돌출하는 기본 방식(buildings.py)으로는 그릴 수 없는 건물에 쓴다 — 위로 갈수록 얇아지는 탑,
 둥근 입면, 아래와 위의 윤곽이 다른 외피, 공중 연결통로, 난간 안쪽이 낮은 옥상.
+
+단지마다 배치도(frame)와 1층 바닥 높이가 따로다. 건물 id 와 바꿀 원자료 건물(replaces)은 동 안에서 겹치지 않아야 한다.
 
 자료 (길이 m, 윤곽은 배치도 그림의 화소 좌표):
 - documents: 근거 문서와 그림. 건물마다 evidence 로 가리킨다. 근거가 없는 건물은 읽지 않는다(CN-05, AG-06).
@@ -36,8 +38,9 @@ from shapely.geometry.polygon import orient
 from .buildings import FACADE_STYLES, WALL_BLANK, WALL_WINDOWS, Building, _flat_attrs, _roof
 from .crs import lonlat_to_5179
 
-DRAWINGS_FILE = "corrections/drawing-buildings.json"
-DRAWINGS_ALGORITHM = "drawings-v1"
+DRAWINGS_DIR = "corrections/drawing-buildings"  # 단지마다 <단지 ID>.json
+OLD_DRAWINGS_FILE = "corrections/drawing-buildings.json"  # 동마다 하나이던 옛 자리
+DRAWINGS_ALGORITHM = "drawings-v2"
 BASE_BELOW_M = 0.3  # 바닥은 최저 지면보다 이만큼 더 내려 틈을 없앤다 (buildings.py 와 같음)
 CURVE_STEP_M = 1.0  # 각도로 다시 재기 전에 곡선을 잇는 점 간격
 FACET_M = 3.2  # 곡선 벽 한 면의 목표 길이 (창이 있으면 창 간격의 정수배)
@@ -139,6 +142,9 @@ class DrawingBuilding:
 
 @dataclass
 class DrawingSet:
+    """단지 하나의 도면 자료."""
+    site: str  # 단지 ID = 파일 이름
+    file: str  # 지역 폴더에서 본 경로
     source: str
     observed_at: str
     documents: list[dict]
@@ -150,11 +156,24 @@ class DrawingSet:
     references: dict[str, np.ndarray] = field(default_factory=dict)  # 건물이 아닌 참고 윤곽 (대지경계 등)
 
 
-def load_drawings(region_dir: Path) -> DrawingSet | None:
-    """도면 자료를 읽는다. 없으면 None. 형식이 틀리거나 근거가 없으면 제작을 멈춘다."""
-    path = Path(region_dir) / DRAWINGS_FILE
-    if not path.exists():
-        return None
+def load_drawings(region_dir: Path) -> list[DrawingSet]:
+    """단지별 도면 자료를 단지 ID 순으로 읽는다. 없으면 빈 목록. 형식이 틀리거나 근거가 없으면 제작을 멈춘다."""
+    region_dir = Path(region_dir)
+    if (region_dir / OLD_DRAWINGS_FILE).exists():
+        raise ValueError(f"{region_dir / OLD_DRAWINGS_FILE}: 단지마다 {DRAWINGS_DIR}/<단지 ID>.json 으로 옮겨야 함 (ADR-0031)")
+    sets = [_load_site(p) for p in sorted((region_dir / DRAWINGS_DIR).glob("*.json"), key=lambda p: p.name)]
+    for what, ids in (("건물 id", lambda ds: [b.bid for b in ds.buildings]),
+                      ("바꿀 원자료 건물(replaces)", lambda ds: sorted({r for b in ds.buildings for r in b.replaces}))):
+        owner: dict[str, str] = {}
+        for ds in sets:
+            for i in ids(ds):
+                if i in owner:
+                    raise ValueError(f"{what} {i} 가 두 단지({owner[i]}, {ds.site})에 있음")
+                owner[i] = ds.site
+    return sets
+
+
+def _load_site(path: Path) -> DrawingSet:
     data = path.read_bytes()
     raw = json.loads(data.decode("utf-8"))
 
@@ -222,7 +241,7 @@ def load_drawings(region_dir: Path) -> DrawingSet | None:
         out.append(DrawingBuilding(bid=str(bid), info={k: info[k] for k in INFO_KEYS if k in info}, height=info["heightM"],
                                    evidence=ev, replaces=tuple(map(str, item.get("replaces") or ())), parts=parts,
                                    note=item.get("note")))
-    return DrawingSet(source=str(raw["source"]), observed_at=str(raw["observedAt"]), documents=docs, frame=frame,
+    return DrawingSet(site=path.stem, file=f"{DRAWINGS_DIR}/{path.name}", source=str(raw["source"]), observed_at=str(raw["observedAt"]), documents=docs, frame=frame,
                       outlines=outlines, curves=curves, buildings=out, references=references,
                       file_hash=hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest())
 
@@ -551,14 +570,12 @@ def _local_px(ds: DrawingSet, px: np.ndarray, anchor: np.ndarray) -> np.ndarray:
     return ds.frame.to_5179(px) - ds.frame.anchor_5179() + anchor
 
 
-def apply_drawings(buildings: list[Building], ds: DrawingSet | None, origin: tuple[float, float], sample_local) -> dict:
-    """도면 건물을 더하고, 바꾸기로 적은 원자료 건물을 뺀다. 보고서 항목을 돌려준다.
+def _ground_site(ds: DrawingSet, origin: tuple[float, float], sample_local):
+    """단지를 지도에 놓는다: (기준점, 윤곽의 지역 좌표, 건물별 1층 윤곽, 1층 바닥 높이, 벽을 내릴 높이).
 
-    1층 바닥 높이는 땅에 닿는 모든 부품의 윤곽 꼭짓점 지면 높이의 중앙값 하나로 맞춘다 — 도면의 높이가 한 기준
+    1층 바닥 높이는 단지마다 땅에 닿는 모든 부품의 윤곽 꼭짓점 지면 높이의 중앙값 하나로 맞춘다 — 도면의 높이가 한 기준
     (1층 바닥)에서 잰 값이고, 건물을 잇는 통로가 어긋나지 않아야 하기 때문이다. 지형 높이는 읽기만 한다(ADR-0018).
     """
-    if ds is None:
-        return {"available": False}
     anchor = ds.frame.anchor_5179() - np.asarray(origin)
     local = {k: _local_px(ds, v, anchor) for k, v in sorted(ds.outlines.items())}
 
@@ -576,22 +593,37 @@ def apply_drawings(buildings: list[Building], ds: DrawingSet | None, origin: tup
     pts = np.vstack([np.asarray(g.exterior.coords)[:-1] for g in grounded.values()]) if grounded else np.zeros((0, 2))
     z = np.asarray(sample_local(pts[:, 0], pts[:, 1])) if len(pts) else np.zeros(1)
     ground = float(np.median(z))
-    base_z = float(np.min(z)) - BASE_BELOW_M
+    return anchor, local, grounded, ground, float(np.min(z)) - BASE_BELOW_M
 
-    drop = {r for d in ds.buildings for r in d.replaces}
+
+def apply_drawings(buildings: list[Building], sets: list[DrawingSet], origin: tuple[float, float], sample_local) -> dict:
+    """단지마다 도면 건물을 더하고, 바꾸기로 적은 원자료 건물을 뺀다. 보고서 항목을 돌려준다."""
+    if not sets:
+        return {"available": False}
+    placed = [(ds, *_ground_site(ds, origin, sample_local)) for ds in sets]
+    footprints = [(ds.site, bid, g) for ds, _, _, grounded, _, _ in placed for bid, g in grounded.items()]
+
+    drop = {r for ds in sets for d in ds.buildings for r in d.replaces}
     present = {b.key for b in buildings}
-    clash = present & {d.bid for d in ds.buildings}
+    clash = present & {bid for _, bid, _ in footprints}
     if clash:
         raise ValueError(f"도면 건물 id 가 원자료 건물과 같음: {sorted(clash)}")
     buildings[:] = [b for b in buildings if b.key not in drop]
-    all_new = shapely.union_all(list(grounded.values())) if grounded else Polygon()
+    all_new = shapely.union_all([g for _, _, g in footprints]) if footprints else Polygon()
     overlaps = []
     for b in buildings:
         share = b.footprint.intersection(all_new).area / b.footprint.area
         if share > OVERLAP_REPORT:
             overlaps.append({"id": b.key, "share": round(share, 2)})
+    between = []  # 다른 단지의 도면 건물끼리 겹침 (같은 건물을 두 번 적었거나 배치도를 잘못 맞춤)
+    for i, (sa, a, ga) in enumerate(footprints):
+        for sb, b, gb in footprints[i + 1:]:
+            if sa != sb and (share := ga.intersection(gb).area / min(ga.area, gb.area)) > OVERLAP_REPORT:
+                between.append({"ids": [a, b], "sites": [sa, sb], "share": round(share, 2)})
 
-    for d in ds.buildings:
+    drawn = []
+    for ds, d, anchor, local, grounded, ground, base_z in (
+            (ds, d, *rest) for ds, *rest in placed for d in ds.buildings):
         fp = grounded[d.bid]
         solid = [m for p in d.parts for m in part_meshes(p, ds, local, anchor, ground, base_z)]
         note = d.height.get("note")
@@ -601,25 +633,27 @@ def apply_drawings(buildings: list[Building], ds: DrawingSet | None, origin: tup
                 "heightM": {**_valued(d.height, ds.source), "note": f"{note}; {shape_note}" if note else shape_note},
                 "tenants": dict(MISSING),
                 "entrances": {**MISSING, "note": "도면에서 출입구를 읽지 않음"},
-                "facade": {**MISSING, "note": "창 배열은 도면 입면의 유리면에만 그린 추정값 (ADR-0031)"}}
+                "facade": {**MISSING, "note": "창 배열은 도면 입면에서 읽거나, 입면도에 없는 면은 3D 지도를 참고한 추정값 (ADR-0031)"}}
         order = ("id", "name", "use", "floors", "heightM", "tenants", "address", "entrances", "facade")
         buildings.append(Building(
             key=d.bid, footprint=fp, info={k: info[k] for k in order}, base_z=base_z,
             top_z=ground + float(d.height["value"]), color=d.parts[0].bands[0].color,
             height_kind="source" if d.height["basis"] == "source" else "drawing", solid=solid))
+        drawn.append({"id": d.bid, "site": ds.site, "heightM": d.height["value"], "parts": len(d.parts),
+                      "evidence": list(d.evidence), "footprintM2": round(fp.area, 1), **({"note": d.note} if d.note else {})})
     buildings.sort(key=lambda b: b.key)
-    return {"available": True, "file": DRAWINGS_FILE, "source": ds.source, "observedAt": ds.observed_at,
-            "algorithm": DRAWINGS_ALGORITHM, "documents": ds.documents,
-            "drawn": [{"id": d.bid, "heightM": d.height["value"], "parts": len(d.parts), "evidence": list(d.evidence),
-                       "footprintM2": round(grounded[d.bid].area, 1), **({"note": d.note} if d.note else {})}
-                      for d in ds.buildings],
-            "replaced": sorted(drop & present), "replaceNotFound": sorted(drop - present), "overlapNotReplaced": overlaps}
+    return {"available": True, "algorithm": DRAWINGS_ALGORITHM,
+            "sites": [{"id": ds.site, "file": ds.file, "source": ds.source, "observedAt": ds.observed_at,
+                       "groundM": round(ground, 2), "documents": ds.documents} for ds, _, _, _, ground, _ in placed],
+            "drawn": drawn, "replaced": sorted(drop & present), "replaceNotFound": sorted(drop - present),
+            "overlapNotReplaced": overlaps, "overlapBetweenSites": between}
 
 
 def drawings_estimate(report: dict) -> str:
     """제작 보고서의 추정 항목 문구."""
     extra = report["overlapNotReplaced"]
-    return (f"도면 기반 건물: 지역 자료({report['file']}, 읽은 날 {report['observedAt']})로 {len(report['drawn'])}동의 모양을 공개 문서의"
+    sites = ", ".join(f"{s['id']} {s['observedAt']}" for s in report["sites"])
+    return (f"도면 기반 건물: 단지 {len(report['sites'])}곳의 도면 자료({DRAWINGS_DIR}/, 읽은 날: {sites})로 {len(report['drawn'])}동의 모양을 공개 문서의"
             " 배치도·입면도·단면도에서 읽어 그림 — 윤곽·높이별 폭은 그림에서 잰 추정값(그림 화소와 선 굵기만큼 어긋날 수 있음),"
             " 단면 사이는 곧게 이음, 색·창 간격은 비슷하게 고른 것 (ADR-0031)."
             f" 원자료 건물 {len(report['replaced'])}동을 바꿈"

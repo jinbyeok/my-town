@@ -13,6 +13,27 @@
       "runtimeArgs": ["run", "preview", "--workspace", "apps/web", "--", "--outDir", "../../data/build/trials/_web", "--port", "5174", "--strictPort"],
       "env": { "TILES_DIR": "../../data/build/trials/lotte-jamsil" },
       "port": 5174
+    },
+    {
+      "name": "web-trial-gumi-contour",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview", "--workspace", "apps/web", "--", "--outDir", "../../data/build/trials/_web", "--port", "5176", "--strictPort"],
+      "env": { "TILES_DIR": "../../data/build/trials/gumi-contour-fix" },
+      "port": 5176
+    },
+    {
+      "name": "web-trial-hanaro",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview", "--workspace", "apps/web", "--", "--outDir", "../../data/build/trials/_web", "--port", "5177", "--strictPort"],
+      "env": { "TILES_DIR": "../../data/build/trials/hanaro-contour-fix" },
+      "port": 5177
+    },
+    {
+      "name": "web-trial-gumi-vworld-dem",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview", "--workspace", "apps/web", "--", "--outDir", "../../data/build/trials/_web", "--port", "5178", "--strictPort"],
+      "env": { "TILES_DIR": "../../data/build/trials/gumi-vworld-dem" },
+      "port": 5178
     }
   ]
 }
